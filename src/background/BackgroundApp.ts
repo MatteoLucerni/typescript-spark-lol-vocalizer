@@ -4,6 +4,7 @@ import { kHotkeys, kLeagueClassId, kWindowNames, WindowName } from '../shared/co
 import { IncomingMessage, onMessage, sendMessage } from '../shared/messages';
 import type { SparkSettings } from '../shared/settings';
 import { MatchTracker } from './match/MatchTracker';
+import { TeamfightGate } from './match/teamfight';
 import { AlertDispatcher } from './services/AlertDispatcher';
 import { GameEventsService } from './services/GameEventsService';
 import { LauncherService } from './services/LauncherService';
@@ -17,10 +18,13 @@ export class BackgroundApp {
   private readonly match = new MatchTracker(() => this.settingsStore.settings);
   private readonly alerts = new AlertDispatcher(() => this.settingsStore.settings, () => this.match.currentClock);
   private readonly windows = new WindowManager();
+  private readonly teamfight = new TeamfightGate();
   private readonly launcher = new LauncherService();
   private readonly gameEvents = new GameEventsService({
     onClock: clock => {
-      this.play(this.match.onClock(clock));
+      const alerts = this.match.onClock(clock);
+      this.alerts.play(this.teamfight.release(this.match.currentClock, this.settingsStore.settings.teamfightHold));
+      this.play(alerts);
       this.broadcastTimers();
     },
     onJungleCamps: camps => this.play(this.match.onJungleCamps(camps)),
@@ -28,6 +32,7 @@ export class BackgroundApp {
     onActivePlayer: raw => this.match.onActivePlayer(raw),
     onAllPlayers: raw => this.match.onAllPlayers(raw),
     onGold: raw => this.play(this.match.onGold(raw)),
+    onCombat: () => this.teamfight.markCombat(this.match.currentClock),
   });
   private readonly gameListener = new OWGameListener({
     onGameStarted: info => this.onGameStateChanged(info),
@@ -55,7 +60,7 @@ export class BackgroundApp {
   }
 
   private play(alerts: AlertKey[]): void {
-    this.alerts.play(alerts);
+    this.alerts.play(this.teamfight.filter(alerts, this.match.currentClock, this.settingsStore.settings.teamfightHold));
   }
 
   private applySettings(settings: SparkSettings): void {
@@ -124,6 +129,7 @@ export class BackgroundApp {
     }
     if (!info.isRunning) {
       this.match.reset();
+      this.teamfight.reset();
       this.gameEvents.markGameEnded();
     } else {
       this.gameEvents.registerFeatures();

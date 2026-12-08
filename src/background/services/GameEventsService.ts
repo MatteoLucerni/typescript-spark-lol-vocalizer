@@ -1,6 +1,13 @@
 import { delay } from '../../shared/time';
 
-const kRequiredFeatures = ['gep_internal', 'match_info', 'live_client_data', 'counters', 'gold', 'jungle_camps'];
+const kRequiredFeatures = ['gep_internal', 'match_info', 'live_client_data', 'counters', 'gold', 'jungle_camps', 'damage', 'kill', 'assist'];
+const kCombatEvents = new Set([
+  'physical_damage_dealt_to_champions',
+  'magic_damage_dealt_to_champions',
+  'true_damage_dealt_to_champions',
+  'kill',
+  'assist',
+]);
 const kRetryDelayMs = 5000;
 
 export interface GameEventsHandlers {
@@ -10,6 +17,7 @@ export interface GameEventsHandlers {
   onActivePlayer(raw: unknown): void;
   onAllPlayers(raw: unknown): void;
   onGold(raw: unknown): void;
+  onCombat(): void;
 }
 
 interface LeagueInfo {
@@ -69,6 +77,8 @@ export class GameEventsService {
     for (const event of payload.events) {
       if (event.name === 'match_clock') {
         this.handlers.onClock(parseFloat(event.data));
+      } else if (kCombatEvents.has(event.name)) {
+        this.handlers.onCombat();
       }
     }
   }

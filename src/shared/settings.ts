@@ -16,6 +16,7 @@ export interface SparkSettings {
   autoAcceptDelay: number;
   volume: number;
   voiceOutput: boolean;
+  teamfightHold: boolean;
   notices: boolean;
   noticeDuration: number;
   noticeMaxVisible: number;
@@ -42,6 +43,7 @@ export const kDefaultSettings: Readonly<SparkSettings> = {
   autoAcceptDelay: 5,
   volume: 100,
   voiceOutput: true,
+  teamfightHold: true,
   notices: false,
   noticeDuration: 3,
   noticeMaxVisible: 3,
