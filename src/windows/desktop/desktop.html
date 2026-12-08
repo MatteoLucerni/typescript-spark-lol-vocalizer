@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Spark</title>
+</head>
+<body class="desktop">
+  <header id="header" class="app-header">
+  <div class="header-title">
+    <img src="img/spark-icon.svg" alt="" class="header-logo">
+    <h1>Spark LoL Voice Assistant</h1>
+  </div>
+  <div class="window-controls">
+    <button id="minimizeButton" class="window-control window-control-minimize" title="Minimize" type="button"></button>
+    <button id="maximizeButton" class="window-control window-control-maximize" title="Maximize" type="button"></button>
+    <button id="closeButton" class="window-control window-control-close" title="Close" type="button"></button>
+  </div>
+</header>
+  <main>
+    <section class="hero">
+      <h1>Spark LoL Voice Assistant</h1>
+      <p>Enhance your League of Legends gaming experience with Spark. Receive real-time voice notifications for critical events such as dragon spawns, objective captures, turret destructions, and much more, keeping you always informed without diverting your attention from the action on the screen.</p>
+      <div class="version">Version 1.0.0</div>
+    </section>
+    <section class="panel">
+      <div class="panel-left">
+        <h2>Launch League of Legends</h2>
+        <p>Start a match and the In-Game window will open automatically to monitor real-time events.</p>
+        <div class="toilet-mode">
+          <h3>Toilet Mode</h3>
+          <label class="big-switch">
+            <input type="checkbox" id="setting-autoAccept" data-setting="autoAccept" checked>
+            <span class="big-switch-slider"></span>
+          </label>
+          <p>Auto-accept match while performing important duties.</p>
+          <div class="setting-number">
+            <label for="setting-autoAcceptDelay">Accept after</label>
+            <input type="number" class="form-control form-control-sm" id="setting-autoAcceptDelay" data-setting="autoAcceptDelay" min="0" max="10" value="5">
+            <span class="setting-unit">sec</span>
+          </div>
+        </div>
+        <p class="hotkey-hint">Mute all alerts with <strong>Ctrl+Shift+M</strong>. You can change it in the Overwolf hotkey settings.</p>
+      </div>
+      <div class="panel-right">
+        <h2>Alert Settings</h2>
+        <%= require('../common/settings.html?raw') %>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

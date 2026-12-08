@@ -1,0 +1,128 @@
+.hero {
+  padding: 24px 40px;
+  text-align: center;
+  background-color: var(--surface-1);
+}
+
+.hero h1 {
+  margin-bottom: 10px;
+  font-family: 'Roboto Mono', monospace;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--spark-red);
+}
+
+.hero p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--text-muted);
+}
+
+.version {
+  margin-top: 14px;
+  font-size: 15px;
+  color: var(--text-faint);
+}
+
+.panel {
+  display: flex;
+  gap: 30px;
+  height: 100%;
+  padding: 24px 20px;
+  background-color: var(--surface-2);
+}
+
+.panel h2 {
+  margin-bottom: 14px;
+  font-family: 'Roboto Mono', monospace;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--spark-red);
+}
+
+.panel p {
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--text-muted);
+}
+
+.panel-left {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel-right {
+  flex: 2;
+}
+
+.toilet-mode {
+  width: 260px;
+  padding: 15px;
+  text-align: center;
+  background-color: #424242;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+}
+
+.toilet-mode h3 {
+  margin-bottom: 12px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.toilet-mode p {
+  margin: 8px 0;
+}
+
+.toilet-mode .setting-number {
+  justify-content: center;
+}
+
+.big-switch {
+  position: relative;
+  display: inline-block;
+  width: 60px;
+  height: 34px;
+}
+
+.big-switch input {
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+
+.big-switch-slider {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  background-color: #ccc;
+  border-radius: 34px;
+  transition: 0.4s;
+}
+
+.big-switch-slider::before {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  width: 26px;
+  height: 26px;
+  content: '';
+  background-color: #fff;
+  border-radius: 50%;
+  transition: 0.4s;
+}
+
+.big-switch input:checked + .big-switch-slider {
+  background-color: #2196f3;
+}
+
+.big-switch input:checked + .big-switch-slider::before {
+  transform: translateX(26px);
+}
+
+.settings-section legend {
+  color: lightgray;
+}

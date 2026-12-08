@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Spark</title>
+</head>
+<body class="in-game">
+  <header id="header" class="app-header">
+  <div class="header-title">
+    <img src="img/spark-icon.svg" alt="" class="header-logo">
+    <h1>Spark LoL Vocalizer</h1>
+  </div>
+  <div class="window-controls">
+    <button id="minimizeButton" class="window-control window-control-minimize" title="Minimize" type="button"></button>
+    <button id="maximizeButton" class="window-control window-control-maximize" title="Maximize" type="button"></button>
+    <button id="closeButton" class="window-control window-control-close" title="Close" type="button"></button>
+  </div>
+</header>
+  <main>
+    <section class="card settings-card">
+      <h2>Alert Settings</h2>
+      <%= require('../common/settings.html?raw') %>
+      <button id="testVoiceButton" class="btn btn-sm btn-outline-light" type="button">Test voice for new alerts</button>
+      <p class="hotkey-hint">Mute all alerts with <strong>Ctrl+Shift+M</strong>. You can change it in the Overwolf hotkey settings.</p>
+    </section>
+    <section class="card timers-card">
+      <h2>Live Timers</h2>
+      <table class="timers-table">
+        <tr><th>Game time</th><td id="timerClock">-</td></tr>
+        <tr><th>Your side</th><td id="timerTeam">-</td></tr>
+        <tr><th id="timerDragonLabel">Dragon</th><td id="timerDragon">-</td></tr>
+        <tr><th>Baron Nashor</th><td id="timerBaron">-</td></tr>
+        <tr><th>Next cannon</th><td id="timerCannon">-</td></tr>
+        <tr><th>Gold</th><td id="timerGold">-</td></tr>
+        <tr><th>Alerts</th><td id="timerMuted">On</td></tr>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

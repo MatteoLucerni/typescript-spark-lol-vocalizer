@@ -1,0 +1,178 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Roboto:wght@400;700&display=swap');
+
+:root {
+  --spark-red: #ff4d4d;
+  --spark-red-dark: #d32f2f;
+  --surface-0: #000;
+  --surface-1: #1a1a1a;
+  --surface-2: #2c2c2c;
+  --surface-3: #333;
+  --text: #fff;
+  --text-muted: #d5d5d5;
+  --text-faint: #8d8d8d;
+  --border: #808080;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  overflow: hidden;
+  font-family: 'Segoe UI', Roboto, Tahoma, sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background-color: var(--surface-0);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  cursor: default;
+}
+
+.app-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  background-color: var(--surface-1);
+  border-bottom: 2px solid #444;
+  user-select: none;
+}
+
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-logo {
+  width: 32px;
+  height: 32px;
+}
+
+.app-header h1 {
+  font-size: 20px;
+  color: var(--spark-red);
+}
+
+.window-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.window-control {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  background-size: contain;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.window-control-minimize {
+  background-image: url('img/window_minimize.svg');
+}
+
+.window-control-maximize {
+  background-image: url('img/window_maximize.svg');
+}
+
+.window-control-close {
+  background-image: url('img/window_close.svg');
+}
+
+main {
+  flex: 1;
+  min-height: 0;
+}
+
+.settings-grid {
+  display: flex;
+  gap: 16px;
+  text-align: left;
+}
+
+.settings-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.settings-section {
+  margin: 0;
+  padding: 4px 12px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.settings-section legend {
+  float: none;
+  width: auto;
+  margin: 0 auto;
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.form-check-label,
+.setting-number label {
+  color: var(--text);
+}
+
+.setting-number {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.setting-number input {
+  width: 80px;
+}
+
+.setting-unit {
+  color: var(--text-muted);
+}
+
+.volume-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.volume-value {
+  text-align: center;
+  color: var(--text);
+}
+
+.btn-round {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.btn-round i {
+  font-size: 20px;
+  color: #007bff;
+}
+
+.hotkey-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-faint);
+}

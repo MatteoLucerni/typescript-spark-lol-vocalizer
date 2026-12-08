@@ -1,0 +1,121 @@
+import { describe, expect, it } from 'vitest';
+import type { AlertKey } from '../src/shared/alerts';
+import { MatchTracker } from '../src/background/match/MatchTracker';
+import { SparkSettings, kDefaultSettings } from '../src/shared/settings';
+import { campPayload, eventsPayload, kActivePlayerRaw, kAllPlayersRaw } from './fixtures/gep';
+
+type Step = (tracker: MatchTracker) => AlertKey[] | void;
+
+function simulate(settings: SparkSettings, until: number, steps: Record<number, Step[]>): string[] {
+  const tracker = new MatchTracker(() => settings);
+  const log: string[] = [];
+  for (let clock = 0; clock <= until; clock++) {
+    const alerts = [...tracker.onClock(clock)];
+    for (const step of steps[clock] ?? []) {
+      alerts.push(...(step(tracker) ?? []));
+    }
+    for (const alert of alerts) {
+      log.push(`${Math.floor(clock / 60)}:${String(clock % 60).padStart(2, '0')} ${alert}`);
+    }
+  }
+  return log;
+}
+
+const camp = (name: string, alive: boolean): Step => t => t.onJungleCamps({ [name]: campPayload(name, alive) });
+const events: object[] = [];
+const event = (e: object): Step => t => {
+  events.push(e);
+  return t.onLiveEvents(eventsPayload(events));
+};
+
+describe('MatchTracker full match', () => {
+  it('produces the expected alert timeline', () => {
+    events.length = 0;
+    const settings = { ...kDefaultSettings, gold: true };
+    const log = simulate(settings, 1500, {
+      5: [t => t.onActivePlayer(kActivePlayerRaw), t => t.onAllPlayers(kAllPlayersRaw)],
+      10: [camp('Red West', false), camp('Red East', false), camp('Scuttle Crab River Top side', false)],
+      55: [camp('Red West', true), camp('Red East', true)],
+      175: [camp('Scuttle Crab River Top side', true)],
+      300: [camp('Dragon', true)],
+      330: [camp('Dragon', false), event({ EventID: 1, EventName: 'DragonKill', EventTime: 329.5, DragonType: 'Fire', KillerName: 'TeoHcs#EUW', Stolen: 'False' })],
+      331: [t => t.onLiveEvents(eventsPayload(events))],
+      480: [camp('VoidGrubs', true)],
+      500: [t => t.onGold('2100')],
+      501: [t => t.onGold('2150')],
+      900: [camp('Rift Herald', true)],
+      1200: [camp('Baron', true)],
+      1300: [camp('Baron', false), event({ EventID: 2, EventName: 'BaronKill', EventTime: 1299, KillerName: 'Akali Bot' })],
+    }).filter(line => !line.endsWith('cannonWave'));
+
+    expect(log).toEqual([
+      '0:55 redSpawn',
+      '0:55 enemyRedSpawn',
+      '2:55 scuttleTopSpawn',
+      '4:00 dragonOneMinute',
+      '5:00 dragonSpawn',
+      '5:30 dragonSlain',
+      '8:00 voidgrubsSpawn',
+      '8:20 gold',
+      '9:30 dragonOneMinute',
+      '15:00 riftHeraldSpawn',
+      '19:00 baronOneMinute',
+      '20:00 baronSpawn',
+      '21:40 baronSlain',
+    ]);
+  });
+
+  it('stops cannon alerts at the configured minute', () => {
+    const log = simulate({ ...kDefaultSettings, cannonStopMinute: 5 }, 600, {}).filter(line => line.endsWith('cannonWave'));
+    expect(log).toEqual(['1:30 cannonWave', '3:00 cannonWave', '4:30 cannonWave']);
+  });
+
+  it('stays silent when every alert is disabled', () => {
+    const off = Object.fromEntries(Object.entries(kDefaultSettings).map(([k, v]) => [k, typeof v === 'boolean' ? false : v]));
+    const log = simulate(off as unknown as SparkSettings, 400, {
+      55: [camp('Red West', true)],
+      300: [camp('Dragon', true)],
+    });
+    expect(log).toEqual([]);
+  });
+
+  it('does not replay past events when the app starts mid game', () => {
+    const tracker = new MatchTracker(() => kDefaultSettings);
+    tracker.onClock(700);
+    const alerts = tracker.onLiveEvents(eventsPayload([{ EventID: 1, EventName: 'DragonKill', EventTime: 330, DragonType: 'Fire', KillerName: 'X' }]));
+    expect(alerts).toEqual([]);
+    expect(tracker.snapshot(false).nextDragon).toBe(630);
+  });
+
+  it('resets when the clock goes back for a new game', () => {
+    const tracker = new MatchTracker(() => kDefaultSettings);
+    tracker.onActivePlayer(kActivePlayerRaw);
+    tracker.onAllPlayers(kAllPlayersRaw);
+    tracker.onClock(1500);
+    tracker.onClock(1);
+    const snapshot = tracker.snapshot(false);
+    expect(snapshot.clock).toBe(1);
+    expect(snapshot.team).toBeNull();
+    expect(snapshot.nextDragon).toBe(300);
+  });
+
+  it('exposes a timers snapshot', () => {
+    const tracker = new MatchTracker(() => kDefaultSettings);
+    tracker.onActivePlayer(kActivePlayerRaw);
+    tracker.onAllPlayers(kAllPlayersRaw);
+    tracker.onClock(412);
+    tracker.onGold('1559');
+    expect(tracker.snapshot(true)).toEqual({
+      clock: 412,
+      team: 'ORDER',
+      nextDragon: 300,
+      nextDragonIsElder: false,
+      dragonAlive: false,
+      nextBaron: 1200,
+      baronAlive: false,
+      nextCannon: 450,
+      gold: 1559,
+      muted: true,
+    });
+  });
+});

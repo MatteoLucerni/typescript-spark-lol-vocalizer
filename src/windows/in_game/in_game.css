@@ -1,0 +1,75 @@
+body.in-game {
+  background-color: #1e1e1e;
+  background-image: url('img/spark-logo.png');
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.in-game .app-header {
+  background-color: transparent;
+  border-bottom: none;
+}
+
+.in-game .app-header h1 {
+  font-size: 22px;
+  color: var(--text);
+}
+
+.in-game main {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  padding: 20px;
+}
+
+.card {
+  padding: 20px 25px;
+  color: var(--text);
+  background-color: rgba(51, 51, 51, 0.94);
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.7);
+}
+
+.card h2 {
+  margin-bottom: 14px;
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--spark-red-dark);
+}
+
+.settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 580px;
+  text-align: center;
+}
+
+.settings-card h2 {
+  margin-bottom: 0;
+}
+
+.settings-card #testVoiceButton {
+  align-self: center;
+}
+
+.timers-card {
+  width: 360px;
+}
+
+.timers-table {
+  width: 100%;
+}
+
+.timers-table th {
+  padding: 6px 0;
+  font-weight: 600;
+  color: #bbb;
+}
+
+.timers-table td {
+  font-family: 'Roboto Mono', monospace;
+  text-align: right;
+}

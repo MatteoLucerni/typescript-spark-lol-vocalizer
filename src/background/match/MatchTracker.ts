@@ -1,0 +1,154 @@
+import type { AlertKey } from '../../shared/alerts';
+import type { Team, TimersSnapshot } from '../../shared/messages';
+import type { SparkSettings } from '../../shared/settings';
+import { CannonWaveTracker } from './cannonWaves';
+import { GoldTracker, parseGold } from './gold';
+import { JungleTracker, campSpawnAlert } from './jungle';
+import { LiveEventDeduper, LiveEvent, parseLiveEvents } from './liveEvents';
+import { DragonTracker, RespawnTimer, kBaronFirstSpawn, kBaronRespawn } from './objectives';
+import { PlayerInfo, findTeam, parseActivePlayerId, parsePlayers } from './players';
+
+const kClockRewindTolerance = 5;
+const kPastEventTolerance = 10;
+
+export class MatchTracker {
+  private clock = 0;
+  private activePlayerId: string | null = null;
+  private players: PlayerInfo[] = [];
+  private teamValue: Team | null = null;
+
+  private readonly cannon = new CannonWaveTracker();
+  private readonly jungle = new JungleTracker();
+  private readonly liveEvents = new LiveEventDeduper();
+  private readonly dragon = new DragonTracker();
+  private readonly baron = new RespawnTimer(kBaronFirstSpawn);
+  private readonly goldTracker = new GoldTracker();
+
+  constructor(private readonly getSettings: () => SparkSettings) {}
+
+  public get team(): Team | null {
+    return this.teamValue;
+  }
+
+  public get currentClock(): number {
+    return this.clock;
+  }
+
+  public reset(): void {
+    this.clock = 0;
+    this.activePlayerId = null;
+    this.players = [];
+    this.teamValue = null;
+    this.cannon.reset();
+    this.jungle.reset();
+    this.liveEvents.reset();
+    this.dragon.reset();
+    this.baron.reset();
+    this.goldTracker.reset();
+  }
+
+  public onClock(clock: number): AlertKey[] {
+    if (!Number.isFinite(clock)) {
+      return [];
+    }
+    if (clock < this.clock - kClockRewindTolerance) {
+      this.reset();
+    }
+    this.clock = clock;
+
+    const settings = this.getSettings();
+    const alerts: AlertKey[] = [];
+    if (this.cannon.tick(clock, settings.cannonStopMinute * 60) && settings.cannonWave) {
+      alerts.push('cannonWave');
+    }
+    if (this.dragon.timer.tickOneMinuteWarning(clock) && settings.dragon) {
+      alerts.push('dragonOneMinute');
+    }
+    if (this.baron.tickOneMinuteWarning(clock) && settings.baron) {
+      alerts.push('baronOneMinute');
+    }
+    return alerts;
+  }
+
+  public onActivePlayer(raw: unknown): void {
+    this.activePlayerId = parseActivePlayerId(raw) ?? this.activePlayerId;
+    this.refreshTeam();
+  }
+
+  public onAllPlayers(raw: unknown): void {
+    const players = parsePlayers(raw);
+    if (players.length > 0) {
+      this.players = players;
+      this.refreshTeam();
+    }
+  }
+
+  private refreshTeam(): void {
+    this.teamValue = findTeam(this.activePlayerId, this.players) ?? this.teamValue;
+  }
+
+  public onJungleCamps(campsRaw: Record<string, unknown>): AlertKey[] {
+    const settings = this.getSettings();
+    const alerts: AlertKey[] = [];
+    for (const spawn of this.jungle.update(campsRaw, this.clock)) {
+      const alert = campSpawnAlert(spawn.name, this.teamValue, settings);
+      if (alert) {
+        alerts.push(alert);
+      }
+    }
+    return alerts;
+  }
+
+  public onLiveEvents(raw: unknown): AlertKey[] {
+    const alerts: AlertKey[] = [];
+    for (const event of this.liveEvents.takeNew(parseLiveEvents(raw))) {
+      const alert = this.handleLiveEvent(event);
+      const isPast = this.clock - event.EventTime > kPastEventTolerance;
+      if (alert && !isPast) {
+        alerts.push(alert);
+      }
+    }
+    return alerts;
+  }
+
+  private handleLiveEvent(event: LiveEvent): AlertKey | null {
+    const settings = this.getSettings();
+    switch (event.EventName) {
+      case 'DragonKill':
+        this.dragon.onKill(event.EventTime, event.DragonType, findTeam(event.KillerName, this.players));
+        return settings.dragon ? 'dragonSlain' : null;
+      case 'BaronKill':
+        this.baron.killedAt(event.EventTime, kBaronRespawn);
+        return settings.baron ? 'baronSlain' : null;
+      default:
+        return null;
+    }
+  }
+
+  public onGold(raw: unknown): AlertKey[] {
+    const gold = parseGold(raw);
+    if (gold === null) {
+      return [];
+    }
+    const settings = this.getSettings();
+    return this.goldTracker.update(gold, settings.goldThreshold) && settings.gold ? ['gold'] : [];
+  }
+
+  public snapshot(muted: boolean): TimersSnapshot {
+    const settings = this.getSettings();
+    const dragonAlive = this.jungle.isAlive('Dragon');
+    const baronAlive = this.jungle.isAlive('Baron');
+    return {
+      clock: this.clock,
+      team: this.teamValue,
+      nextDragon: dragonAlive ? null : this.dragon.timer.next,
+      nextDragonIsElder: this.dragon.nextIsElder,
+      dragonAlive,
+      nextBaron: baronAlive ? null : this.baron.next,
+      baronAlive,
+      nextCannon: settings.cannonWave ? this.cannon.next(this.clock, settings.cannonStopMinute * 60) : null,
+      gold: this.goldTracker.gold,
+      muted,
+    };
+  }
+}
