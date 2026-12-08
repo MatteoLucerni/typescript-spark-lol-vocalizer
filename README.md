@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/img/spark-logo.png" alt="Spark logo" width="96">
+  <img src="brand/spark-mark.svg" alt="Spark logo" width="96">
 </p>
 
 <h1 align="center">Spark</h1>
