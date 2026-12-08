@@ -75,6 +75,38 @@ describe('champ select flow', () => {
     expect(lcuCalls()).toEqual([]);
   });
 
+  it('hovers the favorite ban when the ban turn starts after planning', async () => {
+    const svc = new LauncherService();
+    svc.configure({ ...kDefaultSettings, champSelectHover: true, banFavorites: [2], pickFavorites: [10] });
+    svc.start();
+    infoListener({ info: { game_flow: { phase: 'ChampSelect' } } });
+    const actions = (banInProgress: boolean) => [
+      [{ id: 1, actorCellId: 2, type: 'ban', isInProgress: banInProgress, completed: false, championId: 0 }],
+      [{ id: 7, actorCellId: 2, type: 'pick', isInProgress: false, completed: false, championId: 0 }],
+    ];
+    infoListener(session(actions(true), { timer: { phase: 'PLANNING' }, myTeam: [{ cellId: 2, championId: 0, championPickIntent: 0 }] }));
+    await flush(); await flush();
+    expect(lcuCalls()).toContain('PATCH /lol-champ-select/v1/session/actions/7 {"championId":10}');
+    expect(lcuCalls().some(call => call.startsWith('PATCH /lol-champ-select/v1/session/actions/1'))).toBe(false);
+    calls.length = 0;
+    infoListener(session(actions(true), { timer: { phase: 'BAN_PICK' }, myTeam: [{ cellId: 2, championId: 0, championPickIntent: 10 }] }));
+    await flush(); await flush();
+    expect(lcuCalls()).toContain('PATCH /lol-champ-select/v1/session/actions/1 {"championId":2}');
+  });
+
+  it('still hovers a ban when the availability list cannot be read', async () => {
+    const previous = bannable;
+    bannable = [];
+    const svc = new LauncherService();
+    svc.configure({ ...kDefaultSettings, champSelectHover: true, banFavorites: [2] });
+    svc.start();
+    infoListener({ info: { game_flow: { phase: 'ChampSelect' } } });
+    infoListener(session([[{ id: 1, actorCellId: 2, type: 'ban', isInProgress: true, completed: false, championId: 0 }]], { timer: { phase: 'BAN_PICK' } }));
+    await flush(); await flush();
+    bannable = previous;
+    expect(lcuCalls()).toContain('PATCH /lol-champ-select/v1/session/actions/1 {"championId":2}');
+  });
+
   it('does not override a champion the player hovered while favorites were loading', async () => {
     const svc = new LauncherService();
     svc.configure({ ...kDefaultSettings, champSelectHover: true, pickFavorites: [10] });

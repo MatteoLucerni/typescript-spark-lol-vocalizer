@@ -89,6 +89,10 @@ describe('chooseFavorite', () => {
     expect(chooseFavorite([157], new Set([103]), [])).toBeNull();
     expect(chooseFavorite([157], new Set([157]), [157])).toBeNull();
   });
+
+  it('skips the availability check when the list is unknown', () => {
+    expect(chooseFavorite([157, 103], null, [157])).toBe(103);
+  });
 });
 
 describe('declared pick intents', () => {

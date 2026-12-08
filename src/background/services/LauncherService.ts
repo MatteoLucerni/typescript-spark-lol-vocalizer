@@ -177,11 +177,20 @@ export class LauncherService {
   private async applyHover(target: HoverTarget, favorites: readonly number[]): Promise<void> {
     const list = await lcuRequest('GET', `/lol-champ-select/v1/${target.type === 'ban' ? 'bannable' : 'pickable'}-champion-ids`);
     const ids = list.ok ? parseJson<unknown>(list.data) : null;
-    if (!Array.isArray(ids)) {
+    const available = Array.isArray(ids) && ids.length > 0
+      ? new Set(ids.filter((id): id is number => typeof id === 'number'))
+      : null;
+    if (available === null) {
+      console.warn(`No ${target.type} availability list, choosing from favorites and taken champions only`);
+    }
+    const championId = chooseFavorite(favorites, available, target.taken);
+    console.log(`Hover target ${target.key}: favorites ${favorites.join(',')}, taken ${target.taken.join(',')}, chosen ${String(championId)}`);
+    if (championId === null || this.phase !== 'ChampSelect') {
       return;
     }
-    const championId = chooseFavorite(favorites, new Set(ids.filter((id): id is number => typeof id === 'number')), target.taken);
-    if (championId === null || this.phase !== 'ChampSelect' || hoverTarget(this.latestSession, new Set())?.key !== target.key) {
+    const current = hoverTarget(this.latestSession, new Set());
+    if (current?.key !== target.key) {
+      console.log(`Hover ${target.key} skipped, the player already chose (now ${current?.key ?? 'none'})`);
       return;
     }
     if ((await lcuRequest('PATCH', `/lol-champ-select/v1/session/actions/${target.actionId}`, { championId })).ok) {

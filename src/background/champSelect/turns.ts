@@ -151,8 +151,8 @@ export function hoverTarget(raw: unknown, done: ReadonlySet<string>): HoverTarge
   return done.has(key) ? null : { key, actionId: pick.id as number, type: 'pick', taken: takenChampionIds(session) };
 }
 
-export function chooseFavorite(favorites: readonly number[], available: ReadonlySet<number>, taken: readonly number[]): number | null {
-  return favorites.find(id => available.has(id) && !taken.includes(id)) ?? null;
+export function chooseFavorite(favorites: readonly number[], available: ReadonlySet<number> | null, taken: readonly number[]): number | null {
+  return favorites.find(id => (available === null || available.has(id)) && !taken.includes(id)) ?? null;
 }
 
 export class ChampSelectTurnTracker {
