@@ -38,6 +38,7 @@ export interface MessageMap {
   notice_preview: { from: WindowName };
   mute_toggle: { from: WindowName };
   client_status: ClientStatus;
+  match_state: { inMatch: boolean };
   client_status_request: { from: WindowName };
   timers_update: TimersSnapshot;
   settings_state: SparkSettings;

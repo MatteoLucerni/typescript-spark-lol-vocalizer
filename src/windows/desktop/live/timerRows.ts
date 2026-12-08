@@ -1,6 +1,6 @@
-import type { TimersSnapshot } from '../../shared/messages';
-import { MessageKey, t } from '../../shared/i18n';
-import { formatClock } from '../../shared/time';
+import type { TimersSnapshot } from '../../../shared/messages';
+import { MessageKey, t } from '../../../shared/i18n';
+import { formatClock } from '../../../shared/time';
 
 export type TimerState = 'up' | 'soon' | 'waiting' | 'unknown';
 export type TimerId = 'dragon' | 'baron' | 'cannon';

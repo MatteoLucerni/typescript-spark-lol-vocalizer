@@ -26,8 +26,8 @@
     "start_window": "background",
     "hotkeys": {
       "spark_showhide": {
-        "title": "Show/Hide Live Timers",
-        "action-type": "toggle",
+        "title": "Show/Hide Spark",
+        "action-type": "custom",
         "default": "Ctrl+F"
       },
       "spark_mute": {
@@ -65,6 +65,8 @@
         "file": "desktop.html",
         "desktop_only": true,
         "native_window": true,
+        "focus_game_takeover": "ReleaseOnHidden",
+        "focus_game_takeover_release_hotkey": "spark_showhide",
         "resizable": true,
         "transparent": true,
         "override_on_update": true,
@@ -75,25 +77,6 @@
         "min_size": {
           "width": 720,
           "height": 560
-        }
-      },
-      "in_game": {
-        "file": "in_game.html",
-        "desktop_only": true,
-        "native_window": true,
-        "focus_game_takeover": "ReleaseOnHidden",
-        "focus_game_takeover_release_hotkey": "spark_showhide",
-        "resizable": true,
-        "transparent": true,
-        "drag_area": true,
-        "override_on_update": true,
-        "size": {
-          "width": 400,
-          "height": 620
-        },
-        "min_size": {
-          "width": 320,
-          "height": 420
         }
       },
       "notices": {

@@ -162,7 +162,7 @@ export const en = {
   'hotkeys.intro': 'Key combinations you can use during a match.',
   'general.intro': 'Settings that apply to the whole app.',
   'hotkeys.mute': 'Mute or unmute all callouts',
-  'hotkeys.showHide': 'Show or hide Live Timers',
+  'hotkeys.showHide': 'Show or hide the Spark window',
   'hotkeys.notices': 'Turn on-screen notices on or off',
   'hotkeys.notSet': 'Not set',
   'hotkeys.pressKeys': 'Press new keys',
@@ -176,7 +176,8 @@ export const en = {
   'help.faq': 'FAQ and troubleshooting',
   'help.feedback': 'Send feedback or report a bug',
 
-  'ingame.windowTitle': 'Spark Live Timers',
+  'view.switch': 'Window view',
+  'view.settings': 'Settings',
   'ingame.gameTime': 'Game time',
   'ingame.live': 'Live',
   'ingame.noEvents': 'No events',

@@ -1,6 +1,6 @@
-import { t } from '../../shared/i18n';
-import type { MessageKey } from '../../shared/i18n';
-import { formatClock } from '../../shared/time';
+import { t } from '../../../shared/i18n';
+import type { MessageKey } from '../../../shared/i18n';
+import { formatClock } from '../../../shared/time';
 
 export interface LogEntry {
   clock: number;
