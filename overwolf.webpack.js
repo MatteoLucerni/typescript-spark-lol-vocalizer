@@ -2,7 +2,7 @@ const
   path    = require('path'),
   fs      = require('fs'),
   semver  = require('semver'),
-  zip     = require('zip-a-folder');
+  AdmZip  = require('adm-zip');
 
 const handleErrors = (error, compilation) => {
   error = new Error(error)
@@ -65,7 +65,9 @@ module.exports = class OverwolfPlugin {
       opkPath = path.join(__dirname, `releases/${name}-${version}${(suffix) ? `.${suffix}` : ''}.opk`);
 
     await this.deleteFile(opkPath);
-    await zip.zip(dist, opkPath);
+    const archive = new AdmZip();
+    archive.addLocalFolder(dist);
+    await archive.writeZipPromise(opkPath);
   }
 
   async setVersion(newVersion) {
