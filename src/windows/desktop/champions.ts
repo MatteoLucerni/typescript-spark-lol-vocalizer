@@ -1,30 +1,43 @@
 export interface Champion {
   id: number;
   name: string;
+  image: string;
 }
 
 const kDataDragon = 'https://ddragon.leagueoflegends.com';
-const kCacheKey = 'spark.champions';
+const kCacheKey = 'spark.champions.v2';
 
-export function parseChampionData(raw: unknown): Champion[] {
+export function parseChampionData(raw: unknown, version: string): Champion[] {
   const data = (raw as { data?: unknown } | null)?.data;
   if (!data || typeof data !== 'object') {
     return [];
   }
   const champions: Champion[] = [];
-  for (const entry of Object.values(data as Record<string, { key?: unknown; name?: unknown }>)) {
+  for (const entry of Object.values(data as Record<string, { key?: unknown; name?: unknown; image?: { full?: unknown } }>)) {
     const id = Number(entry?.key);
+    const file = entry?.image?.full;
     if (Number.isInteger(id) && id > 0 && typeof entry?.name === 'string' && entry.name) {
-      champions.push({ id, name: entry.name });
+      const image = typeof file === 'string' && file ? `${kDataDragon}/cdn/${version}/img/champion/${encodeURIComponent(file)}` : '';
+      champions.push({ id, name: entry.name, image });
     }
   }
   return champions.sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export function findChampionByName(champions: readonly Champion[], query: string): Champion | null {
-  const normalized = query.trim().toLowerCase();
-  return normalized ? champions.find(champion => champion.name.toLowerCase() === normalized) ?? null : null;
+function searchKey(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
+
+export function filterChampions(champions: readonly Champion[], query: string): Champion[] {
+  const key = searchKey(query);
+  if (!key) {
+    return [...champions];
+  }
+  const starts = champions.filter(champion => searchKey(champion.name).startsWith(key));
+  const contains = champions.filter(champion => !starts.includes(champion) && searchKey(champion.name).includes(key));
+  return [...starts, ...contains];
+}
+
 
 interface CachedChampions {
   version: string;
@@ -59,7 +72,7 @@ export async function loadChampions(): Promise<Champion[]> {
     if (cached?.version === version && cached.champions.length > 0) {
       return cached.champions;
     }
-    const champions = parseChampionData(await fetchJson(`${kDataDragon}/cdn/${version}/data/en_US/champion.json`));
+    const champions = parseChampionData(await fetchJson(`${kDataDragon}/cdn/${version}/data/en_US/champion.json`), version);
     if (champions.length > 0) {
       localStorage.setItem(kCacheKey, JSON.stringify({ version, champions }));
       return champions;

@@ -1,5 +1,5 @@
 import { SparkSettings, kMaxFavorites } from '../../shared/settings';
-import { Champion, findChampionByName, loadChampions } from './champions';
+import { Champion, filterChampions, loadChampions } from './champions';
 
 type FavoriteKey = 'banFavorites' | 'pickFavorites';
 
@@ -8,34 +8,51 @@ const kLists: readonly { key: FavoriteKey; label: string }[] = [
   { key: 'pickFavorites', label: 'pick favorites' },
 ];
 
+interface Combobox {
+  key: FavoriteKey;
+  label: string;
+  input: HTMLInputElement;
+  popup: HTMLElement;
+  results: Champion[];
+  active: number;
+}
+
+function portrait(champion: Champion | undefined, className: string): HTMLElement {
+  const frame = document.createElement('span');
+  frame.className = className;
+  frame.setAttribute('aria-hidden', 'true');
+  frame.textContent = champion?.name.charAt(0) ?? '?';
+  if (champion?.image) {
+    const image = document.createElement('img');
+    image.src = champion.image;
+    image.alt = '';
+    image.loading = 'lazy';
+    image.addEventListener('error', () => image.remove());
+    frame.append(image);
+  }
+  return frame;
+}
+
 export class FavoritesPicker {
   private champions: Champion[] = [];
   private settings: SparkSettings | null = null;
   private loadFailed = false;
+  private readonly boxes: Combobox[] = [];
 
   constructor(private readonly update: (settings: SparkSettings) => void) {}
 
   public async start(): Promise<void> {
-    for (const { key } of kLists) {
-      const input = this.input(key);
-      input?.addEventListener('change', () => this.add(key, input));
-      input?.addEventListener('keydown', event => {
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          this.add(key, input);
-        }
-      });
+    for (const { key, label } of kLists) {
+      const input = document.querySelector<HTMLInputElement>(`[data-favorite-input="${key}"]`);
+      const popup = document.querySelector<HTMLElement>(`[data-favorite-popup="${key}"]`);
+      if (input && popup) {
+        const box: Combobox = { key, label, input, popup, results: [], active: -1 };
+        this.boxes.push(box);
+        this.bindBox(box);
+      }
     }
     this.champions = await loadChampions();
     this.loadFailed = this.champions.length === 0;
-    const options = document.getElementById('championOptions');
-    if (options) {
-      options.replaceChildren(...this.champions.map(champion => {
-        const option = document.createElement('option');
-        option.value = champion.name;
-        return option;
-      }));
-    }
     this.render();
   }
 
@@ -44,12 +61,20 @@ export class FavoritesPicker {
     this.render();
   }
 
-  private input(key: FavoriteKey): HTMLInputElement | null {
-    return document.querySelector<HTMLInputElement>(`[data-favorite-input="${key}"]`);
+  private bindBox(box: Combobox): void {
+    box.input.addEventListener('input', () => this.open(box));
+    box.input.addEventListener('focus', () => this.open(box));
+    box.input.addEventListener('blur', () => this.close(box));
+    box.input.addEventListener('keydown', event => this.onKey(box, event));
+    box.popup.addEventListener('mousedown', event => event.preventDefault());
+  }
+
+  private champion(id: number): Champion | undefined {
+    return this.champions.find(champion => champion.id === id);
   }
 
   private nameOf(id: number): string {
-    return this.champions.find(champion => champion.id === id)?.name ?? `Champion ${id}`;
+    return this.champion(id)?.name ?? `Champion ${id}`;
   }
 
   private setStatus(text: string): void {
@@ -59,67 +84,170 @@ export class FavoritesPicker {
     }
   }
 
-  private add(key: FavoriteKey, input: HTMLInputElement): void {
-    if (!this.settings || !input.value.trim()) {
+  private open(box: Combobox): void {
+    if (box.input.disabled || this.champions.length === 0) {
       return;
     }
-    const champion = findChampionByName(this.champions, input.value);
-    if (!champion) {
-      this.setStatus(`No champion named "${input.value.trim()}". Pick one from the list.`);
-      return;
-    }
-    const current = this.settings[key];
-    if (current.includes(champion.id)) {
-      this.setStatus(`${champion.name} is already in the list.`);
-      input.value = '';
-      return;
-    }
-    input.value = '';
-    this.setStatus(`${champion.name} added.`);
-    this.update({ ...this.settings, [key]: [...current, champion.id] });
+    box.results = filterChampions(this.champions, box.input.value);
+    box.active = box.results.length > 0 && box.input.value.trim() ? 0 : -1;
+    this.renderPopup(box);
   }
 
-  private remove(key: FavoriteKey, id: number): void {
+  private close(box: Combobox): void {
+    box.popup.hidden = true;
+    box.active = -1;
+    box.input.setAttribute('aria-expanded', 'false');
+    box.input.removeAttribute('aria-activedescendant');
+  }
+
+  private columns(box: Combobox): number {
+    const options = Array.from(box.popup.querySelectorAll<HTMLElement>('[role="option"]'));
+    const top = options[0]?.offsetTop;
+    const count = options.filter(option => option.offsetTop === top).length;
+    return Math.max(1, count);
+  }
+
+  private onKey(box: Combobox, event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      if (!box.popup.hidden) {
+        event.preventDefault();
+        this.close(box);
+      }
+      return;
+    }
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      const choice = box.results[box.active];
+      if (choice) {
+        this.add(box, choice);
+      } else if (box.input.value.trim()) {
+        this.setStatus(`No champion matches "${box.input.value.trim()}".`);
+      }
+      return;
+    }
+    const moves: Record<string, number> = {
+      ArrowRight: 1,
+      ArrowLeft: -1,
+      ArrowDown: this.columns(box),
+      ArrowUp: -this.columns(box),
+    };
+    const move = moves[event.key];
+    if (move === undefined) {
+      return;
+    }
+    if (box.popup.hidden) {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        this.open(box);
+      }
+      return;
+    }
+    if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && box.active < 0) {
+      return;
+    }
+    event.preventDefault();
+    const last = box.results.length - 1;
+    box.active = Math.min(last, Math.max(0, box.active < 0 ? 0 : box.active + move));
+    this.renderPopup(box);
+  }
+
+  private add(box: Combobox, champion: Champion): void {
     if (!this.settings) {
       return;
     }
-    this.setStatus(`${this.nameOf(id)} removed.`);
-    this.update({ ...this.settings, [key]: this.settings[key].filter(favorite => favorite !== id) });
-    this.input(key)?.focus();
+    const current = this.settings[box.key];
+    box.input.value = '';
+    this.close(box);
+    if (current.includes(champion.id)) {
+      this.setStatus(`${champion.name} is already in your ${box.label}.`);
+      return;
+    }
+    if (current.length >= kMaxFavorites) {
+      return;
+    }
+    this.setStatus(`${champion.name} added to ${box.label}.`);
+    this.update({ ...this.settings, [box.key]: [...current, champion.id] });
+  }
+
+  private remove(box: Combobox, id: number): void {
+    if (!this.settings) {
+      return;
+    }
+    this.setStatus(`${this.nameOf(id)} removed from ${box.label}.`);
+    this.update({ ...this.settings, [box.key]: this.settings[box.key].filter(favorite => favorite !== id) });
+    box.input.focus();
+  }
+
+  private renderPopup(box: Combobox): void {
+    const chosen = this.settings?.[box.key] ?? [];
+    if (box.results.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'caption champion-empty';
+      empty.textContent = 'No champion matches this name.';
+      box.popup.replaceChildren(empty);
+    } else {
+      box.popup.replaceChildren(...box.results.map((champion, index) => {
+        const option = document.createElement('div');
+        option.id = `${box.key}-option-${champion.id}`;
+        option.className = 'champion-option';
+        option.setAttribute('role', 'option');
+        option.setAttribute('aria-selected', String(index === box.active));
+        const isChosen = chosen.includes(champion.id);
+        option.setAttribute('aria-disabled', String(isChosen));
+        option.title = isChosen ? `${champion.name} (already added)` : champion.name;
+        const name = document.createElement('span');
+        name.className = 'champion-option-name';
+        name.textContent = champion.name;
+        option.append(portrait(champion, 'champion-portrait'), name);
+        option.addEventListener('click', () => this.add(box, champion));
+        return option;
+      }));
+    }
+    box.popup.hidden = false;
+    box.input.setAttribute('aria-expanded', 'true');
+    const active = box.results[box.active];
+    if (active) {
+      const id = `${box.key}-option-${active.id}`;
+      box.input.setAttribute('aria-activedescendant', id);
+      document.getElementById(id)?.scrollIntoView({ block: 'nearest' });
+    } else {
+      box.input.removeAttribute('aria-activedescendant');
+    }
   }
 
   private render(): void {
     if (!this.settings) {
       return;
     }
-    for (const { key, label } of kLists) {
-      const favorites = this.settings[key];
-      const list = document.querySelector(`[data-favorite-list="${key}"]`);
+    for (const box of this.boxes) {
+      const favorites = this.settings[box.key];
+      const list = document.querySelector(`[data-favorite-list="${box.key}"]`);
       list?.replaceChildren(...favorites.map((id, index) => {
         const item = document.createElement('li');
         item.className = 'favorite-chip';
         const name = document.createElement('span');
+        name.className = 'favorite-chip-name';
         name.textContent = `${index + 1}. ${this.nameOf(id)}`;
         const remove = document.createElement('button');
         remove.type = 'button';
         remove.className = 'icon-btn icon-btn-ghost favorite-remove';
         remove.textContent = '×';
-        remove.setAttribute('aria-label', `Remove ${this.nameOf(id)} from ${label}`);
-        remove.addEventListener('click', () => this.remove(key, id));
-        item.append(name, remove);
+        remove.setAttribute('aria-label', `Remove ${this.nameOf(id)} from ${box.label}`);
+        remove.addEventListener('click', () => this.remove(box, id));
+        item.append(portrait(this.champion(id), 'champion-portrait champion-portrait-small'), name, remove);
         return item;
       }));
-      const empty = document.querySelector<HTMLElement>(`[data-favorite-empty="${key}"]`);
+      const empty = document.querySelector<HTMLElement>(`[data-favorite-empty="${box.key}"]`);
       if (empty) {
         empty.hidden = favorites.length > 0;
       }
-      const input = this.input(key);
-      if (input) {
-        const full = favorites.length >= kMaxFavorites;
-        input.disabled = full || this.loadFailed;
-        input.placeholder = this.loadFailed
-          ? 'Champion list unavailable'
-          : full ? `Up to ${kMaxFavorites}. Remove one to add another` : 'Type a champion name';
+      const full = favorites.length >= kMaxFavorites;
+      box.input.disabled = full || this.loadFailed;
+      box.input.placeholder = this.loadFailed
+        ? 'Champion list unavailable'
+        : full ? `Up to ${kMaxFavorites}. Remove one to add another` : 'Search a champion';
+      if (box.input.disabled) {
+        this.close(box);
       }
     }
     if (this.loadFailed) {

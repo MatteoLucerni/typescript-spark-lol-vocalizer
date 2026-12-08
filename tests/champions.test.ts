@@ -1,28 +1,48 @@
 import { describe, expect, it } from 'vitest';
-import { findChampionByName, parseChampionData } from '../src/windows/desktop/champions';
+import { filterChampions, parseChampionData } from '../src/windows/desktop/champions';
 
 describe('parseChampionData', () => {
-  it('maps Data Dragon entries to sorted ids and names', () => {
-    const raw = { data: { Zed: { key: '238', name: 'Zed' }, Ahri: { key: '103', name: 'Ahri' }, Bad: { key: 'x', name: 'Bad' } } };
-    expect(parseChampionData(raw)).toEqual([{ id: 103, name: 'Ahri' }, { id: 238, name: 'Zed' }]);
+  it('maps Data Dragon entries to sorted ids, names and portraits', () => {
+    const raw = {
+      data: {
+        Zed: { key: '238', name: 'Zed', image: { full: 'Zed.png' } },
+        Ahri: { key: '103', name: 'Ahri', image: { full: 'Ahri.png' } },
+        Bad: { key: 'x', name: 'Bad' },
+      },
+    };
+    expect(parseChampionData(raw, '16.1.1')).toEqual([
+      { id: 103, name: 'Ahri', image: 'https://ddragon.leagueoflegends.com/cdn/16.1.1/img/champion/Ahri.png' },
+      { id: 238, name: 'Zed', image: 'https://ddragon.leagueoflegends.com/cdn/16.1.1/img/champion/Zed.png' },
+    ]);
   });
 
-  it('returns an empty list for invalid data', () => {
-    expect(parseChampionData(null)).toEqual([]);
-    expect(parseChampionData({ data: 'nope' })).toEqual([]);
+  it('keeps champions without an image and rejects invalid data', () => {
+    expect(parseChampionData({ data: { Ahri: { key: '103', name: 'Ahri' } } }, '1')).toEqual([{ id: 103, name: 'Ahri', image: '' }]);
+    expect(parseChampionData(null, '1')).toEqual([]);
+    expect(parseChampionData({ data: 'nope' }, '1')).toEqual([]);
   });
 });
 
-describe('findChampionByName', () => {
-  const champions = [{ id: 103, name: 'Ahri' }, { id: 145, name: "Kai'Sa" }];
+const champions = [
+  { id: 103, name: 'Ahri', image: '' },
+  { id: 145, name: "Kai'Sa", image: '' },
+  { id: 11, name: 'Master Yi', image: '' },
+  { id: 21, name: 'Miss Fortune', image: '' },
+  { id: 157, name: 'Yasuo', image: '' },
+];
 
-  it('matches names ignoring case and spaces around', () => {
-    expect(findChampionByName(champions, '  kai\'sa ')?.id).toBe(145);
-    expect(findChampionByName(champions, 'AHRI')?.id).toBe(103);
+describe('filterChampions', () => {
+  it('returns everything for an empty query', () => {
+    expect(filterChampions(champions, '  ')).toHaveLength(champions.length);
   });
 
-  it('returns null for unknown or empty names', () => {
-    expect(findChampionByName(champions, 'Ahr')).toBeNull();
-    expect(findChampionByName(champions, '')).toBeNull();
+  it('ignores case, spaces and punctuation, prefix matches first', () => {
+    expect(filterChampions(champions, 'kaisa').map(c => c.id)).toEqual([145]);
+    expect(filterChampions(champions, 'masteryi').map(c => c.id)).toEqual([11]);
+    expect(filterChampions(champions, 'y').map(c => c.id)).toEqual([157, 11]);
+  });
+
+  it('returns nothing when no name matches', () => {
+    expect(filterChampions(champions, 'zzz')).toEqual([]);
   });
 });
