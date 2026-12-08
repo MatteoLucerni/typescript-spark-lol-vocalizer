@@ -189,8 +189,14 @@
           </div>
         </section>
         <section class="card panel" aria-labelledby="hotkeys-title">
-          <h2 id="hotkeys-title" class="title">Hotkeys</h2>
-          <div id="hotkeyList" class="hotkey-list"></div>
+          <div class="panel-row">
+            <label for="hotkeysEnabled" class="panel-label">
+              <span id="hotkeys-title" class="title">Hotkeys</span>
+              <span class="caption">Turn off to free every Spark key combination. Your keys come back when you turn them on again.</span>
+            </label>
+            <input id="hotkeysEnabled" class="switch" type="checkbox" role="switch" checked>
+          </div>
+          <div id="hotkeyList" class="hotkey-list panel-divider"></div>
           <p id="hotkeyError" class="caption hotkey-error" role="alert" hidden></p>
         </section>
       </section>

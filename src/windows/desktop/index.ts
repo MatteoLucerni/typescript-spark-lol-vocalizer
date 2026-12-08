@@ -44,7 +44,7 @@ class DesktopWindow extends AppWindow {
 
     const list = document.getElementById('hotkeyList');
     if (list) {
-      new HotkeyEditor(list, kHotkeyList, document.getElementById('hotkeyError')).start();
+      new HotkeyEditor(list, kHotkeyList, document.getElementById('hotkeyError'), document.getElementById('hotkeysEnabled') as HTMLInputElement | null).start();
     }
     overwolf.extensions.current.getManifest(manifest => {
       const version = document.getElementById('appVersion');
