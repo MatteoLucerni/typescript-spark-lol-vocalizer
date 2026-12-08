@@ -1,13 +1,15 @@
+import { t } from '../../shared/i18n';
+import type { MessageKey } from '../../shared/i18n';
 import { formatClock } from '../../shared/time';
 
 export interface LogEntry {
   clock: number;
-  text: string;
+  textKey: MessageKey;
 }
 
 export const kLogSize = 5;
 
-export function pushLogEntry(entries: readonly LogEntry[], entry: LogEntry, size = kLogSize): LogEntry[] {
+export function pushLogEntry<T>(entries: readonly T[], entry: T, size = kLogSize): T[] {
   return [entry, ...entries].slice(0, size);
 }
 
@@ -21,8 +23,8 @@ export class CalloutLog {
     this.render();
   }
 
-  private render(): void {
-    if (!this.list) {
+  public render(): void {
+    if (!this.list || this.entries.length === 0) {
       return;
     }
     this.list.replaceChildren(...this.entries.map(entry => {
@@ -30,7 +32,7 @@ export class CalloutLog {
       const time = document.createElement('time');
       time.textContent = formatClock(entry.clock);
       const text = document.createElement('span');
-      text.textContent = entry.text;
+      text.textContent = t(entry.textKey);
       item.append(time, text);
       return item;
     }));

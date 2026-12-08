@@ -3,7 +3,7 @@ import type { WindowName } from '../../shared/constants';
 import { kWindowNames } from '../../shared/constants';
 import { onMessage, sendMessage } from '../../shared/messages';
 import { SparkSettings, clampSetting, isSettingKey, kDefaultSettings, normalizeSettings } from '../../shared/settings';
-import { isVoiceLanguage, kVoiceLanguages } from '../../shared/voices';
+import { formatNumber, t } from '../../shared/i18n';
 
 export type OutputMode = 'voice' | 'visual' | 'both';
 
@@ -65,11 +65,11 @@ export class SettingsForm {
     for (const input of this.all<HTMLInputElement>('input[data-setting]')) {
       input.addEventListener(input.type === 'range' ? 'input' : 'change', () => this.fromInput(input));
     }
-    for (const select of this.all<HTMLSelectElement>('select[data-setting="voiceLanguage"]')) {
-      select.replaceChildren(...kVoiceLanguages.map(language => new Option(language.label, language.id)));
+    for (const select of this.all<HTMLSelectElement>('select[data-setting]')) {
       select.addEventListener('change', () => {
-        if (this.settings && isVoiceLanguage(select.value)) {
-          this.update({ ...this.settings, voiceLanguage: select.value });
+        const key = select.dataset.setting ?? '';
+        if (this.settings && isSettingKey(key)) {
+          this.update({ ...this.settings, [key]: select.value });
         }
       });
     }
@@ -144,6 +144,10 @@ export class SettingsForm {
     this.update({ ...this.settings, [key]: clampSetting(key, value + delta) });
   }
 
+  public refresh(): void {
+    this.render();
+  }
+
   private flashSaved(): void {
     const indicator = document.getElementById('savedIndicator');
     if (!indicator) {
@@ -190,7 +194,8 @@ export class SettingsForm {
     for (const element of this.all('[data-setting-value]')) {
       const key = element.dataset.settingValue ?? '';
       if (isSettingKey(key)) {
-        element.textContent = String(settings[key]);
+        const value = settings[key];
+        element.textContent = typeof value === 'number' ? formatNumber(value) : String(value);
       }
     }
     for (const button of this.all<HTMLButtonElement>('[data-step-setting]')) {
@@ -210,11 +215,11 @@ export class SettingsForm {
       input.checked = enabled > 0;
       input.indeterminate = enabled > 0 && enabled < group.keys.length;
       for (const label of this.all(`[data-group-count="${group.id}"]`)) {
-        label.textContent = group.keys.length > 1 ? `${enabled} of ${group.keys.length}` : '';
+        label.textContent = group.keys.length > 1 ? t('common.countOf', { count: enabled, total: group.keys.length }) : '';
       }
     }
     for (const element of this.all('[data-enabled-count]')) {
-      element.textContent = `${countEnabled(settings)} of ${kCalloutKeys.length}`;
+      element.textContent = t('common.countOf', { count: countEnabled(settings), total: kCalloutKeys.length });
     }
     const mode = outputModeOf(settings);
     for (const button of this.all('[data-output]')) {

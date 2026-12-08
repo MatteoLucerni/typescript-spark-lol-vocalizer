@@ -309,7 +309,7 @@ label.panel-label {
   border-top: 0;
 }
 
-.link-row span {
+.link-row span:last-child {
   color: var(--color-accent);
 }
 
@@ -434,7 +434,8 @@ label.panel-label {
 }
 
 .select-input {
-  min-width: 200px;
+  flex: 0 0 240px;
+  max-width: 100%;
   height: var(--size-target);
   padding: 0 var(--space-2);
   color: var(--color-text-high);

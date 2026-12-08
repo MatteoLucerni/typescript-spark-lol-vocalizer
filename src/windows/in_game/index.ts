@@ -2,14 +2,19 @@ import '../common/styles/base.css';
 import './in_game.css';
 
 import { kAlerts } from '../../shared/alerts';
+import { kCalloutNotices } from '../../shared/callouts';
+import { t } from '../../shared/i18n';
+import type { LanguageController } from '../../shared/i18n/LanguageController';
 import { kSupportUrl, kWindowNames } from '../../shared/constants';
 import { onMessage, sendMessage } from '../../shared/messages';
 import { AppWindow } from '../common/AppWindow';
 import { AudioPlayer } from '../common/AudioPlayer';
 import { readBindings, renderBindings } from '../common/HotkeyEditor';
+import { startI18n } from '../common/i18n';
 import { kPreviewAlert } from '../common/previews';
 import { SettingsForm } from '../common/SettingsForm';
 import { CalloutLog } from './CalloutLog';
+import type { TimersSnapshot } from '../../shared/messages';
 import { renderTimers } from './TimersView';
 
 const kTimersPollMs = 5000;
@@ -21,7 +26,7 @@ function bindDisclosure(buttonId: string, labelId: string, onToggle: (open: bool
     const open = button.getAttribute('aria-expanded') !== 'true';
     button.setAttribute('aria-expanded', String(open));
     if (label) {
-      label.textContent = open ? 'Hide' : 'Show';
+      label.textContent = open ? t('common.hide') : t('common.show');
     }
     onToggle(open);
   });
@@ -32,11 +37,11 @@ class InGameWindow extends AppWindow {
   private readonly form = new SettingsForm(kWindowNames.inGame, settings => {
     this.player.setVolume(settings.volume);
     this.player.setLanguage(settings.voiceLanguage);
-    const goldDetail = document.getElementById('goldDetail');
-    if (goldDetail) {
-      goldDetail.textContent = settings.gold ? `Callout at ${settings.goldThreshold}` : 'Callout off';
-    }
+    this.language?.setPreference(settings.uiLanguage);
+    this.renderGoldDetail();
   });
+  private language: LanguageController | null = null;
+  private lastSnapshot: TimersSnapshot | null = null;
   private readonly log = new CalloutLog(document.getElementById('calloutLog'));
 
   constructor() {
@@ -44,16 +49,22 @@ class InGameWindow extends AppWindow {
   }
 
   public start(): void {
+    this.language = startI18n(controller => {
+      this.language = controller;
+      this.relocalize();
+    });
     onMessage(message => {
       if (message.id === 'callout') {
-        const { sound, notice, voice, clock, key } = message.content;
-        if (key !== 'appReady') {
-          this.log.add({ clock, text: notice?.text ?? sound.text });
+        const { sound, voice, clock, key } = message.content;
+        const textKey = kCalloutNotices[key]?.textKey;
+        if (textKey) {
+          this.log.add({ clock, textKey });
         }
         if (voice) {
           this.player.enqueue(sound);
         }
       } else if (message.id === 'timers_update') {
+        this.lastSnapshot = message.content;
         renderTimers(message.content);
       }
     });
@@ -75,6 +86,30 @@ class InGameWindow extends AppWindow {
     const requestTimers = () => sendMessage(kWindowNames.background, 'timers_request', { from: kWindowNames.inGame });
     requestTimers();
     window.setInterval(requestTimers, kTimersPollMs);
+  }
+
+  private renderGoldDetail(): void {
+    const settings = this.form.current;
+    const goldDetail = document.getElementById('goldDetail');
+    if (goldDetail && settings) {
+      goldDetail.textContent = settings.gold ? t('ingame.goldCalloutAt', { value: settings.goldThreshold }) : t('ingame.goldCalloutOff');
+    }
+  }
+
+  private relocalize(): void {
+    for (const [buttonId, labelId] of [['drawerToggle', 'drawerToggleText'], ['eachToggle', 'eachToggleText']]) {
+      const label = document.getElementById(labelId);
+      if (label) {
+        label.textContent = document.getElementById(buttonId)?.getAttribute('aria-expanded') === 'true' ? t('common.hide') : t('common.show');
+      }
+    }
+    this.log.render();
+    this.renderGoldDetail();
+    this.form.refresh();
+    readBindings().then(renderBindings);
+    if (this.lastSnapshot) {
+      renderTimers(this.lastSnapshot);
+    }
   }
 }
 

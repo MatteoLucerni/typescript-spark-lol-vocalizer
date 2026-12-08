@@ -1,3 +1,4 @@
+import { LanguagePreference, isLanguagePreference } from './i18n/languages';
 import { VoiceLanguage, isVoiceLanguage, kDefaultVoiceLanguage } from './voices';
 
 export interface SparkSettings {
@@ -19,6 +20,7 @@ export interface SparkSettings {
   volume: number;
   voiceOutput: boolean;
   voiceLanguage: VoiceLanguage;
+  uiLanguage: LanguagePreference;
   notices: boolean;
   noticeDuration: number;
   noticeMaxVisible: number;
@@ -48,6 +50,7 @@ export const kDefaultSettings: Readonly<SparkSettings> = {
   volume: 100,
   voiceOutput: true,
   voiceLanguage: kDefaultVoiceLanguage,
+  uiLanguage: 'auto',
   notices: false,
   noticeDuration: 3,
   noticeMaxVisible: 3,
@@ -61,6 +64,11 @@ export const kNumericRanges: Readonly<Partial<Record<SettingKey, [number, number
   volume: [0, 100],
   noticeDuration: [2, 5],
   noticeMaxVisible: [1, 3],
+};
+
+export const kChoiceSettings: Readonly<Partial<Record<SettingKey, (value: unknown) => boolean>>> = {
+  voiceLanguage: isVoiceLanguage,
+  uiLanguage: isLanguagePreference,
 };
 
 export function isSettingKey(key: string): key is SettingKey {
@@ -83,9 +91,10 @@ export function normalizeSettings(raw: unknown): SparkSettings {
   for (const key of Object.keys(kDefaultSettings) as SettingKey[]) {
     const fallback = kDefaultSettings[key];
     const value = source[key];
-    if (key === 'voiceLanguage') {
-      if (isVoiceLanguage(value)) {
-        target[key] = value;
+    const isValidChoice = kChoiceSettings[key];
+    if (isValidChoice) {
+      if (isValidChoice(value)) {
+        target[key] = value as string;
       }
     } else if (typeof fallback === 'boolean') {
       if (typeof value === 'boolean') {

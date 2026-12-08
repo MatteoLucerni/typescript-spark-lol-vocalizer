@@ -1,4 +1,5 @@
 import type { TimersSnapshot } from '../../shared/messages';
+import { MessageKey, t } from '../../shared/i18n';
 import { formatClock } from '../../shared/time';
 
 export type TimerState = 'up' | 'soon' | 'waiting' | 'unknown';
@@ -15,39 +16,39 @@ export interface TimerRow {
 
 export const kSoonSeconds = 30;
 
-function row(id: TimerId, label: string, target: number | null, alive: boolean, clock: number, verb: string): TimerRow {
+function row(id: TimerId, label: string, target: number | null, alive: boolean, clock: number, verb: MessageKey): TimerRow {
   if (alive) {
-    return { id, label, state: 'up', value: 'UP', detail: 'On the map now', remaining: 0 };
+    return { id, label, state: 'up', value: t('timer.up'), detail: t('timer.onMap'), remaining: 0 };
   }
   if (target === null) {
-    return { id, label, state: 'unknown', value: '-', detail: 'Waiting for game data', remaining: Number.POSITIVE_INFINITY };
+    return { id, label, state: 'unknown', value: '-', detail: t('timer.waiting'), remaining: Number.POSITIVE_INFINITY };
   }
   const remaining = Math.max(0, target - clock);
   if (remaining === 0) {
-    return { id, label, state: 'up', value: 'UP', detail: 'On the map now', remaining: 0 };
+    return { id, label, state: 'up', value: t('timer.up'), detail: t('timer.onMap'), remaining: 0 };
   }
   return {
     id,
     label,
     state: remaining <= kSoonSeconds ? 'soon' : 'waiting',
     value: formatClock(remaining),
-    detail: `${verb} ${formatClock(target)}`,
+    detail: t(verb, { time: formatClock(target) }),
     remaining,
   };
 }
 
 export function buildTimerRows(snapshot: TimersSnapshot): TimerRow[] {
   const rows = [
-    row('dragon', snapshot.nextDragonIsElder ? 'Elder Dragon' : 'Dragon', snapshot.nextDragon, snapshot.dragonAlive, snapshot.clock, 'Spawns at'),
-    row('baron', 'Baron Nashor', snapshot.nextBaron, snapshot.baronAlive, snapshot.clock, 'Spawns at'),
-    row('cannon', 'Cannon wave', snapshot.nextCannon, false, snapshot.clock, 'Arrives at'),
+    row('dragon', t(snapshot.nextDragonIsElder ? 'timer.elder' : 'timer.dragon'), snapshot.nextDragon, snapshot.dragonAlive, snapshot.clock, 'timer.spawnsAt'),
+    row('baron', t('timer.baron'), snapshot.nextBaron, snapshot.baronAlive, snapshot.clock, 'timer.spawnsAt'),
+    row('cannon', t('timer.cannon'), snapshot.nextCannon, false, snapshot.clock, 'timer.arrivesAt'),
   ];
   return rows.sort((a, b) => a.remaining - b.remaining);
 }
 
 export function sideLabel(team: TimersSnapshot['team']): string | null {
   if (team === 'ORDER') {
-    return 'Blue side';
+    return t('ingame.blueSide');
   }
-  return team === 'CHAOS' ? 'Red side' : null;
+  return team === 'CHAOS' ? t('ingame.redSide') : null;
 }

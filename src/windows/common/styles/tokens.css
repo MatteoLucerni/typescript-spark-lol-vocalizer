@@ -51,3 +51,8 @@
 
   --duration-fast: 150ms;
 }
+
+:root:lang(ko) {
+  --font-body: 'Inter', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Segoe UI', system-ui, sans-serif;
+}

@@ -3,10 +3,15 @@ import './desktop.css';
 
 import { kAlerts } from '../../shared/alerts';
 import { kHotkeys, kSupportUrl, kWindowNames } from '../../shared/constants';
+import { t } from '../../shared/i18n';
+import { kLanguageNames, kLanguages } from '../../shared/i18n/languages';
+import type { LanguageController } from '../../shared/i18n/LanguageController';
 import { onMessage, sendMessage } from '../../shared/messages';
+import { kVoiceLanguages } from '../../shared/voices';
 import { AppWindow } from '../common/AppWindow';
 import { AudioPlayer } from '../common/AudioPlayer';
-import { HotkeyEditor } from '../common/HotkeyEditor';
+import { HotkeyDefinition, HotkeyEditor } from '../common/HotkeyEditor';
+import { startI18n } from '../common/i18n';
 import { clearNoticePositions, hasCustomNoticePosition } from '../common/noticePosition';
 import { isAlertKey, kPreviewAlert } from '../common/previews';
 import { SettingsForm } from '../common/SettingsForm';
@@ -14,27 +19,42 @@ import { PresetManager } from './PresetManager';
 
 type Section = 'home' | 'callouts' | 'output' | 'help';
 
-const kHotkeyList = [
-  { name: kHotkeys.mute, label: 'Mute or unmute all callouts' },
-  { name: kHotkeys.showHide, label: 'Show or hide Live Timers' },
-  { name: kHotkeys.notices, label: 'Turn on-screen notices on or off' },
-  { name: kHotkeys.placeNotices, label: 'Move on-screen notices' },
+const kHotkeyList: readonly HotkeyDefinition[] = [
+  { name: kHotkeys.mute, labelKey: 'hotkeys.mute' },
+  { name: kHotkeys.showHide, labelKey: 'hotkeys.showHide' },
+  { name: kHotkeys.notices, labelKey: 'hotkeys.notices' },
+  { name: kHotkeys.placeNotices, labelKey: 'hotkeys.placeNotices' },
 ];
+
+function languageOption(value: string, label: string, lang: string): HTMLOptionElement {
+  const option = new Option(label, value);
+  option.lang = lang;
+  return option;
+}
 
 class DesktopWindow extends AppWindow {
   private readonly player = new AudioPlayer();
   private readonly form = new SettingsForm(kWindowNames.desktop, settings => {
     this.player.setVolume(settings.volume);
     this.player.setLanguage(settings.voiceLanguage);
+    this.language?.setPreference(settings.uiLanguage);
     this.presets.onSettings(settings);
   });
   private readonly presets = new PresetManager(settings => this.form.update(settings));
+  private language: LanguageController | null = null;
+  private hotkeys: HotkeyEditor | null = null;
+  private clientRunning = false;
+  private renderNoticePosition: () => void = () => undefined;
 
   constructor() {
     super(kWindowNames.desktop);
   }
 
   public start(): void {
+    this.language = startI18n(controller => {
+      this.language = controller;
+      this.relocalize();
+    });
     this.presets.start();
     this.form.init();
     this.bindNavigation();
@@ -45,7 +65,8 @@ class DesktopWindow extends AppWindow {
 
     const list = document.getElementById('hotkeyList');
     if (list) {
-      new HotkeyEditor(list, kHotkeyList, document.getElementById('hotkeyError')).start();
+      this.hotkeys = new HotkeyEditor(list, kHotkeyList, document.getElementById('hotkeyError'));
+      this.hotkeys.start();
     }
     overwolf.extensions.current.getManifest(manifest => {
       const version = document.getElementById('appVersion');
@@ -53,6 +74,30 @@ class DesktopWindow extends AppWindow {
         version.textContent = manifest.meta.version;
       }
     });
+  }
+
+  private relocalize(): void {
+    this.renderLanguageOptions();
+    this.presets.relocalize();
+    this.hotkeys?.relocalize();
+    this.renderNoticePosition();
+    this.renderClientStatus();
+    this.form.refresh();
+  }
+
+  private renderLanguageOptions(): void {
+    const ui = document.getElementById('setting-uiLanguage');
+    if (ui && this.language) {
+      const system = kLanguageNames[this.language.systemLanguage];
+      ui.replaceChildren(
+        languageOption('auto', t('language.system', { language: system }), this.language.systemLanguage),
+        ...kLanguages.map(code => languageOption(code, kLanguageNames[code], code)),
+      );
+    }
+    const voice = document.getElementById('setting-voiceLanguage');
+    if (voice && voice.childElementCount === 0) {
+      voice.replaceChildren(...kVoiceLanguages.map(language => languageOption(language.id, language.label, language.id)));
+    }
   }
 
   private show(section: Section): void {
@@ -90,9 +135,10 @@ class DesktopWindow extends AppWindow {
     const label = document.getElementById('noticePositionLabel');
     const render = () => {
       if (label) {
-        label.textContent = hasCustomNoticePosition() ? 'custom, set in game' : 'default (top, left of center)';
+        label.textContent = hasCustomNoticePosition() ? t('output.positionCustom') : t('output.positionDefault');
       }
     };
+    this.renderNoticePosition = render;
     render();
     window.addEventListener('storage', render);
     document.getElementById('resetNoticePosition')?.addEventListener('click', () => {
@@ -112,14 +158,19 @@ class DesktopWindow extends AppWindow {
       if (message.id !== 'client_status') {
         return;
       }
-      const chip = document.getElementById('clientStatus');
-      const text = document.getElementById('clientStatusText');
-      if (chip && text) {
-        chip.dataset.state = message.content.leagueClient ? 'ok' : 'warning';
-        text.textContent = message.content.leagueClient ? 'League client open' : 'Waiting for League client';
-      }
+      this.clientRunning = message.content.leagueClient;
+      this.renderClientStatus();
     });
     sendMessage(kWindowNames.background, 'client_status_request', { from: kWindowNames.desktop });
+  }
+
+  private renderClientStatus(): void {
+    const chip = document.getElementById('clientStatus');
+    const text = document.getElementById('clientStatusText');
+    if (chip && text) {
+      chip.dataset.state = this.clientRunning ? 'ok' : 'warning';
+      text.textContent = this.clientRunning ? t('status.open') : t('status.waiting');
+    }
   }
 }
 

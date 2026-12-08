@@ -3,6 +3,8 @@ import './notices.css';
 
 import type { CalloutCategory, CalloutNotice } from '../../shared/callouts';
 import { kWindowNames } from '../../shared/constants';
+import { t } from '../../shared/i18n';
+import type { LanguageController } from '../../shared/i18n/LanguageController';
 import { onMessage, sendMessage } from '../../shared/messages';
 import { NoticeQueue } from '../../shared/notices/NoticeQueue';
 import {
@@ -19,6 +21,7 @@ import {
   zoneRect,
 } from '../../shared/notices/placement';
 import { kDefaultSettings, SparkSettings } from '../../shared/settings';
+import { startI18n } from '../common/i18n';
 
 const kTickMs = 250;
 const kFadeMs = 150;
@@ -52,6 +55,7 @@ class NoticesWindow {
   private draft: Point = { x: 0, y: 0 };
   private placing = false;
   private drag: { dx: number; dy: number } | null = null;
+  private language: LanguageController | null = null;
 
   private readonly stack = document.getElementById('stack') as HTMLElement;
   private readonly placer = document.getElementById('placer') as HTMLButtonElement;
@@ -61,6 +65,10 @@ class NoticesWindow {
   private readonly zones = document.getElementById('zones') as HTMLElement;
 
   public start(): void {
+    this.language = startI18n(controller => {
+      this.language = controller;
+      this.relocalize();
+    });
     overwolf.windows.getCurrentWindow(result => {
       this.windowId = result.window.id;
       this.fitToGame();
@@ -111,8 +119,16 @@ class NoticesWindow {
     }
   }
 
+  private relocalize(): void {
+    if (this.placing) {
+      this.renderZones();
+      this.moveDraft(this.draft);
+    }
+  }
+
   private applySettings(settings: SparkSettings): void {
     this.settings = settings;
+    this.language?.setPreference(settings.uiLanguage);
     this.queue.configure({ maxVisible: settings.noticeMaxVisible, durationMs: settings.noticeDuration * 1000 });
     this.loadAnchor();
   }
@@ -243,7 +259,7 @@ class NoticesWindow {
       const element = document.createElement('div');
       element.className = 'zone';
       element.dataset.zone = zone.name;
-      element.textContent = zone.name;
+      element.textContent = t(zone.labelKey);
       Object.assign(element.style, { left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.width}px`, height: `${rect.height}px` });
       return element;
     }));
@@ -258,8 +274,8 @@ class NoticesWindow {
     this.bar.classList.toggle('is-blocked', blocking !== null);
     this.saveButton.disabled = blocking !== null;
     this.hint.textContent = blocking
-      ? `This spot covers the ${blocking.name}. Move the box to a free area.`
-      : 'Drag the box, or use the arrow keys. Enter saves, Escape cancels.';
+      ? t('notices.blocked', { zone: t(blocking.labelKey) })
+      : t('notices.placementHint');
     this.zones.querySelectorAll<HTMLElement>('.zone').forEach(zone => zone.classList.toggle('is-blocking', zone.dataset.zone === blocking?.name));
   }
 

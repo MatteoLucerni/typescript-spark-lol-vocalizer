@@ -1,5 +1,6 @@
 import type { TimersSnapshot } from '../../shared/messages';
 import { buildTimerRows, sideLabel, TimerId, TimerRow } from './timerRows';
+import { formatNumber, t } from '../../shared/i18n';
 import { formatClock } from '../../shared/time';
 
 const kIcons: Record<TimerId, string> = {
@@ -50,7 +51,7 @@ function renderRow(row: TimerRow): HTMLLIElement {
   item.append(iconBox, text);
   if (row.state === 'soon') {
     const badge = span('soon-badge', '');
-    badge.append(icon('M12 3l10 18H2z'), span('soon-text', 'SOON'));
+    badge.append(icon('M12 3l10 18H2z'), span('soon-text', t('timer.soon')));
     item.append(badge);
   }
   item.append(span('timer-value', row.value));
@@ -67,7 +68,7 @@ function setText(id: string, value: string): void {
 export function renderTimers(snapshot: TimersSnapshot): void {
   setText('gameClock', formatClock(snapshot.clock));
   document.getElementById('timerList')?.replaceChildren(...buildTimerRows(snapshot).map(renderRow));
-  setText('goldValue', snapshot.gold === null ? '-' : Math.floor(snapshot.gold).toLocaleString('en-US'));
+  setText('goldValue', snapshot.gold === null ? '-' : formatNumber(Math.floor(snapshot.gold)));
 
   const side = sideLabel(snapshot.team);
   const sideChip = document.getElementById('sideChip');
@@ -81,7 +82,7 @@ export function renderTimers(snapshot: TimersSnapshot): void {
   if (eventsChip) {
     eventsChip.dataset.state = snapshot.eventsAvailable ? 'ok' : 'warning';
   }
-  setText('eventsText', snapshot.eventsAvailable ? 'Live' : 'No events');
+  setText('eventsText', snapshot.eventsAvailable ? t('ingame.live') : t('ingame.noEvents'));
   const banner = document.getElementById('eventsBanner');
   if (snapshot.eventsAvailable) {
     unavailableSince = null;
@@ -94,6 +95,6 @@ export function renderTimers(snapshot: TimersSnapshot): void {
 
   const muteButton = document.getElementById('muteButton');
   muteButton?.setAttribute('aria-pressed', String(snapshot.muted));
-  setText('muteText', snapshot.muted ? 'Muted' : 'Mute');
+  setText('muteText', snapshot.muted ? t('ingame.muted') : t('ingame.mute'));
   document.getElementById('muteIconPath')?.setAttribute('d', snapshot.muted ? 'M17 9l5 6M22 9l-5 6' : 'M17 8a5 5 0 0 1 0 8');
 }

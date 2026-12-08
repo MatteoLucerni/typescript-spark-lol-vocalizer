@@ -19,6 +19,7 @@ body {
   font-family: var(--font-body);
   font-size: var(--font-size-body);
   line-height: 1.45;
+  overflow-wrap: break-word;
   color: var(--color-text-high);
   background-color: var(--color-bg);
 }
@@ -448,4 +449,8 @@ kbd {
     transition: none !important;
     animation: none !important;
   }
+}
+
+:lang(ko) {
+  word-break: keep-all;
 }

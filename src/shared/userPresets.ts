@@ -1,4 +1,5 @@
 import { kCalloutKeys, kPresets, PresetId } from './callouts';
+import { MessageKey, t } from './i18n';
 import type { SettingKey, SettingValue, SparkSettings } from './settings';
 
 export interface UserPreset {
@@ -9,14 +10,14 @@ export interface UserPreset {
 
 export interface BuiltInPreset {
   id: PresetId;
-  name: string;
-  hint: string;
+  nameKey: MessageKey;
+  hintKey: MessageKey;
 }
 
 export const kBuiltInPresets: readonly BuiltInPreset[] = [
-  { id: 'minimal', name: 'Minimal', hint: 'Dragon and Baron' },
-  { id: 'standard', name: 'Standard', hint: 'Recommended' },
-  { id: 'everything', name: 'Everything', hint: 'All callouts' },
+  { id: 'minimal', nameKey: 'presets.minimal', hintKey: 'presets.minimalHint' },
+  { id: 'standard', nameKey: 'presets.standard', hintKey: 'presets.standardHint' },
+  { id: 'everything', nameKey: 'presets.everything', hintKey: 'presets.everythingHint' },
 ];
 
 export const kMaxUserPresets = 10;
@@ -49,22 +50,23 @@ export function activePresetId(settings: SparkSettings, userPresets: readonly Us
 }
 
 export function presetName(id: string, userPresets: readonly UserPreset[]): string | null {
-  return kBuiltInPresets.find(preset => preset.id === id)?.name ?? userPresets.find(preset => preset.id === id)?.name ?? null;
+  const builtIn = kBuiltInPresets.find(preset => preset.id === id);
+  return builtIn ? t(builtIn.nameKey) : userPresets.find(preset => preset.id === id)?.name ?? null;
 }
 
 export function validatePresetName(raw: string, userPresets: readonly UserPreset[], exceptId: string | null = null): string | null {
   const name = raw.trim();
   if (name === '') {
-    return `Type a name, up to ${kMaxPresetNameLength} characters.`;
+    return t('presets.errorEmpty', { max: kMaxPresetNameLength });
   }
   if (name.length > kMaxPresetNameLength) {
-    return `Use at most ${kMaxPresetNameLength} characters.`;
+    return t('presets.errorLong', { max: kMaxPresetNameLength });
   }
   const lower = name.toLowerCase();
-  const taken = kBuiltInPresets.some(preset => preset.name.toLowerCase() === lower)
-    || lower === kCustomPresetId
+  const reserved = [kCustomPresetId, t('presets.custom'), ...kBuiltInPresets.flatMap(preset => [preset.id, t(preset.nameKey)])];
+  const taken = reserved.some(item => item.toLowerCase() === lower)
     || userPresets.some(preset => preset.id !== exceptId && preset.name.toLowerCase() === lower);
-  return taken ? 'That name is already used.' : null;
+  return taken ? t('presets.errorTaken') : null;
 }
 
 export function canAddPreset(userPresets: readonly UserPreset[]): boolean {
@@ -135,5 +137,6 @@ export function createPresetId(now: number, userPresets: readonly UserPreset[]):
 }
 
 export function copyName(name: string): string {
-  return `${name.slice(0, kMaxPresetNameLength - 5).trim()} copy`;
+  const room = kMaxPresetNameLength - t('presets.copyName', { name: '' }).length;
+  return t('presets.copyName', { name: name.slice(0, Math.max(0, room)).trim() }).trim();
 }

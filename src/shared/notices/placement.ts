@@ -13,8 +13,11 @@ export interface Point {
   y: number;
 }
 
+import type { MessageKey } from '../i18n';
+
 export interface HudZone {
   name: string;
+  labelKey: MessageKey;
   x: number;
   y: number;
   width: number;
@@ -22,13 +25,13 @@ export interface HudZone {
 }
 
 export const kHudZones: readonly HudZone[] = [
-  { name: 'team portraits', x: 0, y: 0.12, width: 0.06, height: 0.28 },
-  { name: 'scoreboard', x: 0.75, y: 0, width: 0.25, height: 0.06 },
-  { name: 'announcements', x: 0.36, y: 0, width: 0.28, height: 0.08 },
-  { name: 'kill feed', x: 0.8, y: 0.2, width: 0.2, height: 0.22 },
-  { name: 'chat', x: 0, y: 0.76, width: 0.28, height: 0.24 },
-  { name: 'abilities and items', x: 0.3, y: 0.82, width: 0.4, height: 0.18 },
-  { name: 'minimap', x: 0.8, y: 0.66, width: 0.2, height: 0.34 },
+  { name: 'team portraits', labelKey: 'zone.teamPortraits', x: 0, y: 0.12, width: 0.06, height: 0.28 },
+  { name: 'scoreboard', labelKey: 'zone.scoreboard', x: 0.75, y: 0, width: 0.25, height: 0.06 },
+  { name: 'announcements', labelKey: 'zone.announcements', x: 0.36, y: 0, width: 0.28, height: 0.08 },
+  { name: 'kill feed', labelKey: 'zone.killFeed', x: 0.8, y: 0.2, width: 0.2, height: 0.22 },
+  { name: 'chat', labelKey: 'zone.chat', x: 0, y: 0.76, width: 0.28, height: 0.24 },
+  { name: 'abilities and items', labelKey: 'zone.abilities', x: 0.3, y: 0.82, width: 0.4, height: 0.18 },
+  { name: 'minimap', labelKey: 'zone.minimap', x: 0.8, y: 0.66, width: 0.2, height: 0.34 },
 ];
 
 export const kDefaultNoticeAnchor: Readonly<Point> = { x: 0.26, y: 0.1 };

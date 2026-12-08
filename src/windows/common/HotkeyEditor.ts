@@ -1,6 +1,8 @@
+import { MessageKey, t } from '../../shared/i18n';
+
 export interface HotkeyDefinition {
   name: string;
-  label: string;
+  labelKey: MessageKey;
 }
 
 const kModifierKeys = new Set(['Control', 'Shift', 'Alt', 'Meta']);
@@ -27,7 +29,7 @@ export function readBindings(): Promise<Record<string, string>> {
       const lists = [result.globals ?? [], ...Object.values(result.games ?? {})];
       for (const list of lists) {
         for (const hotkey of list) {
-          bindings[hotkey.name] = hotkey.IsUnassigned ? 'Not set' : hotkey.binding;
+          bindings[hotkey.name] = hotkey.IsUnassigned ? t('hotkeys.notSet') : hotkey.binding;
         }
       }
       resolve(bindings);
@@ -56,6 +58,10 @@ export class HotkeyEditor {
     await this.refresh();
   }
 
+  public relocalize(): void {
+    this.refresh();
+  }
+
   private async refresh(): Promise<void> {
     this.bindings = await readBindings();
     renderBindings(this.bindings);
@@ -68,21 +74,22 @@ export class HotkeyEditor {
 
   private row(definition: HotkeyDefinition): HTMLElement {
     const recording = this.recording === definition.name;
+    const name = t(definition.labelKey);
     const row = document.createElement('div');
     row.className = 'hotkey-row';
 
     const label = document.createElement('span');
-    label.textContent = definition.label;
+    label.textContent = name;
 
     const binding = document.createElement('kbd');
     binding.dataset.recording = String(recording);
-    binding.textContent = recording ? 'Press new keys' : this.bindings[definition.name] ?? '...';
+    binding.textContent = recording ? t('hotkeys.pressKeys') : this.bindings[definition.name] ?? '...';
 
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'btn';
-    button.textContent = recording ? 'Cancel' : 'Change';
-    button.setAttribute('aria-label', `${recording ? 'Cancel changing' : 'Change'} hotkey for ${definition.label}`);
+    button.textContent = recording ? t('common.cancel') : t('hotkeys.change');
+    button.setAttribute('aria-label', t(recording ? 'hotkeys.cancelFor' : 'hotkeys.changeFor', { name }));
     button.addEventListener('click', () => this.toggleRecording(definition.name));
     if (recording) {
       button.addEventListener('keydown', event => this.capture(event, definition.name));
@@ -112,7 +119,7 @@ export class HotkeyEditor {
     }
     event.preventDefault();
     if (!event.ctrlKey && !event.altKey && !event.shiftKey) {
-      this.showError('Use at least one of Ctrl, Alt or Shift so the hotkey does not clash with the game.');
+      this.showError(t('hotkeys.needModifier'));
       return;
     }
     overwolf.settings.hotkeys.assign({
@@ -125,7 +132,7 @@ export class HotkeyEditor {
         this.showError(null);
         this.refresh();
       } else {
-        this.showError(`${formatBinding(event)} could not be set. It may already be used by another app. Try a different combination.`);
+        this.showError(t('hotkeys.failed', { binding: formatBinding(event) }));
       }
     });
   }

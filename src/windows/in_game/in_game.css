@@ -176,7 +176,9 @@
 }
 
 .callout-log time {
-  width: 40px;
+  flex: none;
+  min-width: 40px;
+  white-space: nowrap;
   color: var(--color-text-medium);
   font-variant-numeric: tabular-nums;
 }
@@ -258,7 +260,7 @@
   border-radius: var(--radius-large);
 }
 
-.drawer-toggle span {
+.drawer-toggle span:last-child {
   font-weight: 500;
   color: var(--color-text-medium);
 }

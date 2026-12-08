@@ -1,7 +1,9 @@
 import { OWGameListener } from '@overwolf/overwolf-api-ts';
 import type { AlertKey } from '../shared/alerts';
+import { kCalloutNotices, localizeNotice } from '../shared/callouts';
 import { kHotkeys, kLeagueClassId, kWindowNames, WindowName } from '../shared/constants';
 import { IncomingMessage, onMessage, sendMessage } from '../shared/messages';
+import { LanguageController } from '../shared/i18n/LanguageController';
 import type { SparkSettings } from '../shared/settings';
 import { MatchTracker } from './match/MatchTracker';
 import { AlertDispatcher } from './services/AlertDispatcher';
@@ -14,6 +16,7 @@ const kSettingsListeners: readonly WindowName[] = [kWindowNames.desktop, kWindow
 
 export class BackgroundApp {
   private readonly settingsStore = new SettingsStore();
+  private readonly language = new LanguageController();
   private readonly match = new MatchTracker(() => this.settingsStore.settings);
   private readonly alerts = new AlertDispatcher(() => this.settingsStore.settings, () => this.match.currentClock);
   private readonly windows = new WindowManager();
@@ -37,6 +40,7 @@ export class BackgroundApp {
 
   public async start(): Promise<void> {
     const settings = await this.settingsStore.load();
+    this.language.start();
     this.applySettings(settings);
 
     onMessage(message => this.onMessage(message));
@@ -62,6 +66,7 @@ export class BackgroundApp {
   private applySettings(settings: SparkSettings): void {
     this.launcher.configure(settings.autoAccept, settings.autoAcceptDelay);
     this.windows.setNoticesEnabled(settings.notices);
+    this.language.setPreference(settings.uiLanguage);
   }
 
   private saveSettings(raw: unknown, source: WindowName | null): void {
@@ -105,7 +110,9 @@ export class BackgroundApp {
         sendMessage(message.content.from, 'client_status', { leagueClient: this.launcher.isClientRunning });
         break;
       case 'notice_preview':
-        sendMessage(kWindowNames.notices, 'show_notice', { text: 'Dragon in 60', priority: 3, category: 'objective' });
+        if (kCalloutNotices.dragonOneMinute) {
+          sendMessage(kWindowNames.notices, 'show_notice', localizeNotice(kCalloutNotices.dragonOneMinute));
+        }
         break;
     }
   }

@@ -1,4 +1,5 @@
-import { applyPreset } from '../../shared/callouts';
+import { applyPreset, kCalloutKeys } from '../../shared/callouts';
+import { t } from '../../shared/i18n';
 import type { SettingKey, SparkSettings } from '../../shared/settings';
 import {
   PresetStore,
@@ -21,8 +22,13 @@ import {
 type Naming = { mode: 'new' } | { mode: 'rename'; id: string };
 
 const kToastVisibleMs = 8000;
-const kNameHint = 'Saves the 11 callout switches. Thresholds and volume stay shared.';
-const kFullHint = `You can keep up to ${kMaxUserPresets} presets. Delete one first.`;
+function nameHint(): string {
+  return t('presets.nameHint', { count: kCalloutKeys.length });
+}
+
+function fullHint(): string {
+  return t('presets.full', { max: kMaxUserPresets });
+}
 
 export class PresetManager {
   private store: PresetStore = parsePresetStore(localStorage.getItem(kPresetStorageKey));
@@ -61,6 +67,11 @@ export class PresetManager {
     });
   }
 
+  public relocalize(): void {
+    this.renderBuiltIns();
+    this.render();
+  }
+
   public onSettings(settings: SparkSettings): void {
     this.settings = settings;
     const current = activePresetId(settings, this.store.presets);
@@ -87,15 +98,16 @@ export class PresetManager {
     if (!container) {
       return;
     }
+    container.replaceChildren();
     for (const preset of kBuiltInPresets) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'segment';
       button.setAttribute('role', 'radio');
       button.dataset.presetId = preset.id;
-      button.textContent = preset.name;
+      button.textContent = t(preset.nameKey);
       const hint = document.createElement('small');
-      hint.textContent = preset.hint;
+      hint.textContent = t(preset.hintKey);
       button.append(hint);
       button.addEventListener('click', () => {
         if (this.settings) {
@@ -134,7 +146,7 @@ export class PresetManager {
       const slotIsOwnMix = slot !== null && this.settings !== null
         && activePresetId(withCalloutKeys(this.settings, slot), this.store.presets) === kCustomPresetId;
       if (current === kCustomPresetId || slotIsOwnMix) {
-        const label = current === kCustomPresetId ? 'Custom (unsaved)' : 'Custom';
+        const label = current === kCustomPresetId ? t('presets.customUnsaved') : t('presets.custom');
         pills.insertBefore(this.pill(label, current === kCustomPresetId, () => {
           if (current !== kCustomPresetId && slot) {
             this.pickKeys(slot);
@@ -142,9 +154,9 @@ export class PresetManager {
         }, true), newButton);
       }
       newButton.disabled = !canAddPreset(this.store.presets);
-      newButton.title = newButton.disabled ? kFullHint : '';
+      newButton.title = newButton.disabled ? fullHint() : '';
     }
-    const name = presetName(current, this.store.presets) ?? 'Custom';
+    const name = presetName(current, this.store.presets) ?? t('presets.custom');
     document.querySelectorAll('[data-preset-name]').forEach(element => {
       element.textContent = name;
     });
@@ -165,21 +177,21 @@ export class PresetManager {
     if (current === kCustomPresetId) {
       const base = presetName(this.store.basedOn ?? '', this.store.presets);
       note.textContent = base
-        ? `Changed from ${base}. Your mix is kept even if you pick another preset.`
-        : 'Your mix is kept even if you pick another preset.';
-      this.action('Save as new preset', () => this.openNaming({ mode: 'new' }, ''), true);
+        ? t('presets.changedFrom', { name: base })
+        : t('presets.mixKept');
+      this.action(t('presets.saveAsNew'), () => this.openNaming({ mode: 'new' }, ''), true);
       const baseUser = this.store.presets.find(preset => preset.id === this.store.basedOn);
       if (baseUser) {
-        this.action(`Update ${baseUser.name}`, () => this.updatePreset(baseUser));
+        this.action(t('presets.update', { name: baseUser.name }), () => this.updatePreset(baseUser));
       }
     } else if (user) {
-      note.textContent = 'Your preset. Edit any callout to change it, then choose Update.';
-      this.action('Rename', () => this.openNaming({ mode: 'rename', id: user.id }, user.name));
-      this.action('Duplicate', () => this.openNaming({ mode: 'new' }, copyName(user.name)));
-      this.action('Delete', () => this.deletePreset(user));
+      note.textContent = t('presets.yourPresetNote');
+      this.action(t('presets.rename'), () => this.openNaming({ mode: 'rename', id: user.id }, user.name));
+      this.action(t('presets.duplicate'), () => this.openNaming({ mode: 'new' }, copyName(user.name)));
+      this.action(t('presets.delete'), () => this.deletePreset(user));
     } else {
-      note.textContent = 'Built-in presets stay as they are. Edit any callout to start your own mix.';
-      this.action('Duplicate as my preset', () => this.openNaming({ mode: 'new' }, copyName(presetName(current, []) ?? '')));
+      note.textContent = t('presets.builtInNote');
+      this.action(t('presets.duplicateAsMine'), () => this.openNaming({ mode: 'new' }, copyName(presetName(current, []) ?? '')));
     }
     if (this.naming) {
       this.renderNameHint();
@@ -213,7 +225,7 @@ export class PresetManager {
     this.naming = naming;
     const label = this.el('presetNameLabel');
     if (label) {
-      label.textContent = naming.mode === 'rename' ? 'Rename preset' : 'Preset name';
+      label.textContent = naming.mode === 'rename' ? t('presets.renameLabel') : t('presets.nameLabel');
     }
     const input = this.el<HTMLInputElement>('presetNameInput');
     if (input) {
@@ -236,7 +248,7 @@ export class PresetManager {
       return null;
     }
     if (naming.mode === 'new' && !canAddPreset(this.store.presets)) {
-      return kFullHint;
+      return fullHint();
     }
     const value = this.el<HTMLInputElement>('presetNameInput')?.value ?? '';
     return validatePresetName(value, this.store.presets, naming.mode === 'rename' ? naming.id : null);
@@ -247,9 +259,9 @@ export class PresetManager {
     const save = this.el<HTMLButtonElement>('presetSaveButton');
     const input = this.el<HTMLInputElement>('presetNameInput');
     const error = this.nameError();
-    const showError = error !== null && (input?.value.trim() !== '' || error === kFullHint);
+    const showError = error !== null && (input?.value.trim() !== '' || error === fullHint());
     if (hint) {
-      hint.textContent = showError ? error : kNameHint;
+      hint.textContent = showError ? error : nameHint();
       hint.classList.toggle('is-error', showError);
     }
     input?.setAttribute('aria-invalid', String(showError));
@@ -286,13 +298,13 @@ export class PresetManager {
     const keys = enabledCalloutKeys(this.settings);
     const before = this.store;
     this.save({ ...before, presets: before.presets.map(item => (item.id === preset.id ? { ...item, keys } : item)), customSlot: null });
-    this.showToast(`${preset.name} updated.`, before);
+    this.showToast(t('presets.updated', { name: preset.name }), before);
   }
 
   private deletePreset(preset: UserPreset): void {
     const before = this.store;
     this.save({ ...before, presets: before.presets.filter(item => item.id !== preset.id) });
-    this.showToast(`Deleted ${preset.name}.`, before);
+    this.showToast(t('presets.deleted', { name: preset.name }), before);
   }
 
   private showToast(text: string, undoStore: PresetStore): void {

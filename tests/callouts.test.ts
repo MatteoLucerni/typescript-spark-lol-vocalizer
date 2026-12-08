@@ -11,6 +11,8 @@ import {
   resetCallouts,
   toggleGroup,
 } from '../src/shared/callouts';
+import { translate } from '../src/shared/i18n';
+import { kLanguages } from '../src/shared/i18n/languages';
 import { kDefaultSettings, SparkSettings } from '../src/shared/settings';
 
 const defaults = (): SparkSettings => ({ ...kDefaultSettings });
@@ -20,10 +22,14 @@ describe('callout notices', () => {
     expect(Object.keys(kCalloutNotices).sort()).toEqual(Object.keys(kAlerts).sort());
   });
 
-  it('keeps notice text short', () => {
-    for (const notice of Object.values(kCalloutNotices)) {
-      if (notice) {
-        expect(notice.text.split(' ').length).toBeLessThanOrEqual(3);
+  it('keeps notice text short in every language', () => {
+    for (const language of kLanguages) {
+      for (const notice of Object.values(kCalloutNotices)) {
+        if (notice) {
+          const text = translate(language, notice.textKey);
+          expect(text.split(' ').length).toBeLessThanOrEqual(language === 'en' ? 3 : 4);
+          expect(text.length).toBeLessThanOrEqual(28);
+        }
       }
     }
   });

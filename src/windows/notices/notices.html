@@ -2,20 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Spark notices</title>
+  <title data-i18n="notices.windowTitle">Spark notices</title>
 </head>
 <body class="notices">
   <div id="zones" class="zones" hidden></div>
   <div id="stack" class="stack" aria-live="polite"></div>
   <button id="placer" class="placer" type="button" hidden aria-describedby="placementHint">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>
-    <span>Spark notices</span>
+    <span data-i18n="notices.placer">Spark notices</span>
   </button>
   <div id="placementBar" class="placement-bar" hidden>
-    <span id="placementHint" role="status">Drag the box, or use the arrow keys. Enter saves, Escape cancels.</span>
-    <button id="placementReset" class="btn" type="button">Reset</button>
-    <button id="placementCancel" class="btn" type="button">Cancel</button>
-    <button id="placementSave" class="btn btn-primary" type="button">Save position</button>
+    <span id="placementHint" role="status" data-i18n="notices.placementHint">Drag the box, or use the arrow keys. Enter saves, Escape cancels.</span>
+    <button id="placementReset" class="btn" type="button" data-i18n="common.reset">Reset</button>
+    <button id="placementCancel" class="btn" type="button" data-i18n="common.cancel">Cancel</button>
+    <button id="placementSave" class="btn btn-primary" type="button" data-i18n="notices.savePosition">Save position</button>
   </div>
 </body>
 </html>
