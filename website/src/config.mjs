@@ -1,4 +1,4 @@
-const siteUrl = (process.env.SITE_URL || 'https://matteolucerni.github.io/typescript-spark-lol-vocalizer/').replace(/\/?$/, '/');
+const siteUrl = (process.env.SITE_URL || 'https://sparklol.com/').replace(/\/?$/, '/');
 
 export const config = {
   siteUrl,
