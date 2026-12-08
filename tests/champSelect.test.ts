@@ -150,3 +150,30 @@ describe('hoverTarget', () => {
     expect(hoverTarget({ actions: [] }, new Set())).toBeNull();
   });
 });
+
+describe('planning phase', () => {
+  const planningSession = {
+    localPlayerCellId: 2,
+    timer: { phase: 'PLANNING' },
+    actions: [
+      [{ id: 1, actorCellId: 2, type: 'ban', isInProgress: true, completed: false, championId: 0 }],
+      [{ id: 20, actorCellId: 2, type: 'pick', isInProgress: false, completed: false, championId: 0 }],
+    ],
+    myTeam: [{ cellId: 2, championId: 0, championPickIntent: 0 }],
+  };
+
+  it('does not announce a turn before the ban and pick phase starts', () => {
+    expect(parseLocalTurn(planningSession)).toBeNull();
+    expect(new ChampSelectTurnTracker().update(planningSession)).toBeNull();
+  });
+
+  it('only declares the pick intent during planning, not the ban', () => {
+    expect(hoverTarget(planningSession, new Set())?.key).toBe('intent:20');
+  });
+
+  it('announces the ban once the ban and pick phase starts', () => {
+    const banPick = { ...planningSession, timer: { phase: 'BAN_PICK' } };
+    expect(parseLocalTurn(banPick)?.type).toBe('ban');
+    expect(hoverTarget(banPick, new Set())?.key).toBe('ban:1');
+  });
+});
