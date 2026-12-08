@@ -54,6 +54,12 @@ export function applyTranslations(root: ParentNode = document): void {
       return;
     }
     const params = paramsOf(element);
+    if (element instanceof HTMLTitleElement) {
+      if (document.title !== t(key, params)) {
+        document.title = t(key, params);
+      }
+      return;
+    }
     const slots = ownSlots(element);
     if (slots.size === 0) {
       element.textContent = t(key, params);
