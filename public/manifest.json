@@ -39,11 +39,6 @@
         "title": "Turn On-Screen Notices On/Off",
         "action-type": "custom",
         "default": "Ctrl+Shift+N"
-      },
-      "spark_place_notices": {
-        "title": "Move On-Screen Notices",
-        "action-type": "custom",
-        "default": "Ctrl+Shift+P"
       }
     },
     "protocol_override_domains": {
@@ -104,16 +99,17 @@
       "notices": {
         "file": "notices.html",
         "transparent": true,
-        "clickthrough": true,
+        "clickthrough": false,
         "resizable": false,
         "show_in_taskbar": false,
         "grab_keyboard_focus": false,
         "grab_focus_on_desktop": false,
         "disable_restore_animation": true,
         "override_on_update": true,
+        "restrict_to_game_bounds": true,
         "size": {
-          "width": 1920,
-          "height": 1080
+          "width": 200,
+          "height": 48
         },
         "start_position": {
           "top": 0,

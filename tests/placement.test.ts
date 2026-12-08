@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  anchorFromFrame,
   clampToScreen,
-  findBlockingZone,
   fromFraction,
   kDefaultNoticeAnchor,
   parseStoredFraction,
+  overlayFrame,
   placementKey,
   toFraction,
 } from '../src/shared/notices/placement';
@@ -13,19 +14,31 @@ const screen = { width: 1920, height: 1080 };
 const area = { width: 220, height: 120 };
 
 describe('notice placement', () => {
-  it('keeps the default anchor clear of the HUD on common resolutions', () => {
-    for (const size of [{ width: 1280, height: 720 }, { width: 1366, height: 768 }, screen, { width: 2560, height: 1440 }, { width: 3840, height: 2160 }]) {
-      const point = fromFraction(kDefaultNoticeAnchor, size);
-      expect(findBlockingZone({ ...point, ...area }, size)).toBeNull();
-    }
+  it('puts the default anchor in the top part of the screen', () => {
+    const point = fromFraction(kDefaultNoticeAnchor, screen);
+    expect(point.y).toBeLessThan(screen.height / 2);
   });
 
-  it('blocks a spot over the minimap', () => {
-    expect(findBlockingZone({ x: 1700, y: 900, ...area }, screen)?.name).toBe('minimap');
+  it('stacks notices below the box in the upper part of the screen', () => {
+    const box = { width: 140, height: 32 };
+    const content = { width: 240, height: 150 };
+    const frame = overlayFrame({ x: 400, y: 100 }, box, content, screen);
+    expect(frame).toEqual({ x: 400, y: 100, above: false });
+    expect(anchorFromFrame(frame, box, content, frame.above)).toEqual({ x: 400, y: 100 });
   });
 
-  it('blocks a spot over the abilities bar', () => {
-    expect(findBlockingZone({ x: 900, y: 950, ...area }, screen)?.name).toBe('abilities and items');
+  it('stacks notices above the box near the bottom of the screen', () => {
+    const box = { width: 140, height: 32 };
+    const content = { width: 240, height: 150 };
+    const frame = overlayFrame({ x: 400, y: 900 }, box, content, screen);
+    expect(frame).toEqual({ x: 400, y: 782, above: true });
+    expect(anchorFromFrame(frame, box, content, frame.above)).toEqual({ x: 400, y: 900 });
+  });
+
+  it('keeps the whole overlay on screen', () => {
+    const box = { width: 140, height: 32 };
+    const content = { width: 300, height: 150 };
+    expect(overlayFrame({ x: 1800, y: 0 }, box, content, screen)).toEqual({ x: 1620, y: 0, above: false });
   });
 
   it('clamps the area inside the screen', () => {

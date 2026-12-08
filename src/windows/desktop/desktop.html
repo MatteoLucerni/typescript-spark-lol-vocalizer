@@ -202,7 +202,7 @@
           <div class="panel-row">
             <div class="panel-label">
               <h2 class="title" data-i18n="output.notices">On-screen notices</h2>
-              <p class="caption" data-i18n="output.noticesCaption">Short notices that disappear after a few seconds. Mouse clicks pass through to the game.</p>
+              <p class="caption" data-i18n="output.noticesCaption">Short notices that disappear after a few seconds, under the in-game box.</p>
             </div>
           </div>
           <div class="notice-sample" aria-hidden="true">
@@ -210,12 +210,6 @@
             <span data-i18n="notice.dragonOneMinute">Dragon in 60</span>
           </div>
           <div class="panel-row panel-divider">
-            <span class="panel-label"><span data-i18n="output.position">Position: <span id="noticePositionLabel" data-i18n-slot="value">default (top, left of center)</span></span>
-              <span class="caption" data-i18n="output.positionHelp">Move it in game with <kbd data-i18n-slot="hotkey" data-hotkey-binding="spark_place_notices">Ctrl+Shift+P</kbd>: drag the box or use arrow keys. Spots over game HUD are blocked.</span>
-            </span>
-            <button id="resetNoticePosition" class="btn" type="button" data-i18n="output.resetPosition">Reset position</button>
-          </div>
-          <div class="panel-row">
             <span id="label-noticeDuration" class="panel-label"><span data-i18n="output.duration">Show each notice for</span> <span class="caption" data-i18n="output.durationRange">(2 to 5 s)</span></span>
             <div class="stepper" role="group" aria-labelledby="label-noticeDuration">
               <button class="icon-btn" type="button" data-step-setting="noticeDuration" data-step="-1" aria-label="Shorter" data-i18n-label="output.shorter">-</button>
@@ -245,6 +239,18 @@
               <span class="caption" data-i18n="teamfight.holdCaption">While you trade with champions, waves, camps and gold wait until the fight ends. Objectives still play right away.</span>
             </label>
             <input id="setting-teamfightHold" class="switch" type="checkbox" role="switch" data-setting="teamfightHold">
+          </div>
+        </section>
+        <section class="card panel" aria-labelledby="status-box-title">
+          <div class="panel-row">
+            <div class="panel-label">
+              <h2 id="status-box-title" class="title" data-i18n="statusBox.title">In-game box</h2>
+              <p class="caption" data-i18n="statusBox.caption">A small box stays on screen during a match. It shows whether callouts are muted: click it to mute or unmute. Drag it by the Spark mark to move it. Notices appear next to it.</p>
+            </div>
+          </div>
+          <div class="panel-row panel-divider">
+            <span class="panel-label"><span data-i18n="output.position">Position: <span id="noticePositionLabel" data-i18n-slot="value">default (top, left of center)</span></span></span>
+            <button id="resetNoticePosition" class="btn" type="button" data-i18n="output.resetPosition">Reset position</button>
           </div>
         </section>
         <section class="card panel" aria-labelledby="hotkeys-title">

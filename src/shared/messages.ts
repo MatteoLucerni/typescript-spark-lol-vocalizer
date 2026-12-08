@@ -34,7 +34,7 @@ export interface ClientStatus {
 export interface MessageMap {
   callout: CalloutMessage;
   show_notice: CalloutNotice;
-  notice_position_mode: { active: boolean };
+  mute_state: { muted: boolean };
   notice_preview: { from: WindowName };
   mute_toggle: { from: WindowName };
   client_status: ClientStatus;
