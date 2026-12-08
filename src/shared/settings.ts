@@ -32,7 +32,7 @@ export const kDefaultSettings: Readonly<SparkSettings> = {
   cannonWave: true,
   cannonStopMinute: 20,
   gold: false,
-  goldThreshold: 2000,
+  goldThreshold: 3000,
   autoAccept: true,
   autoAcceptDelay: 5,
   volume: 100,
