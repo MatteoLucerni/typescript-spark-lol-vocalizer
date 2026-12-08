@@ -1,7 +1,7 @@
 import { kLeagueLauncherClassId } from '../../shared/constants';
 import type { SparkSettings } from '../../shared/settings';
 import { delay } from '../../shared/time';
-import { ChampSelectTurn, ChampSelectTurnTracker, TurnType, chooseFavorite } from '../champSelect/turns';
+import { ChampSelectTurn, ChampSelectTurnTracker, TurnType, chooseFavorite, parseLocalTurn } from '../champSelect/turns';
 import { parseJson } from '../match/players';
 import { lcuRequest } from './LcuClient';
 
@@ -19,6 +19,7 @@ export class LauncherService {
   private hoverEnabled = false;
   private favorites: { ban: readonly number[]; pick: readonly number[] } = { ban: [], pick: [] };
   private readonly turns = new ChampSelectTurnTracker();
+  private liveTurn: ChampSelectTurn | null = null;
 
   public get isClientRunning(): boolean {
     return this.clientRunning;
@@ -91,6 +92,7 @@ export class LauncherService {
     }
     const raw = update?.info?.champ_select?.raw;
     if (raw !== undefined && (this.phase === 'ChampSelect' || this.phase === null)) {
+      this.liveTurn = parseLocalTurn(raw);
       const turn = this.turns.update(raw);
       if (turn) {
         this.turnListener(turn.type);
@@ -102,6 +104,7 @@ export class LauncherService {
   private onPhase(phase: string): void {
     if (phase === 'ChampSelect' && this.phase !== 'ChampSelect') {
       this.turns.reset();
+      this.liveTurn = null;
     }
     this.phase = phase;
     if (phase === 'ReadyCheck' && this.autoAccept) {
@@ -120,7 +123,7 @@ export class LauncherService {
 
   private async hoverFavorite(turn: ChampSelectTurn): Promise<void> {
     const favorites = turn.type === 'ban' ? this.favorites.ban : this.favorites.pick;
-    if (!this.hoverEnabled || turn.championId !== 0 || favorites.length === 0) {
+    if (!this.hoverEnabled || turn.championId !== 0 || favorites.length === 0 || (turn.type === 'pick' && turn.pickIntent !== 0)) {
       return;
     }
     const list = await lcuRequest('GET', `/lol-champ-select/v1/${turn.type === 'ban' ? 'bannable' : 'pickable'}-champion-ids`);
@@ -129,7 +132,8 @@ export class LauncherService {
       return;
     }
     const championId = chooseFavorite(favorites, new Set(ids.filter((id): id is number => typeof id === 'number')), turn.taken);
-    if (championId === null || this.phase !== 'ChampSelect') {
+    const live = this.liveTurn;
+    if (championId === null || this.phase !== 'ChampSelect' || live?.actionId !== turn.actionId || live.championId !== 0) {
       return;
     }
     if ((await lcuRequest('PATCH', `/lol-champ-select/v1/session/actions/${turn.actionId}`, { championId })).ok) {

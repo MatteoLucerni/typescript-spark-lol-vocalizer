@@ -90,3 +90,20 @@ describe('chooseFavorite', () => {
     expect(chooseFavorite([157], new Set([157]), [157])).toBeNull();
   });
 });
+
+describe('declared pick intents', () => {
+  const raw = {
+    localPlayerCellId: 2,
+    actions: [[{ id: 7, actorCellId: 2, type: 'pick', isInProgress: true, completed: false, championId: 0 }]],
+    myTeam: [{ cellId: 1, championId: 0, championPickIntent: 51 }, { cellId: 2, championId: 0, championPickIntent: 103 }],
+  };
+
+  it('reports the local player pick intent', () => {
+    expect(parseLocalTurn(raw)?.pickIntent).toBe(103);
+    expect(parseLocalTurn(session([[{ id: 2, actorCellId: 2, type: 'ban', isInProgress: true, completed: false }]]))?.pickIntent).toBe(0);
+  });
+
+  it('treats teammates pick intents as taken, but not the local one', () => {
+    expect(takenChampionIds(raw)).toEqual([51]);
+  });
+});

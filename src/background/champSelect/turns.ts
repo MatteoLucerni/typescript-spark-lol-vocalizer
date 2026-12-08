@@ -6,6 +6,7 @@ export interface ChampSelectTurn {
   actionId: number;
   type: TurnType;
   championId: number;
+  pickIntent: number;
   taken: number[];
 }
 
@@ -18,12 +19,22 @@ interface ChampSelectAction {
   championId?: unknown;
 }
 
+interface ChampSelectMember {
+  cellId?: unknown;
+  championId?: unknown;
+  championPickIntent?: unknown;
+}
+
 interface ChampSelectSession {
   localPlayerCellId?: unknown;
   actions?: unknown;
   bans?: { myTeamBans?: unknown; theirTeamBans?: unknown };
   myTeam?: unknown;
   theirTeam?: unknown;
+}
+
+function members(team: unknown): ChampSelectMember[] {
+  return Array.isArray(team) ? (team as ChampSelectMember[]).filter(Boolean) : [];
 }
 
 function isTurnType(value: unknown): value is TurnType {
@@ -53,16 +64,22 @@ export function takenChampionIds(session: ChampSelectSession): number[] {
       list.filter(isChampionId).forEach(id => taken.add(id));
     }
   }
-  for (const team of [session.myTeam, session.theirTeam]) {
-    if (Array.isArray(team)) {
-      for (const member of team as { championId?: unknown }[]) {
-        if (isChampionId(member?.championId)) {
-          taken.add(member.championId);
-        }
-      }
+  for (const member of [...members(session.myTeam), ...members(session.theirTeam)]) {
+    if (isChampionId(member.championId)) {
+      taken.add(member.championId);
+    }
+  }
+  for (const member of members(session.myTeam)) {
+    if (member.cellId !== session.localPlayerCellId && isChampionId(member.championPickIntent)) {
+      taken.add(member.championPickIntent);
     }
   }
   return [...taken];
+}
+
+function localPickIntent(session: ChampSelectSession): number {
+  const local = members(session.myTeam).find(member => member.cellId === session.localPlayerCellId);
+  return isChampionId(local?.championPickIntent) ? local.championPickIntent : 0;
 }
 
 export function parseLocalTurn(raw: unknown): ChampSelectTurn | null {
@@ -83,6 +100,7 @@ export function parseLocalTurn(raw: unknown): ChampSelectTurn | null {
     actionId: action.id,
     type: action.type,
     championId: isChampionId(action.championId) ? action.championId : 0,
+    pickIntent: localPickIntent(session),
     taken: takenChampionIds(session),
   };
 }
