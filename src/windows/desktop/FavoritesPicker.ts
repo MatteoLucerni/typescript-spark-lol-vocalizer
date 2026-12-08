@@ -1,16 +1,17 @@
+import { MessageKey, t } from '../../shared/i18n';
 import { SparkSettings, kMaxFavorites } from '../../shared/settings';
 import { Champion, filterChampions, loadChampions } from './champions';
 
 type FavoriteKey = 'banFavorites' | 'pickFavorites';
 
-const kLists: readonly { key: FavoriteKey; label: string }[] = [
-  { key: 'banFavorites', label: 'ban favorites' },
-  { key: 'pickFavorites', label: 'pick favorites' },
+const kLists: readonly { key: FavoriteKey; labelKey: MessageKey }[] = [
+  { key: 'banFavorites', labelKey: 'favorites.banList' },
+  { key: 'pickFavorites', labelKey: 'favorites.pickList' },
 ];
 
 interface Combobox {
   key: FavoriteKey;
-  label: string;
+  labelKey: MessageKey;
   input: HTMLInputElement;
   popup: HTMLElement;
   results: Champion[];
@@ -42,17 +43,21 @@ export class FavoritesPicker {
   constructor(private readonly update: (settings: SparkSettings) => void) {}
 
   public async start(): Promise<void> {
-    for (const { key, label } of kLists) {
+    for (const { key, labelKey } of kLists) {
       const input = document.querySelector<HTMLInputElement>(`[data-favorite-input="${key}"]`);
       const popup = document.querySelector<HTMLElement>(`[data-favorite-popup="${key}"]`);
       if (input && popup) {
-        const box: Combobox = { key, label, input, popup, results: [], active: -1 };
+        const box: Combobox = { key, labelKey, input, popup, results: [], active: -1 };
         this.boxes.push(box);
         this.bindBox(box);
       }
     }
     this.champions = await loadChampions();
     this.loadFailed = this.champions.length === 0;
+    this.render();
+  }
+
+  public relocalize(): void {
     this.render();
   }
 
@@ -74,7 +79,7 @@ export class FavoritesPicker {
   }
 
   private nameOf(id: number): string {
-    return this.champion(id)?.name ?? `Champion ${id}`;
+    return this.champion(id)?.name ?? t('favorites.champion', { id: String(id) });
   }
 
   private setStatus(text: string): void {
@@ -121,7 +126,7 @@ export class FavoritesPicker {
       if (choice) {
         this.add(box, choice);
       } else if (box.input.value.trim()) {
-        this.setStatus(`No champion matches "${box.input.value.trim()}".`);
+        this.setStatus(t('favorites.noMatchQuery', { query: box.input.value.trim() }));
       }
       return;
     }
@@ -159,13 +164,13 @@ export class FavoritesPicker {
     box.input.value = '';
     this.close(box);
     if (current.includes(champion.id)) {
-      this.setStatus(`${champion.name} is already in your ${box.label}.`);
+      this.setStatus(t('favorites.already', { champion: champion.name, list: t(box.labelKey) }));
       return;
     }
     if (current.length >= kMaxFavorites) {
       return;
     }
-    this.setStatus(`${champion.name} added to ${box.label}.`);
+    this.setStatus(t('favorites.added', { champion: champion.name, list: t(box.labelKey) }));
     this.update({ ...this.settings, [box.key]: [...current, champion.id] });
   }
 
@@ -173,7 +178,7 @@ export class FavoritesPicker {
     if (!this.settings) {
       return;
     }
-    this.setStatus(`${this.nameOf(id)} removed from ${box.label}.`);
+    this.setStatus(t('favorites.removed', { champion: this.nameOf(id), list: t(box.labelKey) }));
     this.update({ ...this.settings, [box.key]: this.settings[box.key].filter(favorite => favorite !== id) });
     box.input.focus();
   }
@@ -183,7 +188,7 @@ export class FavoritesPicker {
     if (box.results.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'caption champion-empty';
-      empty.textContent = 'No champion matches this name.';
+      empty.textContent = t('favorites.noMatch');
       box.popup.replaceChildren(empty);
     } else {
       box.popup.replaceChildren(...box.results.map((champion, index) => {
@@ -194,7 +199,7 @@ export class FavoritesPicker {
         option.setAttribute('aria-selected', String(index === box.active));
         const isChosen = chosen.includes(champion.id);
         option.setAttribute('aria-disabled', String(isChosen));
-        option.title = isChosen ? `${champion.name} (already added)` : champion.name;
+        option.title = isChosen ? t('favorites.alreadyAdded', { champion: champion.name }) : champion.name;
         const name = document.createElement('span');
         name.className = 'champion-option-name';
         name.textContent = champion.name;
@@ -232,7 +237,7 @@ export class FavoritesPicker {
         remove.type = 'button';
         remove.className = 'icon-btn icon-btn-ghost favorite-remove';
         remove.textContent = '×';
-        remove.setAttribute('aria-label', `Remove ${this.nameOf(id)} from ${box.label}`);
+        remove.setAttribute('aria-label', t('favorites.removeFrom', { champion: this.nameOf(id), list: t(box.labelKey) }));
         remove.addEventListener('click', () => this.remove(box, id));
         item.append(portrait(this.champion(id), 'champion-portrait champion-portrait-small'), name, remove);
         return item;
@@ -244,14 +249,14 @@ export class FavoritesPicker {
       const full = favorites.length >= kMaxFavorites;
       box.input.disabled = full || this.loadFailed;
       box.input.placeholder = this.loadFailed
-        ? 'Champion list unavailable'
-        : full ? `Up to ${kMaxFavorites}. Remove one to add another` : 'Search a champion';
+        ? t('favorites.unavailable')
+        : full ? t('favorites.full', { max: kMaxFavorites }) : t('favorites.search');
       if (box.input.disabled) {
         this.close(box);
       }
     }
     if (this.loadFailed) {
-      this.setStatus('Could not load the champion list. Check your connection and reopen Spark.');
+      this.setStatus(t('favorites.loadFailed'));
     }
   }
 }

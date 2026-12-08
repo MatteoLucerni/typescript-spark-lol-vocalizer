@@ -299,6 +299,20 @@ label.panel-label {
   border-color: var(--color-warning);
 }
 
+.hotkey-row .btn {
+  min-width: 88px;
+}
+
+.hotkey-row kbd[data-unset='true'] {
+  color: var(--color-text-medium);
+  background: transparent;
+  border-style: dashed;
+}
+
+.hotkey-list.is-disabled .hotkey-row > span {
+  color: var(--color-text-medium);
+}
+
 .hotkey-error {
   color: var(--color-warning);
 }

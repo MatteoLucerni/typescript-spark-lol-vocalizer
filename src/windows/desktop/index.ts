@@ -69,7 +69,7 @@ class DesktopWindow extends AppWindow {
 
     const list = document.getElementById('hotkeyList');
     if (list) {
-      this.hotkeys = new HotkeyEditor(list, kHotkeyList, document.getElementById('hotkeyError'));
+      this.hotkeys = new HotkeyEditor(list, kHotkeyList, document.getElementById('hotkeyError'), document.getElementById('hotkeysEnabled') as HTMLInputElement | null);
       this.hotkeys.start();
     }
     overwolf.extensions.current.getManifest(manifest => {
@@ -83,6 +83,7 @@ class DesktopWindow extends AppWindow {
   private relocalize(): void {
     this.renderLanguageOptions();
     this.presets.relocalize();
+    this.favorites.relocalize();
     this.hotkeys?.relocalize();
     this.renderNoticePosition();
     this.renderClientStatus();

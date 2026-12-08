@@ -61,38 +61,38 @@
           </div>
           <div class="panel-row panel-divider">
             <label for="setting-champSelectTurn" class="panel-label">
-              <span class="title">Champ select: announce your turn</span>
-              <span class="caption">Says when it is your turn to ban or pick. Spark never picks for you.</span>
+              <span class="title" data-i18n="champSelect.turn">Champ select: announce your turn</span>
+              <span class="caption" data-i18n="champSelect.turnCaption">Says when it is your turn to ban or pick. Spark never picks for you.</span>
             </label>
             <input id="setting-champSelectTurn" class="switch" type="checkbox" role="switch" data-setting="champSelectTurn">
           </div>
           <div class="panel-row panel-divider">
             <label for="setting-champSelectHover" class="panel-label">
-              <span class="title">Champ select: preselect favorites</span>
-              <span class="caption">On your turn, hovers your first available favorite. You still lock in yourself.</span>
+              <span class="title" data-i18n="champSelect.hover">Champ select: preselect favorites</span>
+              <span class="caption" data-i18n="champSelect.hoverCaption">On your turn, hovers your first available favorite. You still lock in yourself.</span>
             </label>
             <input id="setting-champSelectHover" class="switch" type="checkbox" role="switch" data-setting="champSelectHover">
           </div>
           <div class="favorites" data-show-when="champSelectHover">
             <div class="favorites-group">
-              <label for="banFavoritesInput" class="panel-label">Ban favorites <span class="caption">(in order, up to 5)</span></label>
-              <ol class="favorite-chips" data-favorite-list="banFavorites" aria-label="Ban favorites"></ol>
-              <span class="caption" data-favorite-empty="banFavorites">No favorites yet.</span>
+              <label for="banFavoritesInput" class="panel-label"><span data-i18n="favorites.banTitle">Ban favorites</span> <span class="caption" data-i18n="favorites.range">(in order, up to 5)</span></label>
+              <ol class="favorite-chips" data-favorite-list="banFavorites" aria-label="Ban favorites" data-i18n-label="favorites.banTitle"></ol>
+              <span class="caption" data-favorite-empty="banFavorites" data-i18n="favorites.empty">No favorites yet.</span>
               <div class="champion-search">
                 <input id="banFavoritesInput" class="text-input" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="banFavoritesPopup" aria-describedby="favoritesHint" autocomplete="off" spellcheck="false" data-favorite-input="banFavorites">
-                <div id="banFavoritesPopup" class="champion-popup" role="listbox" aria-label="Ban favorite suggestions" data-favorite-popup="banFavorites" hidden></div>
+                <div id="banFavoritesPopup" class="champion-popup" role="listbox" aria-label="Ban favorite suggestions" data-i18n-label="favorites.banSuggestions" data-favorite-popup="banFavorites" hidden></div>
               </div>
             </div>
             <div class="favorites-group">
-              <label for="pickFavoritesInput" class="panel-label">Pick favorites <span class="caption">(in order, up to 5)</span></label>
-              <ol class="favorite-chips" data-favorite-list="pickFavorites" aria-label="Pick favorites"></ol>
-              <span class="caption" data-favorite-empty="pickFavorites">No favorites yet.</span>
+              <label for="pickFavoritesInput" class="panel-label"><span data-i18n="favorites.pickTitle">Pick favorites</span> <span class="caption" data-i18n="favorites.range">(in order, up to 5)</span></label>
+              <ol class="favorite-chips" data-favorite-list="pickFavorites" aria-label="Pick favorites" data-i18n-label="favorites.pickTitle"></ol>
+              <span class="caption" data-favorite-empty="pickFavorites" data-i18n="favorites.empty">No favorites yet.</span>
               <div class="champion-search">
                 <input id="pickFavoritesInput" class="text-input" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="pickFavoritesPopup" aria-describedby="favoritesHint" autocomplete="off" spellcheck="false" data-favorite-input="pickFavorites">
-                <div id="pickFavoritesPopup" class="champion-popup" role="listbox" aria-label="Pick favorite suggestions" data-favorite-popup="pickFavorites" hidden></div>
+                <div id="pickFavoritesPopup" class="champion-popup" role="listbox" aria-label="Pick favorite suggestions" data-i18n-label="favorites.pickSuggestions" data-favorite-popup="pickFavorites" hidden></div>
               </div>
             </div>
-            <p id="favoritesHint" class="caption favorites-hint">Arrow keys move through the results, Enter adds, Esc closes.</p>
+            <p id="favoritesHint" class="caption favorites-hint" data-i18n="favorites.hint">Arrow keys move through the results, Enter adds, Esc closes.</p>
             <p class="caption favorites-status" role="status" data-favorites-status></p>
           </div>
         </section>
@@ -241,15 +241,21 @@
         <section class="card panel">
           <div class="panel-row">
             <label for="setting-teamfightHold" class="panel-label">
-              <span class="title">Hold minor callouts during fights</span>
-              <span class="caption">While you trade with champions, waves, camps and gold wait until the fight ends. Objectives still play right away.</span>
+              <span class="title" data-i18n="teamfight.hold">Hold minor callouts during fights</span>
+              <span class="caption" data-i18n="teamfight.holdCaption">While you trade with champions, waves, camps and gold wait until the fight ends. Objectives still play right away.</span>
             </label>
             <input id="setting-teamfightHold" class="switch" type="checkbox" role="switch" data-setting="teamfightHold">
           </div>
         </section>
         <section class="card panel" aria-labelledby="hotkeys-title">
-          <h2 id="hotkeys-title" class="title" data-i18n="hotkeys.title">Hotkeys</h2>
-          <div id="hotkeyList" class="hotkey-list"></div>
+          <div class="panel-row">
+            <label for="hotkeysEnabled" class="panel-label">
+              <span id="hotkeys-title" class="title" data-i18n="hotkeys.title">Hotkeys</span>
+              <span class="caption" data-i18n="hotkeys.enabledCaption">Turn off to free every Spark key combination. Your keys come back when you turn them on again.</span>
+            </label>
+            <input id="hotkeysEnabled" class="switch" type="checkbox" role="switch" checked>
+          </div>
+          <div id="hotkeyList" class="hotkey-list panel-divider"></div>
           <p id="hotkeyError" class="caption hotkey-error" role="alert" hidden></p>
         </section>
       </section>
