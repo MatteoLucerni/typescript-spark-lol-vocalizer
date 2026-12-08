@@ -14,6 +14,9 @@ export interface SparkSettings {
   goldThreshold: number;
   autoAccept: boolean;
   champSelectTurn: boolean;
+  champSelectHover: boolean;
+  banFavorites: number[];
+  pickFavorites: number[];
   autoAcceptDelay: number;
   volume: number;
   voiceOutput: boolean;
@@ -41,6 +44,9 @@ export const kDefaultSettings: Readonly<SparkSettings> = {
   goldThreshold: 3000,
   autoAccept: true,
   champSelectTurn: true,
+  champSelectHover: false,
+  banFavorites: [],
+  pickFavorites: [],
   autoAcceptDelay: 5,
   volume: 100,
   voiceOutput: true,
@@ -59,6 +65,16 @@ export const kNumericRanges: Readonly<Partial<Record<SettingKey, [number, number
   noticeMaxVisible: [1, 3],
 };
 
+export const kMaxFavorites = 5;
+
+export function normalizeFavorites(value: unknown): number[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  const ids = value.filter((id): id is number => typeof id === 'number' && Number.isInteger(id) && id > 0);
+  return [...new Set(ids)].slice(0, kMaxFavorites);
+}
+
 export function isSettingKey(key: string): key is SettingKey {
   return Object.prototype.hasOwnProperty.call(kDefaultSettings, key);
 }
@@ -70,16 +86,18 @@ export function clampSetting(key: SettingKey, value: number): number {
 }
 
 export function normalizeSettings(raw: unknown): SparkSettings {
-  const settings: SparkSettings = { ...kDefaultSettings };
+  const settings: SparkSettings = { ...kDefaultSettings, banFavorites: [], pickFavorites: [] };
   if (!raw || typeof raw !== 'object') {
     return settings;
   }
   const source = raw as Record<string, unknown>;
-  const target = settings as unknown as Record<string, boolean | number>;
+  const target = settings as unknown as Record<string, boolean | number | number[]>;
   for (const key of Object.keys(kDefaultSettings) as SettingKey[]) {
     const fallback = kDefaultSettings[key];
     const value = source[key];
-    if (typeof fallback === 'boolean') {
+    if (Array.isArray(fallback)) {
+      target[key] = normalizeFavorites(value);
+    } else if (typeof fallback === 'boolean') {
       if (typeof value === 'boolean') {
         target[key] = value;
       }

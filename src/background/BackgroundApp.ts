@@ -63,7 +63,7 @@ export class BackgroundApp {
   }
 
   private applySettings(settings: SparkSettings): void {
-    this.launcher.configure(settings.autoAccept, settings.autoAcceptDelay);
+    this.launcher.configure(settings);
     this.windows.setNoticesEnabled(settings.notices);
     this.champSelectPlayer.setVolume(settings.volume);
   }

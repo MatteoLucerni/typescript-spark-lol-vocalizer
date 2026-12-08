@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ChampSelectTurnTracker, parseLocalTurn } from '../src/background/champSelect/turns';
+import { ChampSelectTurnTracker, chooseFavorite, parseLocalTurn, takenChampionIds } from '../src/background/champSelect/turns';
 
 function session(actions: unknown[][], localPlayerCellId = 2): string {
   return JSON.stringify({ localPlayerCellId, actions });
@@ -15,11 +15,11 @@ const banPhase = [
 
 describe('parseLocalTurn', () => {
   it('finds the local player action in progress', () => {
-    expect(parseLocalTurn(session(banPhase))).toEqual({ actionId: 2, type: 'ban' });
+    expect(parseLocalTurn(session(banPhase))).toMatchObject({ actionId: 2, type: 'ban', championId: 0 });
   });
 
   it('accepts an already parsed object', () => {
-    expect(parseLocalTurn(JSON.parse(session(banPhase)))).toEqual({ actionId: 2, type: 'ban' });
+    expect(parseLocalTurn(JSON.parse(session(banPhase)))).toMatchObject({ actionId: 2, type: 'ban', championId: 0 });
   });
 
   it('ignores other players, completed or pending actions and reveals', () => {
@@ -40,17 +40,53 @@ describe('parseLocalTurn', () => {
 describe('ChampSelectTurnTracker', () => {
   it('announces each turn once', () => {
     const tracker = new ChampSelectTurnTracker();
-    expect(tracker.update(session(banPhase))).toBe('ban');
+    expect(tracker.update(session(banPhase))?.type).toBe('ban');
     expect(tracker.update(session(banPhase))).toBeNull();
     const pick = [[{ id: 12, actorCellId: 2, type: 'pick', isInProgress: true, completed: false }]];
-    expect(tracker.update(session(pick))).toBe('pick');
+    expect(tracker.update(session(pick))?.type).toBe('pick');
     expect(tracker.update(session(pick))).toBeNull();
   });
 
   it('announces again after a reset', () => {
     const tracker = new ChampSelectTurnTracker();
-    expect(tracker.update(session(banPhase))).toBe('ban');
+    expect(tracker.update(session(banPhase))?.type).toBe('ban');
     tracker.reset();
-    expect(tracker.update(session(banPhase))).toBe('ban');
+    expect(tracker.update(session(banPhase))?.type).toBe('ban');
+  });
+});
+
+describe('takenChampionIds', () => {
+  it('collects completed actions, bans and locked champions', () => {
+    const raw = {
+      localPlayerCellId: 2,
+      actions: [[
+        { id: 1, actorCellId: 0, type: 'ban', isInProgress: false, completed: true, championId: 157 },
+        { id: 2, actorCellId: 2, type: 'ban', isInProgress: true, completed: false, championId: 103 },
+      ]],
+      bans: { myTeamBans: [64], theirTeamBans: [0, 238] },
+      myTeam: [{ cellId: 0, championId: 0 }, { cellId: 1, championId: 51 }],
+      theirTeam: [{ cellId: 5, championId: 99 }],
+    };
+    expect(takenChampionIds(raw).sort((a, b) => a - b)).toEqual([51, 64, 99, 157, 238]);
+  });
+});
+
+describe('parseLocalTurn with a hover', () => {
+  it('reports the champion already hovered by the player', () => {
+    const raw = session([[{ id: 2, actorCellId: 2, type: 'pick', isInProgress: true, completed: false, championId: 103 }]]);
+    expect(parseLocalTurn(raw)?.championId).toBe(103);
+  });
+});
+
+describe('chooseFavorite', () => {
+  it('returns the first favorite that is available and not taken', () => {
+    expect(chooseFavorite([157, 103, 64], new Set([103, 64]), [])).toBe(103);
+    expect(chooseFavorite([157, 103, 64], new Set([157, 103, 64]), [157])).toBe(103);
+  });
+
+  it('returns null when no favorite fits', () => {
+    expect(chooseFavorite([], new Set([1]), [])).toBeNull();
+    expect(chooseFavorite([157], new Set([103]), [])).toBeNull();
+    expect(chooseFavorite([157], new Set([157]), [157])).toBeNull();
   });
 });

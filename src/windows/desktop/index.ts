@@ -10,6 +10,7 @@ import { HotkeyEditor } from '../common/HotkeyEditor';
 import { clearNoticePositions, hasCustomNoticePosition } from '../common/noticePosition';
 import { isAlertKey, kPreviewAlert } from '../common/previews';
 import { SettingsForm } from '../common/SettingsForm';
+import { FavoritesPicker } from './FavoritesPicker';
 import { PresetManager } from './PresetManager';
 
 type Section = 'home' | 'callouts' | 'output' | 'help';
@@ -26,8 +27,10 @@ class DesktopWindow extends AppWindow {
   private readonly form = new SettingsForm(kWindowNames.desktop, settings => {
     this.player.setVolume(settings.volume);
     this.presets.onSettings(settings);
+    this.favorites.onSettings(settings);
   });
   private readonly presets = new PresetManager(settings => this.form.update(settings));
+  private readonly favorites = new FavoritesPicker(settings => this.form.update(settings));
 
   constructor() {
     super(kWindowNames.desktop);
@@ -36,6 +39,7 @@ class DesktopWindow extends AppWindow {
   public start(): void {
     this.presets.start();
     this.form.init();
+    void this.favorites.start();
     this.bindNavigation();
     this.bindPreviews();
     this.bindNoticePosition();

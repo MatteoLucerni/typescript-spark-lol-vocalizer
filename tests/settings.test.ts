@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clampSetting, isSettingKey, kDefaultSettings, normalizeSettings } from '../src/shared/settings';
+import { clampSetting, isSettingKey, kDefaultSettings, kMaxFavorites, normalizeSettings } from '../src/shared/settings';
 
 describe('normalizeSettings', () => {
   it('returns defaults for invalid input', () => {
@@ -44,5 +44,19 @@ describe('setting helpers', () => {
   it('clamps by key', () => {
     expect(clampSetting('goldThreshold', 50)).toBe(100);
     expect(clampSetting('goldThreshold', 2500)).toBe(2500);
+  });
+});
+
+describe('champion favorites', () => {
+  it('keeps valid unique ids in order, up to the maximum', () => {
+    const settings = normalizeSettings({ banFavorites: [157, 157, 'x', -1, 2.5, 103, 1, 2, 3, 4, 5], pickFavorites: 'nope' });
+    expect(settings.banFavorites).toEqual([157, 103, 1, 2, 3].slice(0, kMaxFavorites));
+    expect(settings.pickFavorites).toEqual([]);
+  });
+
+  it('never shares the default arrays', () => {
+    const settings = normalizeSettings(null);
+    settings.banFavorites.push(1);
+    expect(kDefaultSettings.banFavorites).toEqual([]);
   });
 });

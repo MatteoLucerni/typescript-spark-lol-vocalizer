@@ -28,7 +28,7 @@ export function enabledCalloutKeys(settings: SparkSettings): SettingKey[] {
 }
 
 export function withCalloutKeys(settings: SparkSettings, keys: readonly SettingKey[]): SparkSettings {
-  const next = { ...settings } as Record<SettingKey, boolean | number>;
+  const next = { ...settings } as Record<SettingKey, unknown>;
   for (const key of kCalloutKeys) {
     next[key] = keys.includes(key);
   }

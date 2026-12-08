@@ -66,6 +66,29 @@
             </label>
             <input id="setting-champSelectTurn" class="switch" type="checkbox" role="switch" data-setting="champSelectTurn">
           </div>
+          <div class="panel-row panel-divider">
+            <label for="setting-champSelectHover" class="panel-label">
+              <span class="title">Champ select: preselect favorites</span>
+              <span class="caption">On your turn, hovers your first available favorite. You still lock in yourself.</span>
+            </label>
+            <input id="setting-champSelectHover" class="switch" type="checkbox" role="switch" data-setting="champSelectHover">
+          </div>
+          <div class="favorites" data-show-when="champSelectHover">
+            <div class="favorites-group">
+              <label for="banFavoritesInput" class="panel-label">Ban favorites <span class="caption">(in order, up to 5)</span></label>
+              <ol class="favorite-chips" data-favorite-list="banFavorites" aria-label="Ban favorites"></ol>
+              <span class="caption" data-favorite-empty="banFavorites">No favorites yet.</span>
+              <input id="banFavoritesInput" class="text-input" type="text" list="championOptions" autocomplete="off" spellcheck="false" data-favorite-input="banFavorites">
+            </div>
+            <div class="favorites-group">
+              <label for="pickFavoritesInput" class="panel-label">Pick favorites <span class="caption">(in order, up to 5)</span></label>
+              <ol class="favorite-chips" data-favorite-list="pickFavorites" aria-label="Pick favorites"></ol>
+              <span class="caption" data-favorite-empty="pickFavorites">No favorites yet.</span>
+              <input id="pickFavoritesInput" class="text-input" type="text" list="championOptions" autocomplete="off" spellcheck="false" data-favorite-input="pickFavorites">
+            </div>
+            <datalist id="championOptions"></datalist>
+            <p class="caption favorites-status" role="status" data-favorites-status></p>
+          </div>
         </section>
         <div class="grid-2">
           <button class="card summary" type="button" data-go="callouts">
