@@ -25,7 +25,7 @@ export const en = {
   'nav.sections': 'Sections',
   'nav.home': 'Home',
   'nav.callouts': 'Callouts',
-  'nav.output': 'Output and hotkeys',
+  'nav.output': 'Output',
   'nav.help': 'Help and support',
   'nav.version': 'Version {version}',
 
@@ -53,7 +53,7 @@ export const en = {
   'presets.renameLabel': 'Rename preset',
   'presets.placeholder': 'For example Ranked solo',
   'presets.lane': 'Lane',
-  'presets.laneHint': 'Objectives, cannon waves and gold to back',
+  'presets.laneHint': 'Objectives, waves and gold',
   'presets.jungle': 'Jungle',
   'presets.jungleHint': 'Camps, scuttles and objectives',
   'presets.legacyMinimal': 'Minimal',
@@ -157,6 +157,8 @@ export const en = {
   'output.objectivesOnlyCaption': 'Dragon, Baron, Herald and Voidgrubs. Other callouts stay voice only.',
 
   'hotkeys.title': 'Hotkeys',
+  'hotkeys.enabled': 'Use hotkeys',
+  'hotkeys.intro': 'Key combinations you can use during a match.',
   'hotkeys.mute': 'Mute or unmute all callouts',
   'hotkeys.showHide': 'Show or hide Live Timers',
   'hotkeys.notices': 'Turn on-screen notices on or off',

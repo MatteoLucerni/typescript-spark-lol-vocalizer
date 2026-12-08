@@ -27,7 +27,7 @@ export const ptBR: Messages = {
   'nav.sections': 'Seções',
   'nav.home': 'Início',
   'nav.callouts': 'Alertas',
-  'nav.output': 'Saída e atalhos',
+  'nav.output': 'Saída',
   'nav.help': 'Ajuda e suporte',
   'nav.version': 'Versão {version}',
 
@@ -55,7 +55,7 @@ export const ptBR: Messages = {
   'presets.renameLabel': 'Renomear perfil',
   'presets.placeholder': 'Por exemplo Ranqueada solo',
   'presets.lane': 'Rota',
-  'presets.laneHint': 'Objetivos, tropas de canhão e ouro para dar base',
+  'presets.laneHint': 'Objetivos, tropas e ouro',
   'presets.jungle': 'Selva',
   'presets.jungleHint': 'Acampamentos, arongas e objetivos',
   'presets.legacyMinimal': 'Mínimo',
@@ -159,6 +159,8 @@ export const ptBR: Messages = {
   'output.objectivesOnlyCaption': 'Drag, Barão, Arauto e larvas. Os outros alertas ficam só na voz.',
 
   'hotkeys.title': 'Atalhos',
+  'hotkeys.enabled': 'Usar atalhos',
+  'hotkeys.intro': 'Combinações de teclas para usar durante a partida.',
   'hotkeys.mute': 'Silenciar ou ativar todos os alertas',
   'hotkeys.showHide': 'Mostrar ou ocultar os Timers ao vivo',
   'hotkeys.notices': 'Ligar ou desligar os alertas na tela',

@@ -27,7 +27,7 @@ export const es: Messages = {
   'nav.sections': 'Secciones',
   'nav.home': 'Inicio',
   'nav.callouts': 'Avisos',
-  'nav.output': 'Salida y atajos',
+  'nav.output': 'Salida',
   'nav.help': 'Ayuda y soporte',
   'nav.version': 'Versión {version}',
 
@@ -55,7 +55,7 @@ export const es: Messages = {
   'presets.renameLabel': 'Renombrar perfil',
   'presets.placeholder': 'Por ejemplo Ranked solo',
   'presets.lane': 'Línea',
-  'presets.laneHint': 'Objetivos, oleadas de cañón y oro para volver',
+  'presets.laneHint': 'Objetivos, oleadas y oro',
   'presets.jungle': 'Jungla',
   'presets.jungleHint': 'Campamentos, cangrejos y objetivos',
   'presets.legacyMinimal': 'Mínimo',
@@ -159,6 +159,8 @@ export const es: Messages = {
   'output.objectivesOnlyCaption': 'Dragón, Barón, Heraldo y larvas. Los demás avisos siguen solo por voz.',
 
   'hotkeys.title': 'Atajos de teclado',
+  'hotkeys.enabled': 'Usar atajos de teclado',
+  'hotkeys.intro': 'Combinaciones de teclas que puedes usar durante la partida.',
   'hotkeys.mute': 'Silenciar o activar todos los avisos',
   'hotkeys.showHide': 'Mostrar u ocultar los Temporizadores en vivo',
   'hotkeys.notices': 'Activar o desactivar los avisos en pantalla',

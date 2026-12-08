@@ -27,7 +27,7 @@ export const ko: Messages = {
   'nav.sections': '메뉴',
   'nav.home': '홈',
   'nav.callouts': '알림',
-  'nav.output': '출력 및 단축키',
+  'nav.output': '출력',
   'nav.help': '도움말 및 지원',
   'nav.version': '버전 {version}',
 
@@ -55,7 +55,7 @@ export const ko: Messages = {
   'presets.renameLabel': '프리셋 이름 변경',
   'presets.placeholder': '예: 솔로 랭크',
   'presets.lane': '라인',
-  'presets.laneHint': '오브젝트, 대포 미니언 웨이브, 귀환 골드',
+  'presets.laneHint': '오브젝트, 웨이브, 골드',
   'presets.jungle': '정글',
   'presets.jungleHint': '정글 캠프, 바위게, 오브젝트',
   'presets.legacyMinimal': '최소',
@@ -159,6 +159,8 @@ export const ko: Messages = {
   'output.objectivesOnlyCaption': '용, 바론, 전령, 유충. 다른 알림은 음성으로만 나옵니다.',
 
   'hotkeys.title': '단축키',
+  'hotkeys.enabled': '단축키 사용',
+  'hotkeys.intro': '경기 중에 사용할 수 있는 키 조합입니다.',
   'hotkeys.mute': '모든 알림 음소거 또는 해제',
   'hotkeys.showHide': '실시간 타이머 보이기 또는 숨기기',
   'hotkeys.notices': '화면 알림 켜기 또는 끄기',

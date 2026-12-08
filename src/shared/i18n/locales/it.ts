@@ -27,7 +27,7 @@ export const it: Messages = {
   'nav.sections': 'Sezioni',
   'nav.home': 'Home',
   'nav.callouts': 'Avvisi',
-  'nav.output': 'Uscita e tasti rapidi',
+  'nav.output': 'Uscita',
   'nav.help': 'Aiuto e supporto',
   'nav.version': 'Versione {version}',
 
@@ -55,7 +55,7 @@ export const it: Messages = {
   'presets.renameLabel': 'Rinomina preset',
   'presets.placeholder': 'Per esempio Ranked solo',
   'presets.lane': 'Lane',
-  'presets.laneHint': 'Obiettivi, wave col cannone e oro per il back',
+  'presets.laneHint': 'Obiettivi, wave e oro',
   'presets.jungle': 'Jungla',
   'presets.jungleHint': 'Campi, granchi e obiettivi',
   'presets.legacyMinimal': 'Essenziale',
@@ -159,6 +159,8 @@ export const it: Messages = {
   'output.objectivesOnlyCaption': 'Drago, Baron, Herald e larve. Gli altri avvisi restano solo vocali.',
 
   'hotkeys.title': 'Tasti rapidi',
+  'hotkeys.enabled': 'Usa i tasti rapidi',
+  'hotkeys.intro': 'Combinazioni di tasti da usare durante la partita.',
   'hotkeys.mute': 'Silenzia o riattiva tutti gli avvisi',
   'hotkeys.showHide': 'Mostra o nascondi i Timer live',
   'hotkeys.notices': 'Attiva o disattiva gli avvisi a schermo',

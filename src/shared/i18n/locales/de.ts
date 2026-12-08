@@ -27,7 +27,7 @@ export const de: Messages = {
   'nav.sections': 'Bereiche',
   'nav.home': 'Start',
   'nav.callouts': 'Ansagen',
-  'nav.output': 'Ausgabe und Tastenkürzel',
+  'nav.output': 'Ausgabe',
   'nav.help': 'Hilfe und Support',
   'nav.version': 'Version {version}',
 
@@ -55,7 +55,7 @@ export const de: Messages = {
   'presets.renameLabel': 'Profil umbenennen',
   'presets.placeholder': 'Zum Beispiel Ranked Solo',
   'presets.lane': 'Lane',
-  'presets.laneHint': 'Objectives, Kanonenwellen und Gold für den Back',
+  'presets.laneHint': 'Objectives, Wellen und Gold',
   'presets.jungle': 'Jungle',
   'presets.jungleHint': 'Camps, Scuttles und Objectives',
   'presets.legacyMinimal': 'Minimal',
@@ -159,6 +159,8 @@ export const de: Messages = {
   'output.objectivesOnlyCaption': 'Drache, Baron, Herald und Grubs. Andere Ansagen bleiben nur Stimme.',
 
   'hotkeys.title': 'Tastenkürzel',
+  'hotkeys.enabled': 'Tastenkürzel verwenden',
+  'hotkeys.intro': 'Tastenkombinationen, die du während des Spiels nutzen kannst.',
   'hotkeys.mute': 'Alle Ansagen stumm oder laut schalten',
   'hotkeys.showHide': 'Live-Timer ein- oder ausblenden',
   'hotkeys.notices': 'Bildschirmhinweise ein- oder ausschalten',
