@@ -289,6 +289,31 @@
         <div class="grid-2 callouts-grid">
           <%= require('../common/partials/callouts.html?raw') %>
         </div>
+        <section class="card panel" aria-labelledby="late-game-title">
+          <div class="panel-row">
+            <label for="setting-lateGameQuiet" class="panel-label">
+              <span id="late-game-title" class="title" data-i18n="lateGame.title">Quiet late game</span>
+              <span class="caption" data-i18n="lateGame.caption">From the minute or the level below, whichever comes first, only objectives keep playing: Dragon, Elder, Baron, Herald and Voidgrubs. Camps, scuttles, waves and gold stop, reminders included.</span>
+            </label>
+            <input id="setting-lateGameQuiet" class="switch" type="checkbox" role="switch" data-setting="lateGameQuiet">
+          </div>
+          <div class="panel-row panel-divider" data-requires="lateGameQuiet">
+            <span id="label-lateGameMinute" class="panel-label"><span data-i18n="lateGame.minute">From minute</span> <span class="caption" data-i18n="lateGame.minuteRange">(5 to 60)</span></span>
+            <div class="stepper" role="group" aria-labelledby="label-lateGameMinute">
+              <button class="icon-btn" type="button" data-step-setting="lateGameMinute" data-step="-1" aria-label="Earlier minute" data-i18n-label="lateGame.minuteLess">-</button>
+              <span class="stepper-value" aria-live="polite" data-i18n="unit.minutes"><span data-i18n-slot="value" data-setting-value="lateGameMinute"></span> min</span>
+              <button class="icon-btn" type="button" data-step-setting="lateGameMinute" data-step="1" aria-label="Later minute" data-i18n-label="lateGame.minuteMore">+</button>
+            </div>
+          </div>
+          <div class="panel-row" data-requires="lateGameQuiet">
+            <span id="label-lateGameLevel" class="panel-label"><span data-i18n="lateGame.level">From your level</span> <span class="caption" data-i18n="lateGame.levelRange">(2 to 18)</span></span>
+            <div class="stepper" role="group" aria-labelledby="label-lateGameLevel">
+              <button class="icon-btn" type="button" data-step-setting="lateGameLevel" data-step="-1" aria-label="Lower level" data-i18n-label="lateGame.levelLess">-</button>
+              <span class="stepper-value" aria-live="polite" data-i18n="unit.level">Level <span data-i18n-slot="value" data-setting-value="lateGameLevel"></span></span>
+              <button class="icon-btn" type="button" data-step-setting="lateGameLevel" data-step="1" aria-label="Higher level" data-i18n-label="lateGame.levelMore">+</button>
+            </div>
+          </div>
+        </section>
       </section>
 
       <section class="page" data-page="output" aria-labelledby="output-title" hidden>
@@ -393,6 +418,16 @@
                 <button class="icon-btn" type="button" data-step-setting="remindVoidgrubs" data-step="-15" aria-label="Shorter interval for Voidgrubs" data-i18n-label="ack.lessFor" data-i18n-name="callout.voidgrubs">-</button>
                 <span class="stepper-value" aria-live="polite" data-setting-value="remindVoidgrubs" data-value-format="secondsOrOff"></span>
                 <button class="icon-btn" type="button" data-step-setting="remindVoidgrubs" data-step="15" aria-label="Longer interval for Voidgrubs" data-i18n-label="ack.moreFor" data-i18n-name="callout.voidgrubs">+</button>
+              </div>
+            </div>
+            <div class="panel-row">
+              <span id="label-remindGold" class="panel-label"><span data-i18n="ack.gold">Gold to spend</span>
+                <span class="caption" data-i18n="ack.goldCaption">Clears when your gold drops below the threshold.</span>
+              </span>
+              <div class="stepper" role="group" aria-labelledby="label-remindGold">
+                <button class="icon-btn" type="button" data-step-setting="remindGold" data-step="-15" aria-label="Shorter interval for Gold to spend" data-i18n-label="ack.lessFor" data-i18n-name="ack.gold">-</button>
+                <span class="stepper-value" aria-live="polite" data-setting-value="remindGold" data-value-format="secondsOrOff"></span>
+                <button class="icon-btn" type="button" data-step-setting="remindGold" data-step="15" aria-label="Longer interval for Gold to spend" data-i18n-label="ack.moreFor" data-i18n-name="ack.gold">+</button>
               </div>
             </div>
           </div>

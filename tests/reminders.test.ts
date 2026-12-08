@@ -29,9 +29,9 @@ describe('acknowledge mode availability', () => {
 
   it('only keeps camps and objectives with a gone signal', () => {
     expect(Object.keys(kReminderSpecs).sort()).toEqual([
-      'baronSpawn', 'blueSpawn', 'dragonSpawn', 'redSpawn', 'riftHeraldSpawn', 'scuttleBotSpawn', 'scuttleTopSpawn', 'voidgrubsSpawn',
+      'baronSpawn', 'blueSpawn', 'dragonSpawn', 'gold', 'redSpawn', 'riftHeraldSpawn', 'scuttleBotSpawn', 'scuttleTopSpawn', 'voidgrubsSpawn',
     ]);
-    for (const transient of ['cannonWave', 'enemyRedSpawn', 'enemyBlueSpawn', 'gold', 'dragonSlain', 'dragonOneMinute'] as const) {
+    for (const transient of ['cannonWave', 'enemyRedSpawn', 'enemyBlueSpawn', 'dragonSlain', 'dragonOneMinute'] as const) {
       expect(reminderInterval(transient, ackOn())).toBe(0);
     }
   });
