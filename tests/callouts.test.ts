@@ -60,17 +60,30 @@ describe('callout notices', () => {
 });
 
 describe('presets', () => {
-  it('detects the default settings as standard', () => {
-    expect(detectPreset(defaults())).toBe('standard');
+  it('detects the default settings as everything', () => {
+    expect(detectPreset(defaults())).toBe('everything');
   });
 
-  it('applies minimal', () => {
-    const settings = applyPreset(defaults(), 'minimal');
-    expect(countEnabled(settings)).toBe(2);
+  it('applies lane', () => {
+    const settings = applyPreset(defaults(), 'lane');
+    expect(countEnabled(settings)).toBe(6);
+    expect(settings.cannonWave).toBe(true);
+    expect(settings.gold).toBe(true);
     expect(settings.dragon).toBe(true);
+    expect(settings.redBuff).toBe(false);
+    expect(settings.scuttleTop).toBe(false);
+    expect(detectPreset(settings)).toBe('lane');
+  });
+
+  it('applies jungle', () => {
+    const settings = applyPreset(defaults(), 'jungle');
+    expect(countEnabled(settings)).toBe(9);
+    expect(settings.redBuff).toBe(true);
+    expect(settings.scuttleBot).toBe(true);
     expect(settings.baron).toBe(true);
     expect(settings.cannonWave).toBe(false);
-    expect(detectPreset(settings)).toBe('minimal');
+    expect(settings.gold).toBe(false);
+    expect(detectPreset(settings)).toBe('jungle');
   });
 
   it('applies everything', () => {
@@ -84,7 +97,7 @@ describe('presets', () => {
   });
 
   it('leaves non callout settings untouched', () => {
-    const settings = applyPreset({ ...defaults(), volume: 40, notices: true }, 'minimal');
+    const settings = applyPreset({ ...defaults(), volume: 40, notices: true }, 'lane');
     expect(settings.volume).toBe(40);
     expect(settings.notices).toBe(true);
   });
@@ -110,9 +123,9 @@ describe('groups', () => {
   });
 
   it('resets callouts and their thresholds only', () => {
-    const changed = { ...applyPreset(defaults(), 'minimal'), cannonStopMinute: 9, goldThreshold: 500, volume: 10, autoAccept: false };
+    const changed = { ...applyPreset(defaults(), 'lane'), cannonStopMinute: 9, goldThreshold: 500, volume: 10, autoAccept: false };
     const reset = resetCallouts(changed, kDefaultSettings);
-    expect(detectPreset(reset)).toBe('standard');
+    expect(detectPreset(reset)).toBe('everything');
     expect(reset.cannonStopMinute).toBe(kDefaultSettings.cannonStopMinute);
     expect(reset.goldThreshold).toBe(kDefaultSettings.goldThreshold);
     expect(reset.volume).toBe(10);

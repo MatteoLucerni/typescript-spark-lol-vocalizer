@@ -13,6 +13,7 @@ import {
   kCustomPresetId,
   kMaxUserPresets,
   kPresetStorageKey,
+  migrateLegacyPreset,
   parsePresetStore,
   presetName,
   validatePresetName,
@@ -74,6 +75,10 @@ export class PresetManager {
 
   public onSettings(settings: SparkSettings): void {
     this.settings = settings;
+    const migrated = migrateLegacyPreset(this.store, settings, Date.now());
+    if (migrated !== this.store) {
+      this.save(migrated);
+    }
     const current = activePresetId(settings, this.store.presets);
     const next: PresetStore = current === kCustomPresetId
       ? { ...this.store, customSlot: enabledCalloutKeys(settings) }

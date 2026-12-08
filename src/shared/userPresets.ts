@@ -1,4 +1,4 @@
-import { kCalloutKeys, kPresets, PresetId } from './callouts';
+import { kCalloutKeys, kLegacyPresets, kPresets, LegacyPresetId, PresetId } from './callouts';
 import { MessageKey, t } from './i18n';
 import type { SettingKey, SparkSettings } from './settings';
 
@@ -15,8 +15,8 @@ export interface BuiltInPreset {
 }
 
 export const kBuiltInPresets: readonly BuiltInPreset[] = [
-  { id: 'minimal', nameKey: 'presets.minimal', hintKey: 'presets.minimalHint' },
-  { id: 'standard', nameKey: 'presets.standard', hintKey: 'presets.standardHint' },
+  { id: 'lane', nameKey: 'presets.lane', hintKey: 'presets.laneHint' },
+  { id: 'jungle', nameKey: 'presets.jungle', hintKey: 'presets.jungleHint' },
   { id: 'everything', nameKey: 'presets.everything', hintKey: 'presets.everythingHint' },
 ];
 
@@ -139,4 +139,31 @@ export function createPresetId(now: number, userPresets: readonly UserPreset[]):
 export function copyName(name: string): string {
   const room = kMaxPresetNameLength - t('presets.copyName', { name: '' }).length;
   return t('presets.copyName', { name: name.slice(0, Math.max(0, room)).trim() }).trim();
+}
+
+const kLegacyPresetNames: Readonly<Record<LegacyPresetId, MessageKey>> = {
+  minimal: 'presets.legacyMinimal',
+  standard: 'presets.legacyStandard',
+};
+
+function isLegacyPresetId(value: string | null): value is LegacyPresetId {
+  return value !== null && Object.prototype.hasOwnProperty.call(kLegacyPresets, value);
+}
+
+export function migrateLegacyPreset(store: PresetStore, settings: SparkSettings, now: number): PresetStore {
+  const legacy = store.basedOn;
+  if (!isLegacyPresetId(legacy)) {
+    return store;
+  }
+  const keys = kLegacyPresets[legacy];
+  if (!sameKeys(keys, settings) || activePresetId(settings, store.presets) !== kCustomPresetId || !canAddPreset(store.presets)) {
+    return { ...store, basedOn: null };
+  }
+  const base = t(kLegacyPresetNames[legacy]);
+  let name = base;
+  for (let index = 2; validatePresetName(name, store.presets) !== null; index += 1) {
+    name = `${base.slice(0, kMaxPresetNameLength - String(index).length - 1)} ${index}`;
+  }
+  const id = createPresetId(now, store.presets);
+  return { ...store, presets: [...store.presets, { id, name, keys: [...keys] }], basedOn: id };
 }

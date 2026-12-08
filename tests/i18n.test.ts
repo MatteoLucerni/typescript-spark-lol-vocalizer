@@ -41,15 +41,16 @@ describe('translate', () => {
   it('follows the current language', () => {
     setLanguage('it');
     expect(t('notice.riftHeraldSpawn')).toBe('Herald spawnato');
-    expect(presetName('standard', [])).toBe('Standard');
-    expect(presetName('minimal', [])).toBe('Essenziale');
+    expect(presetName('lane', [])).toBe('Lane');
+    expect(presetName('jungle', [])).toBe('Jungla');
   });
 
   it('localizes preset names and checks', () => {
     setLanguage('it');
     expect(copyName('Minimal')).toBe('Minimal copia');
-    expect(validatePresetName('essenziale', [])).toBe('Questo nome è già usato.');
-    expect(validatePresetName('minimal', [])).toBe('Questo nome è già usato.');
+    expect(validatePresetName('jungla', [])).toBe('Questo nome è già usato.');
+    expect(validatePresetName('jungle', [])).toBe('Questo nome è già usato.');
+    expect(validatePresetName('Essenziale', [])).toBeNull();
     expect(copyName('x'.repeat(24)).length).toBeLessThanOrEqual(24);
   });
 });

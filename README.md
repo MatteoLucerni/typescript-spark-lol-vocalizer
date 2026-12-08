@@ -16,7 +16,7 @@ Spark is an [Overwolf](https://www.overwolf.com/) app that listens to League of 
   - Scuttle Crabs: top and bottom river.
   - Cannon waves, up to a configurable minute.
   - Gold: an alert when you reach a configurable amount of gold (off by default).
-- **Presets**: Minimal, Standard and Everything, plus your own saved presets.
+- **Presets**: Lane, Jungle and Everything, plus your own saved presets.
 - **Live Timers** in-game window: Dragon, Baron and cannon wave timers with a log of recent callouts. Resizable and movable.
 - **In-game box**: a small box that shows whether callouts are muted, with a click to mute or unmute. Drag it to move it; its position is remembered.
 - **On-screen notices** (optional): short text notices that mirror the callouts, shown next to the in-game box, with a configurable duration and number of visible notices, and an "objectives only" filter.
