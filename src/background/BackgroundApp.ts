@@ -88,7 +88,7 @@ export class BackgroundApp {
         sendMessage(message.content.from, 'settings_state', this.settingsStore.settings);
         break;
       case 'settings_update':
-        this.saveSettings(message.content, null);
+        this.saveSettings(message.content.settings, message.content.from);
         break;
       case 'timers_request':
         this.broadcastTimers();

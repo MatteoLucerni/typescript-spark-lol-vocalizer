@@ -53,7 +53,7 @@ export class SettingsForm {
     this.render();
     this.onChange(this.settings);
     this.flashSaved();
-    sendMessage(kWindowNames.background, 'settings_update', this.settings);
+    sendMessage(kWindowNames.background, 'settings_update', { from: this.windowName, settings: this.settings });
   }
 
   private all<T extends HTMLElement>(selector: string): T[] {
