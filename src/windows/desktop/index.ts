@@ -18,7 +18,7 @@ import { SettingsForm } from '../common/SettingsForm';
 import { FavoritesPicker } from './FavoritesPicker';
 import { PresetManager } from './PresetManager';
 
-type Section = 'home' | 'callouts' | 'output' | 'hotkeys' | 'help';
+type Section = 'home' | 'callouts' | 'output' | 'hotkeys' | 'general' | 'help';
 
 const kHotkeyList: readonly HotkeyDefinition[] = [
   { name: kHotkeys.mute, labelKey: 'hotkeys.mute' },

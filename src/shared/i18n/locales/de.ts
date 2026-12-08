@@ -28,6 +28,7 @@ export const de: Messages = {
   'nav.home': 'Start',
   'nav.callouts': 'Ansagen',
   'nav.output': 'Ausgabe',
+  'nav.general': 'Allgemein',
   'nav.help': 'Hilfe und Support',
   'nav.version': 'Version {version}',
 
@@ -161,6 +162,7 @@ export const de: Messages = {
   'hotkeys.title': 'Tastenkürzel',
   'hotkeys.enabled': 'Tastenkürzel verwenden',
   'hotkeys.intro': 'Tastenkombinationen, die du während des Spiels nutzen kannst.',
+  'general.intro': 'Einstellungen für die ganze App.',
   'hotkeys.mute': 'Alle Ansagen stumm oder laut schalten',
   'hotkeys.showHide': 'Live-Timer ein- oder ausblenden',
   'hotkeys.notices': 'Bildschirmhinweise ein- oder ausschalten',

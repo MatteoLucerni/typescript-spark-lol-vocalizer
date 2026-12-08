@@ -28,6 +28,7 @@ export const ko: Messages = {
   'nav.home': '홈',
   'nav.callouts': '알림',
   'nav.output': '출력',
+  'nav.general': '일반',
   'nav.help': '도움말 및 지원',
   'nav.version': '버전 {version}',
 
@@ -161,6 +162,7 @@ export const ko: Messages = {
   'hotkeys.title': '단축키',
   'hotkeys.enabled': '단축키 사용',
   'hotkeys.intro': '경기 중에 사용할 수 있는 키 조합입니다.',
+  'general.intro': '앱 전체에 적용되는 설정입니다.',
   'hotkeys.mute': '모든 알림 음소거 또는 해제',
   'hotkeys.showHide': '실시간 타이머 보이기 또는 숨기기',
   'hotkeys.notices': '화면 알림 켜기 또는 끄기',
