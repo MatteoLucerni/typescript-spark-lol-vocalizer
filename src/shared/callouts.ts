@@ -82,12 +82,19 @@ export const kCalloutGroups: readonly CalloutGroup[] = [
 
 export const kCalloutKeys: readonly SettingKey[] = kCalloutGroups.flatMap(group => group.keys);
 
-export type PresetId = 'minimal' | 'standard' | 'everything';
+export type PresetId = 'lane' | 'jungle' | 'everything';
 
 export const kPresets: Readonly<Record<PresetId, readonly SettingKey[]>> = {
+  lane: ['dragon', 'voidgrubs', 'riftHerald', 'baron', 'cannonWave', 'gold'],
+  jungle: ['dragon', 'voidgrubs', 'riftHerald', 'baron', 'redBuff', 'blueBuff', 'enemyBuffs', 'scuttleBot', 'scuttleTop'],
+  everything: kCalloutKeys,
+};
+
+export type LegacyPresetId = 'minimal' | 'standard';
+
+export const kLegacyPresets: Readonly<Record<LegacyPresetId, readonly SettingKey[]>> = {
   minimal: ['dragon', 'baron'],
   standard: kCalloutKeys.filter(key => key !== 'gold'),
-  everything: kCalloutKeys,
 };
 
 export function isPresetId(value: string): value is PresetId {

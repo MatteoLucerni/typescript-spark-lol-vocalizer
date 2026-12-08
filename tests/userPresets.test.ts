@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyPreset, kCalloutKeys } from '../src/shared/callouts';
+import { applyPreset, kCalloutKeys, kLegacyPresets } from '../src/shared/callouts';
 import { kDefaultSettings, SparkSettings } from '../src/shared/settings';
 import {
   UserPreset,
@@ -10,6 +10,7 @@ import {
   enabledCalloutKeys,
   kCustomPresetId,
   kMaxUserPresets,
+  migrateLegacyPreset,
   parsePresetStore,
   parseUserPresets,
   presetName,
@@ -31,7 +32,7 @@ describe('withCalloutKeys', () => {
 
 describe('activePresetId', () => {
   it('prefers a built-in preset', () => {
-    expect(activePresetId(applyPreset(defaults(), 'minimal'), [ranked])).toBe('minimal');
+    expect(activePresetId(applyPreset(defaults(), 'jungle'), [ranked])).toBe('jungle');
   });
 
   it('finds a matching user preset', () => {
@@ -45,7 +46,7 @@ describe('activePresetId', () => {
 
 describe('presetName', () => {
   it('names built-in and user presets', () => {
-    expect(presetName('standard', [])).toBe('Standard');
+    expect(presetName('lane', [])).toBe('Lane');
     expect(presetName('u1', [ranked])).toBe('Ranked solo');
     expect(presetName('missing', [ranked])).toBeNull();
   });
@@ -58,7 +59,7 @@ describe('validatePresetName', () => {
   });
 
   it('rejects taken names ignoring case', () => {
-    expect(validatePresetName('standard', [])).toMatch(/already used/);
+    expect(validatePresetName('jungle', [])).toMatch(/already used/);
     expect(validatePresetName('Custom', [])).toMatch(/already used/);
     expect(validatePresetName(' ranked SOLO ', [ranked])).toMatch(/already used/);
   });
@@ -119,5 +120,35 @@ describe('parsePresetStore', () => {
     expect(parsePresetStore(null)).toEqual(empty);
     expect(parsePresetStore('{oops')).toEqual(empty);
     expect(parsePresetStore('42')).toEqual(empty);
+  });
+});
+
+describe('migrateLegacyPreset', () => {
+  const store = (basedOn: string | null, presets: UserPreset[] = []) => ({ presets, customSlot: null, basedOn });
+
+  it('keeps a removed built-in preset as a user preset', () => {
+    const settings = withCalloutKeys(defaults(), kLegacyPresets.standard);
+    const next = migrateLegacyPreset(store('standard'), settings, 1000);
+    expect(next.presets).toHaveLength(1);
+    expect(next.presets[0].name).toBe('Standard');
+    expect(next.presets[0].keys).toEqual([...kLegacyPresets.standard]);
+    expect(next.basedOn).toBe(next.presets[0].id);
+    expect(activePresetId(settings, next.presets)).toBe(next.presets[0].id);
+  });
+
+  it('picks a free name when the old name is taken', () => {
+    const settings = withCalloutKeys(defaults(), kLegacyPresets.minimal);
+    const next = migrateLegacyPreset(store('minimal', [ranked, { id: 'u2', name: 'Minimal', keys: ['gold'] }]), settings, 1000);
+    expect(next.presets.map(preset => preset.name)).toEqual(['Ranked solo', 'Minimal', 'Minimal 2']);
+  });
+
+  it('only drops the old reference when the callouts changed since', () => {
+    const next = migrateLegacyPreset(store('minimal'), withCalloutKeys(defaults(), ['gold']), 1000);
+    expect(next).toEqual(store(null));
+  });
+
+  it('leaves other stores alone', () => {
+    const current = store('lane');
+    expect(migrateLegacyPreset(current, defaults(), 1000)).toBe(current);
   });
 });
