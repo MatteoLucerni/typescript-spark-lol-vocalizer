@@ -178,8 +178,8 @@ export const ko: Messages = {
   'help.faq': '자주 묻는 질문 및 문제 해결',
   'help.feedback': '피드백 보내기 또는 버그 신고',
 
-  'view.switch': '창 보기',
-  'view.settings': '설정',
+  'view.goToSettings': '설정으로 이동',
+  'view.backToLive': '실시간으로 돌아가기',
   'ingame.gameTime': '게임 시간',
   'ingame.live': '실시간',
   'ingame.noEvents': '이벤트 없음',

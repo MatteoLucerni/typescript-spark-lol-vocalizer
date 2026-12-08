@@ -178,8 +178,8 @@ export const it: Messages = {
   'help.faq': 'FAQ e risoluzione dei problemi',
   'help.feedback': 'Invia un feedback o segnala un bug',
 
-  'view.switch': 'Vista della finestra',
-  'view.settings': 'Impostazioni',
+  'view.goToSettings': 'Vai alle impostazioni',
+  'view.backToLive': 'Torna al live',
   'ingame.gameTime': 'Tempo di gioco',
   'ingame.live': 'Live',
   'ingame.noEvents': 'Nessun evento',

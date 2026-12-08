@@ -7,14 +7,14 @@
 <body class="desktop">
   <header id="header" class="app-header">
     <div class="brand"><%= require('../common/partials/brand.html?raw') %>Spark</div>
-    <div id="viewSwitch" class="view-switch" role="radiogroup" aria-label="Window view" data-i18n-label="view.switch" hidden>
-      <button class="view-option" type="button" role="radio" aria-checked="false" data-view="live">
-        <span class="view-dot" aria-hidden="true"></span><span data-i18n="ingame.live">Live</span>
-      </button>
-      <button class="view-option" type="button" role="radio" aria-checked="true" data-view="settings">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span data-i18n="view.settings">Settings</span>
-      </button>
-    </div>
+    <button id="viewToggle" class="btn view-toggle" type="button" hidden>
+      <span class="view-toggle-label live-only">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span data-i18n="view.goToSettings">Go to settings</span>
+      </span>
+      <span class="view-toggle-label settings-only">
+        <span class="view-dot" aria-hidden="true"></span><span data-i18n="view.backToLive">Back to live</span>
+      </span>
+    </button>
     <span id="gameClock" class="game-clock live-only" aria-label="Game time" data-i18n-label="ingame.gameTime">0:00</span>
     <span id="sideChip" class="chip chip-ally live-only" hidden>
       <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="1" y="1" width="8" height="8" fill="currentColor"/></svg><span id="sideText"></span>
