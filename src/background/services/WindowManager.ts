@@ -1,9 +1,10 @@
 import { OWGames, OWWindow } from '@overwolf/overwolf-api-ts';
 import { kLeagueClassId, kWindowNames } from '../../shared/constants';
 
+const kVisibleStates: readonly string[] = ['normal', 'maximized'];
+
 export class WindowManager {
   private readonly desktop = new OWWindow(kWindowNames.desktop);
-  private readonly inGame = new OWWindow(kWindowNames.inGame);
   private readonly notices = new OWWindow(kWindowNames.notices);
 
   public async isLeagueRunning(): Promise<boolean> {
@@ -18,14 +19,20 @@ export class WindowManager {
   }
 
   public show(inGame: boolean): void {
+    this.desktop.restore();
     if (inGame) {
-      this.desktop.close();
-      this.inGame.restore();
       this.notices.restore();
     } else {
-      this.inGame.close();
       this.notices.close();
-      this.desktop.restore();
+    }
+  }
+
+  public async toggleDesktop(): Promise<void> {
+    const state = await this.desktop.getWindowState();
+    if (kVisibleStates.includes(String(state.window_state_ex))) {
+      await this.desktop.minimize();
+    } else {
+      await this.desktop.restore();
     }
   }
 }

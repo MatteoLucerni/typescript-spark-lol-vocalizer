@@ -32,7 +32,7 @@ export class AlertDispatcher {
     const settings = this.getSettings();
     const notice = noticeFor(alert, settings);
     console.log(`Alert: ${alert}`);
-    sendMessage(kWindowNames.inGame, 'callout', {
+    sendMessage(kWindowNames.desktop, 'callout', {
       key: alert,
       sound: kAlerts[alert],
       notice,

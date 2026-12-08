@@ -1,7 +1,7 @@
-import type { TimersSnapshot } from '../../shared/messages';
+import type { TimersSnapshot } from '../../../shared/messages';
 import { buildTimerRows, sideLabel, TimerId, TimerRow } from './timerRows';
-import { formatNumber, t } from '../../shared/i18n';
-import { formatClock } from '../../shared/time';
+import { formatNumber, t } from '../../../shared/i18n';
+import { formatClock } from '../../../shared/time';
 
 const kIcons: Record<TimerId, string> = {
   dragon: 'M3 18c5 0 7-4 9-11 2 7 4 11 9 11M8 21h8',
@@ -74,7 +74,8 @@ export function renderTimers(snapshot: TimersSnapshot): void {
   const sideChip = document.getElementById('sideChip');
   if (sideChip) {
     sideChip.hidden = side === null;
-    sideChip.className = `chip ${snapshot.team === 'CHAOS' ? 'chip-enemy' : 'chip-ally'}`;
+    sideChip.classList.toggle('chip-enemy', snapshot.team === 'CHAOS');
+    sideChip.classList.toggle('chip-ally', snapshot.team !== 'CHAOS');
   }
   setText('sideText', side ?? '');
 

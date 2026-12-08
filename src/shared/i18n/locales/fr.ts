@@ -164,7 +164,7 @@ export const fr: Messages = {
   'hotkeys.intro': 'Combinaisons de touches utilisables pendant la partie.',
   'general.intro': 'Réglages qui s\'appliquent à toute l\'application.',
   'hotkeys.mute': 'Couper ou réactiver toutes les alertes',
-  'hotkeys.showHide': 'Afficher ou masquer les Timers en direct',
+  'hotkeys.showHide': 'Afficher ou masquer la fenêtre Spark',
   'hotkeys.notices': 'Activer ou désactiver les alertes à l’écran',
   'hotkeys.notSet': 'Non défini',
   'hotkeys.pressKeys': 'Appuie sur les nouvelles touches',
@@ -178,7 +178,8 @@ export const fr: Messages = {
   'help.faq': 'FAQ et dépannage',
   'help.feedback': 'Envoyer un avis ou signaler un bug',
 
-  'ingame.windowTitle': 'Spark Timers en direct',
+  'view.switch': 'Vue de la fenêtre',
+  'view.settings': 'Réglages',
   'ingame.gameTime': 'Temps de jeu',
   'ingame.live': 'En direct',
   'ingame.noEvents': 'Aucun événement',

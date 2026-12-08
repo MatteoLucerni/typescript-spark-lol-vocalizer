@@ -15,7 +15,7 @@ import { WindowManager } from './services/WindowManager';
 import { AudioPlayer } from '../windows/common/AudioPlayer';
 import type { TurnType } from './champSelect/turns';
 
-const kSettingsListeners: readonly WindowName[] = [kWindowNames.desktop, kWindowNames.inGame, kWindowNames.notices];
+const kSettingsListeners: readonly WindowName[] = [kWindowNames.desktop, kWindowNames.notices];
 
 export class BackgroundApp {
   private readonly settingsStore = new SettingsStore();
@@ -26,6 +26,7 @@ export class BackgroundApp {
   private readonly teamfight = new TeamfightGate();
   private readonly launcher = new LauncherService();
   private readonly champSelectPlayer = new AudioPlayer();
+  private inMatch = false;
   private readonly gameEvents = new GameEventsService({
     onClock: clock => {
       const alerts = this.match.onClock(clock);
@@ -61,6 +62,7 @@ export class BackgroundApp {
     this.gameListener.start();
 
     const inGame = await this.windows.showForCurrentState();
+    this.setInMatch(inGame);
     if (inGame) {
       setTimeout(() => this.play(['appReady']), 1000);
     }
@@ -97,7 +99,7 @@ export class BackgroundApp {
   }
 
   private broadcastTimers(): void {
-    sendMessage(kWindowNames.inGame, 'timers_update', this.match.snapshot(this.alerts.muted, this.gameEvents.available));
+    sendMessage(kWindowNames.desktop, 'timers_update', this.match.snapshot(this.alerts.muted, this.gameEvents.available));
   }
 
   private toggleMute(): void {
@@ -129,6 +131,7 @@ export class BackgroundApp {
         break;
       case 'client_status_request':
         sendMessage(message.content.from, 'client_status', { leagueClient: this.launcher.isClientRunning });
+        sendMessage(message.content.from, 'match_state', { inMatch: this.inMatch });
         break;
       case 'notice_preview':
         if (kCalloutNotices.dragonOneMinute) {
@@ -141,6 +144,8 @@ export class BackgroundApp {
   private onHotkey(event: overwolf.settings.hotkeys.OnPressedEvent): void {
     if (event.name === kHotkeys.mute) {
       this.toggleMute();
+    } else if (event.name === kHotkeys.showHide) {
+      void this.windows.toggleDesktop();
     } else if (event.name === kHotkeys.notices) {
       const current = this.settingsStore.settings;
       this.saveSettings({ ...current, notices: !current.notices }, null);
@@ -159,6 +164,12 @@ export class BackgroundApp {
       this.gameEvents.registerFeatures();
     }
     this.windows.show(info.isRunning);
+    this.setInMatch(info.isRunning);
+  }
+
+  private setInMatch(inMatch: boolean): void {
+    this.inMatch = inMatch;
+    sendMessage(kWindowNames.desktop, 'match_state', { inMatch });
   }
 
   private async onAppLaunchTriggered(event: overwolf.extensions.AppLaunchTriggeredEvent): Promise<void> {

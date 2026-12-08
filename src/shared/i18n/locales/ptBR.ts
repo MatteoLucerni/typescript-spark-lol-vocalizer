@@ -164,7 +164,7 @@ export const ptBR: Messages = {
   'hotkeys.intro': 'Combinações de teclas para usar durante a partida.',
   'general.intro': 'Configurações que valem para todo o app.',
   'hotkeys.mute': 'Silenciar ou ativar todos os alertas',
-  'hotkeys.showHide': 'Mostrar ou ocultar os Timers ao vivo',
+  'hotkeys.showHide': 'Mostrar ou ocultar a janela do Spark',
   'hotkeys.notices': 'Ligar ou desligar os alertas na tela',
   'hotkeys.notSet': 'Não definido',
   'hotkeys.pressKeys': 'Pressione as novas teclas',
@@ -178,7 +178,8 @@ export const ptBR: Messages = {
   'help.faq': 'Perguntas frequentes e solução de problemas',
   'help.feedback': 'Enviar feedback ou relatar um bug',
 
-  'ingame.windowTitle': 'Spark Timers ao vivo',
+  'view.switch': 'Visualização da janela',
+  'view.settings': 'Configurações',
   'ingame.gameTime': 'Tempo de jogo',
   'ingame.live': 'Ao vivo',
   'ingame.noEvents': 'Sem eventos',

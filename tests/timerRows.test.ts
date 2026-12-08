@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { TimersSnapshot } from '../src/shared/messages';
-import { buildTimerRows, sideLabel } from '../src/windows/in_game/timerRows';
-import { pushLogEntry } from '../src/windows/in_game/CalloutLog';
+import { buildTimerRows, sideLabel } from '../src/windows/desktop/live/timerRows';
+import { pushLogEntry } from '../src/windows/desktop/live/CalloutLog';
 
 const base: TimersSnapshot = {
   clock: 870,

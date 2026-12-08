@@ -164,7 +164,7 @@ export const ko: Messages = {
   'hotkeys.intro': '경기 중에 사용할 수 있는 키 조합입니다.',
   'general.intro': '앱 전체에 적용되는 설정입니다.',
   'hotkeys.mute': '모든 알림 음소거 또는 해제',
-  'hotkeys.showHide': '실시간 타이머 보이기 또는 숨기기',
+  'hotkeys.showHide': 'Spark 창 보이기 또는 숨기기',
   'hotkeys.notices': '화면 알림 켜기 또는 끄기',
   'hotkeys.notSet': '설정 안 됨',
   'hotkeys.pressKeys': '새 키를 누르세요',
@@ -178,7 +178,8 @@ export const ko: Messages = {
   'help.faq': '자주 묻는 질문 및 문제 해결',
   'help.feedback': '피드백 보내기 또는 버그 신고',
 
-  'ingame.windowTitle': 'Spark 실시간 타이머',
+  'view.switch': '창 보기',
+  'view.settings': '설정',
   'ingame.gameTime': '게임 시간',
   'ingame.live': '실시간',
   'ingame.noEvents': '이벤트 없음',

@@ -16,9 +16,11 @@ import { clearNoticePositions, hasCustomNoticePosition } from '../common/noticeP
 import { isAlertKey, kPreviewAlert } from '../common/previews';
 import { SettingsForm } from '../common/SettingsForm';
 import { FavoritesPicker } from './FavoritesPicker';
+import { LiveView } from './live/LiveView';
 import { PresetManager } from './PresetManager';
 
 type Section = 'home' | 'callouts' | 'output' | 'hotkeys' | 'general' | 'help';
+type View = 'live' | 'settings';
 
 const kHotkeyList: readonly HotkeyDefinition[] = [
   { name: kHotkeys.mute, labelKey: 'hotkeys.mute' },
@@ -40,12 +42,15 @@ class DesktopWindow extends AppWindow {
     this.language?.setPreference(settings.uiLanguage);
     this.presets.onSettings(settings);
     this.favorites.onSettings(settings);
+    this.live.onSettings(settings);
   });
   private readonly presets = new PresetManager(settings => this.form.update(settings));
   private readonly favorites = new FavoritesPicker(settings => this.form.update(settings));
+  private readonly live = new LiveView(this.player);
   private language: LanguageController | null = null;
   private hotkeys: HotkeyEditor | null = null;
   private clientRunning = false;
+  private inMatch = false;
   private renderNoticePosition: () => void = () => undefined;
 
   constructor() {
@@ -65,6 +70,8 @@ class DesktopWindow extends AppWindow {
     this.bindNoticePosition();
     this.bindHelp();
     this.bindClientStatus();
+    this.bindViews();
+    this.live.start();
 
     const list = document.getElementById('hotkeyList');
     if (list) {
@@ -86,6 +93,7 @@ class DesktopWindow extends AppWindow {
     this.hotkeys?.relocalize();
     this.renderNoticePosition();
     this.renderClientStatus();
+    this.live.relocalize();
     this.form.refresh();
   }
 
@@ -157,13 +165,43 @@ class DesktopWindow extends AppWindow {
     });
   }
 
+  private bindViews(): void {
+    document.querySelectorAll<HTMLElement>('[data-view]').forEach(button => {
+      button.addEventListener('click', () => this.showView(button.dataset.view as View));
+    });
+  }
+
+  private showView(view: View): void {
+    const live = view === 'live' && this.inMatch;
+    document.body.classList.toggle('is-live', live);
+    document.getElementById('liveView')?.toggleAttribute('hidden', !live);
+    document.querySelectorAll<HTMLElement>('[data-view]').forEach(button => {
+      button.setAttribute('aria-checked', String((button.dataset.view === 'live') === live));
+    });
+  }
+
+  private setInMatch(inMatch: boolean): void {
+    if (inMatch === this.inMatch) {
+      return;
+    }
+    this.inMatch = inMatch;
+    const viewSwitch = document.getElementById('viewSwitch');
+    if (viewSwitch) {
+      viewSwitch.hidden = !inMatch;
+    }
+    this.showView(inMatch ? 'live' : 'settings');
+  }
+
   private bindClientStatus(): void {
     onMessage(message => {
-      if (message.id !== 'client_status') {
-        return;
+      if (message.id === 'client_status') {
+        this.clientRunning = message.content.leagueClient;
+        this.renderClientStatus();
+      } else if (message.id === 'match_state') {
+        this.setInMatch(message.content.inMatch);
+      } else {
+        this.live.onMessage(message);
       }
-      this.clientRunning = message.content.leagueClient;
-      this.renderClientStatus();
     });
     sendMessage(kWindowNames.background, 'client_status_request', { from: kWindowNames.desktop });
   }

@@ -1,7 +1,6 @@
 export const kWindowNames = {
   background: 'background',
   desktop: 'desktop',
-  inGame: 'in_game',
   notices: 'notices',
 } as const;
 
