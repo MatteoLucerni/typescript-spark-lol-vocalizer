@@ -25,6 +25,7 @@ import { LauncherService } from '../src/background/services/LauncherService';
 import { kDefaultSettings } from '../src/shared/settings';
 
 const flush = () => new Promise(r => setTimeout(r, 0));
+const lcuCalls = () => calls.filter(call => call !== 'GET /lol-champ-select/v1/session');
 function session(actions: object[][], extra: object = {}) {
   return { info: { champ_select: { raw: JSON.stringify({ localPlayerCellId: 2, actions, ...extra }) } } };
 }
@@ -55,7 +56,23 @@ describe('champ select flow', () => {
     infoListener({ info: { game_flow: { phase: 'ChampSelect' } } });
     infoListener(session([[{ id: 7, actorCellId: 2, type: 'pick', isInProgress: true, completed: false, championId: 0 }]], { myTeam: [{ cellId: 2, championId: 0, championPickIntent: 11 }] }));
     await flush(); await flush();
-    expect(calls).toEqual([]);
+    expect(lcuCalls()).toEqual([]);
+  });
+
+  it('declares the favorite pick intent as soon as planning starts, then leaves a changed intent alone', async () => {
+    const svc = new LauncherService();
+    svc.configure({ ...kDefaultSettings, champSelectHover: true, pickFavorites: [10] });
+    svc.start();
+    infoListener({ info: { game_flow: { phase: 'ChampSelect' } } });
+    const pickAction = (inProgress: boolean, championId: number) => [[{ id: 7, actorCellId: 2, type: 'pick', isInProgress: inProgress, completed: false, championId }]];
+    infoListener(session(pickAction(false, 0), { timer: { phase: 'PLANNING' }, myTeam: [{ cellId: 2, championId: 0, championPickIntent: 0 }] }));
+    await flush(); await flush();
+    expect(lcuCalls()).toContain('PATCH /lol-champ-select/v1/session/actions/7 {"championId":10}');
+    calls.length = 0;
+    infoListener(session(pickAction(false, 11), { myTeam: [{ cellId: 2, championId: 0, championPickIntent: 11 }] }));
+    infoListener(session(pickAction(true, 11), { myTeam: [{ cellId: 2, championId: 0, championPickIntent: 11 }] }));
+    await flush(); await flush();
+    expect(lcuCalls()).toEqual([]);
   });
 
   it('does not override a champion the player hovered while favorites were loading', async () => {
@@ -66,6 +83,6 @@ describe('champ select flow', () => {
     infoListener(session([[{ id: 7, actorCellId: 2, type: 'pick', isInProgress: true, completed: false, championId: 0 }]]));
     infoListener(session([[{ id: 7, actorCellId: 2, type: 'pick', isInProgress: true, completed: false, championId: 11 }]]));
     await flush(); await flush();
-    expect(calls).toEqual(['GET /lol-champ-select/v1/pickable-champion-ids']);
+    expect(lcuCalls()).toEqual(['GET /lol-champ-select/v1/pickable-champion-ids']);
   });
 });

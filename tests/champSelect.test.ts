@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ChampSelectTurnTracker, chooseFavorite, parseLocalTurn, takenChampionIds } from '../src/background/champSelect/turns';
+import { ChampSelectTurnTracker, chooseFavorite, hoverTarget, parseLocalTurn, takenChampionIds } from '../src/background/champSelect/turns';
 
 function session(actions: unknown[][], localPlayerCellId = 2): string {
   return JSON.stringify({ localPlayerCellId, actions });
@@ -105,5 +105,48 @@ describe('declared pick intents', () => {
 
   it('treats teammates pick intents as taken, but not the local one', () => {
     expect(takenChampionIds(raw)).toEqual([51]);
+  });
+});
+
+describe('hoverTarget', () => {
+  const planning = (overrides: { pickChampion?: number; intent?: number; pickInProgress?: boolean; ban?: object } = {}) => ({
+    localPlayerCellId: 2,
+    actions: [
+      overrides.ban ? [overrides.ban] : [],
+      [{ id: 20, actorCellId: 2, type: 'pick', isInProgress: overrides.pickInProgress ?? false, completed: false, championId: overrides.pickChampion ?? 0 }],
+    ],
+    myTeam: [{ cellId: 2, championId: 0, championPickIntent: overrides.intent ?? 0 }, { cellId: 1, championId: 0, championPickIntent: 51 }],
+    theirTeam: [],
+  });
+
+  it('suggests the pick intent right away during planning', () => {
+    expect(hoverTarget(planning(), new Set())).toEqual({ key: 'intent:20', actionId: 20, type: 'pick', taken: [51] });
+  });
+
+  it('never overwrites an intent or hover the player already has', () => {
+    expect(hoverTarget(planning({ intent: 103 }), new Set())).toBeNull();
+    expect(hoverTarget(planning({ pickChampion: 103, pickInProgress: true }), new Set())).toBeNull();
+  });
+
+  it('suggests each step only once', () => {
+    expect(hoverTarget(planning(), new Set(['intent:20']))).toBeNull();
+    expect(hoverTarget(planning({ pickInProgress: true }), new Set(['intent:20']))?.key).toBe('pick:20');
+  });
+
+  it('hovers the ban as soon as the ban turn starts, before the pick', () => {
+    const ban = { id: 5, actorCellId: 2, type: 'ban', isInProgress: true, completed: false, championId: 0 };
+    expect(hoverTarget(planning({ ban }), new Set())?.key).toBe('ban:5');
+    expect(hoverTarget(planning({ ban: { ...ban, championId: 157 } }), new Set())).toBeNull();
+    expect(hoverTarget(planning({ ban }), new Set(['ban:5']))).toBeNull();
+  });
+
+  it('waits for the ban turn instead of hovering a pending ban', () => {
+    const ban = { id: 5, actorCellId: 2, type: 'ban', isInProgress: false, completed: false, championId: 0 };
+    expect(hoverTarget(planning({ ban }), new Set())?.key).toBe('intent:20');
+  });
+
+  it('returns null for invalid sessions', () => {
+    expect(hoverTarget(null, new Set())).toBeNull();
+    expect(hoverTarget({ actions: [] }, new Set())).toBeNull();
   });
 });

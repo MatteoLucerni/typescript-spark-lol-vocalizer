@@ -105,6 +105,42 @@ export function parseLocalTurn(raw: unknown): ChampSelectTurn | null {
   };
 }
 
+export interface HoverTarget {
+  key: string;
+  actionId: number;
+  type: TurnType;
+  taken: number[];
+}
+
+function localOpenActions(session: ChampSelectSession): ChampSelectAction[] {
+  return flatActions(session).filter(action =>
+    action.actorCellId === session.localPlayerCellId
+    && action.completed !== true
+    && isTurnType(action.type)
+    && typeof action.id === 'number');
+}
+
+export function hoverTarget(raw: unknown, done: ReadonlySet<string>): HoverTarget | null {
+  const session = parseJson<ChampSelectSession>(raw);
+  if (!session || typeof session.localPlayerCellId !== 'number') {
+    return null;
+  }
+  const open = localOpenActions(session);
+  const ban = open.find(action => action.type === 'ban' && action.isInProgress === true);
+  if (ban) {
+    const key = `ban:${String(ban.id)}`;
+    return isChampionId(ban.championId) || done.has(key)
+      ? null
+      : { key, actionId: ban.id as number, type: 'ban', taken: takenChampionIds(session) };
+  }
+  const pick = open.find(action => action.type === 'pick');
+  if (!pick || isChampionId(pick.championId) || localPickIntent(session) !== 0) {
+    return null;
+  }
+  const key = `${pick.isInProgress === true ? 'pick' : 'intent'}:${String(pick.id)}`;
+  return done.has(key) ? null : { key, actionId: pick.id as number, type: 'pick', taken: takenChampionIds(session) };
+}
+
 export function chooseFavorite(favorites: readonly number[], available: ReadonlySet<number>, taken: readonly number[]): number | null {
   return favorites.find(id => available.has(id) && !taken.includes(id)) ?? null;
 }
