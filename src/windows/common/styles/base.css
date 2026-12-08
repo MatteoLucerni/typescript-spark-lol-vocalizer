@@ -18,7 +18,7 @@ body {
   overflow: hidden;
   font-family: var(--font-body);
   font-size: var(--font-size-body);
-  line-height: 1.45;
+  line-height: var(--line-height-body);
   overflow-wrap: break-word;
   color: var(--color-text-high);
   background-color: var(--color-bg);
@@ -206,6 +206,7 @@ button:disabled {
 
 .caption {
   font-size: var(--font-size-caption);
+  line-height: var(--line-height-body);
   color: var(--color-text-medium);
 }
 
@@ -358,7 +359,8 @@ button:disabled {
 
 kbd {
   display: inline-block;
-  padding: 2px var(--space-2);
+  padding: 1px 6px;
+  line-height: 16px;
   font-family: var(--font-body);
   font-size: var(--font-size-caption);
   font-weight: 600;
@@ -384,7 +386,7 @@ kbd {
   min-height: 44px;
   padding: var(--space-1) var(--space-2);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: var(--line-height-tight);
   color: var(--color-text-medium);
   background: transparent;
   border: 0;
@@ -393,6 +395,7 @@ kbd {
 
 .segment small {
   display: block;
+  margin-top: 2px;
   font-size: var(--font-size-caption);
   font-weight: 400;
 }
@@ -410,19 +413,20 @@ kbd {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 48px;
+  min-height: 56px;
   padding: 0 var(--space-4);
 }
 
 .setting-row > label {
   flex: 1;
   min-width: 0;
-  padding: 6px 0;
+  padding: 10px 0;
   cursor: pointer;
 }
 
 .setting-row .caption {
   display: block;
+  margin-top: 2px;
 }
 
 .setting-row.is-disabled > label {

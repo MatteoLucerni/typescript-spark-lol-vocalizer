@@ -19,17 +19,15 @@ export interface SparkSettings {
   autoAcceptDelay: number;
   volume: number;
   voiceOutput: boolean;
-  voiceLanguage: VoiceLanguage;
   uiLanguage: LanguagePreference;
   notices: boolean;
   noticeDuration: number;
   noticeMaxVisible: number;
   noticeObjectivesOnly: boolean;
+  voiceLanguage: VoiceLanguage;
 }
 
 export type SettingKey = keyof SparkSettings;
-
-export type SettingValue = SparkSettings[SettingKey];
 
 export const kDefaultSettings: Readonly<SparkSettings> = {
   redBuff: true,
@@ -49,12 +47,12 @@ export const kDefaultSettings: Readonly<SparkSettings> = {
   autoAcceptDelay: 5,
   volume: 100,
   voiceOutput: true,
-  voiceLanguage: kDefaultVoiceLanguage,
   uiLanguage: 'auto',
   notices: false,
   noticeDuration: 3,
   noticeMaxVisible: 3,
   noticeObjectivesOnly: false,
+  voiceLanguage: kDefaultVoiceLanguage,
 };
 
 export const kNumericRanges: Readonly<Partial<Record<SettingKey, [number, number]>>> = {
@@ -67,7 +65,6 @@ export const kNumericRanges: Readonly<Partial<Record<SettingKey, [number, number
 };
 
 export const kChoiceSettings: Readonly<Partial<Record<SettingKey, (value: unknown) => boolean>>> = {
-  voiceLanguage: isVoiceLanguage,
   uiLanguage: isLanguagePreference,
 };
 
@@ -104,5 +101,6 @@ export function normalizeSettings(raw: unknown): SparkSettings {
       target[key] = clampSetting(key, Number(value));
     }
   }
+  settings.voiceLanguage = isVoiceLanguage(source.voiceLanguage) ? source.voiceLanguage : kDefaultVoiceLanguage;
   return settings;
 }

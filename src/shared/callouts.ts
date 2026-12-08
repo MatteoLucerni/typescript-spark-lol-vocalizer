@@ -1,6 +1,6 @@
 import type { AlertKey } from './alerts';
 import { MessageKey, t } from './i18n';
-import type { SettingKey, SettingValue, SparkSettings } from './settings';
+import type { SettingKey, SparkSettings } from './settings';
 
 export type CalloutCategory = 'objective' | 'jungle' | 'scuttle' | 'wave' | 'economy' | 'system';
 
@@ -93,7 +93,7 @@ export function isPresetId(value: string): value is PresetId {
 }
 
 export function applyPreset(settings: SparkSettings, preset: PresetId): SparkSettings {
-  const next = { ...settings } as Record<SettingKey, SettingValue>;
+  const next = { ...settings } as Record<SettingKey, unknown>;
   for (const key of kCalloutKeys) {
     next[key] = kPresets[preset].includes(key);
   }
@@ -115,7 +115,7 @@ export function countEnabled(settings: SparkSettings, keys: readonly SettingKey[
 
 export function toggleGroup(settings: SparkSettings, group: CalloutGroup): SparkSettings {
   const value = countEnabled(settings, group.keys) === 0;
-  const next = { ...settings } as Record<SettingKey, SettingValue>;
+  const next = { ...settings } as Record<SettingKey, unknown>;
   for (const key of group.keys) {
     next[key] = value;
   }
@@ -123,7 +123,7 @@ export function toggleGroup(settings: SparkSettings, group: CalloutGroup): Spark
 }
 
 export function resetCallouts(settings: SparkSettings, defaults: SparkSettings): SparkSettings {
-  const next = { ...settings } as Record<SettingKey, SettingValue>;
+  const next = { ...settings } as Record<SettingKey, unknown>;
   for (const key of [...kCalloutKeys, 'cannonStopMinute', 'goldThreshold'] as SettingKey[]) {
     next[key] = defaults[key];
   }
