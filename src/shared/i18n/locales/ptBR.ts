@@ -186,7 +186,7 @@ export const ptBR: Messages = {
   'ingame.mute': 'Silenciar',
   'ingame.muted': 'Silenciado',
   'ingame.muteCallouts': 'Silenciar alertas',
-  'ingame.eventsBanner': 'Os eventos do League não estão disponíveis. Reinicie o cliente ou verifique o status do Overwolf.',
+  'ingame.eventsBanner': 'Os eventos do League não estão disponíveis. Reinicie o League of Legends e o Spark e tente de novo.',
   'ingame.timers': 'Timers ao vivo',
   'ingame.gold': 'Ouro',
   'ingame.goldCalloutAt': 'Alerta em {value}',

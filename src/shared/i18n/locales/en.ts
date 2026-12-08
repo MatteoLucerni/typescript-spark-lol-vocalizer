@@ -184,7 +184,7 @@ export const en = {
   'ingame.mute': 'Mute',
   'ingame.muted': 'Muted',
   'ingame.muteCallouts': 'Mute callouts',
-  'ingame.eventsBanner': 'League events are not available. Restart the client or check Overwolf status.',
+  'ingame.eventsBanner': 'League events are not available. Restart League of Legends and Spark, then try again.',
   'ingame.timers': 'Live timers',
   'ingame.gold': 'Gold',
   'ingame.goldCalloutAt': 'Callout at {value}',

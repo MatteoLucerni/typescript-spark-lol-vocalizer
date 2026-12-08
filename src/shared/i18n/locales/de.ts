@@ -186,7 +186,7 @@ export const de: Messages = {
   'ingame.mute': 'Stumm',
   'ingame.muted': 'Stumm an',
   'ingame.muteCallouts': 'Ansagen stummschalten',
-  'ingame.eventsBanner': 'League-Events sind nicht verfügbar. Starte den Client neu oder prüfe den Overwolf-Status.',
+  'ingame.eventsBanner': 'League-Events sind nicht verfügbar. Starte League of Legends und Spark neu und versuche es erneut.',
   'ingame.timers': 'Live-Timer',
   'ingame.gold': 'Gold',
   'ingame.goldCalloutAt': 'Ansage bei {value}',

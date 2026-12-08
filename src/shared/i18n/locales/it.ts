@@ -186,7 +186,7 @@ export const it: Messages = {
   'ingame.mute': 'Silenzia',
   'ingame.muted': 'Silenziato',
   'ingame.muteCallouts': 'Silenzia avvisi',
-  'ingame.eventsBanner': 'Gli eventi di League non sono disponibili. Riavvia il client o controlla lo stato di Overwolf.',
+  'ingame.eventsBanner': 'Gli eventi di League non sono disponibili. Riavvia League of Legends e Spark, poi riprova.',
   'ingame.timers': 'Timer live',
   'ingame.gold': 'Oro',
   'ingame.goldCalloutAt': 'Avviso a {value}',

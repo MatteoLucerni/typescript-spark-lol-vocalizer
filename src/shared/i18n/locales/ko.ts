@@ -186,7 +186,7 @@ export const ko: Messages = {
   'ingame.mute': '음소거',
   'ingame.muted': '음소거됨',
   'ingame.muteCallouts': '알림 음소거',
-  'ingame.eventsBanner': '리그 이벤트를 받을 수 없습니다. 클라이언트를 다시 시작하거나 Overwolf 상태를 확인하세요.',
+  'ingame.eventsBanner': '리그 이벤트를 받을 수 없습니다. 리그 오브 레전드와 Spark를 다시 시작한 뒤 다시 시도하세요.',
   'ingame.timers': '실시간 타이머',
   'ingame.gold': '골드',
   'ingame.goldCalloutAt': '{value}에서 알림',

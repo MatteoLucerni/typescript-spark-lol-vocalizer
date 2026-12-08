@@ -56,6 +56,7 @@ const lcu = new LcuService(
   raw => send(kWindowNames.background, kIpc.champSelectSession, raw),
 );
 const processes = new ProcessMonitor((state: ProcessState) => {
+  console.log(`League client ${state.clientRunning ? 'running' : 'closed'}, game ${state.gameRunning ? 'running' : 'closed'}`);
   lcu.setClientRunning(state.clientRunning);
   send(kWindowNames.background, kIpc.processStateChanged, state);
 });
