@@ -28,6 +28,7 @@ export const it: Messages = {
   'nav.home': 'Home',
   'nav.callouts': 'Avvisi',
   'nav.output': 'Uscita',
+  'nav.general': 'Generale',
   'nav.help': 'Aiuto e supporto',
   'nav.version': 'Versione {version}',
 
@@ -161,6 +162,7 @@ export const it: Messages = {
   'hotkeys.title': 'Tasti rapidi',
   'hotkeys.enabled': 'Usa i tasti rapidi',
   'hotkeys.intro': 'Combinazioni di tasti da usare durante la partita.',
+  'general.intro': 'Impostazioni valide per tutta l\'app.',
   'hotkeys.mute': 'Silenzia o riattiva tutti gli avvisi',
   'hotkeys.showHide': 'Mostra o nascondi i Timer live',
   'hotkeys.notices': 'Attiva o disattiva gli avvisi a schermo',

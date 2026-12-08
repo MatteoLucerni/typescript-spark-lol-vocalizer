@@ -28,6 +28,7 @@ export const es: Messages = {
   'nav.home': 'Inicio',
   'nav.callouts': 'Avisos',
   'nav.output': 'Salida',
+  'nav.general': 'General',
   'nav.help': 'Ayuda y soporte',
   'nav.version': 'Versión {version}',
 
@@ -161,6 +162,7 @@ export const es: Messages = {
   'hotkeys.title': 'Atajos de teclado',
   'hotkeys.enabled': 'Usar atajos de teclado',
   'hotkeys.intro': 'Combinaciones de teclas que puedes usar durante la partida.',
+  'general.intro': 'Ajustes que se aplican a toda la app.',
   'hotkeys.mute': 'Silenciar o activar todos los avisos',
   'hotkeys.showHide': 'Mostrar u ocultar los Temporizadores en vivo',
   'hotkeys.notices': 'Activar o desactivar los avisos en pantalla',

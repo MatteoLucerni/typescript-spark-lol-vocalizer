@@ -28,6 +28,7 @@ export const fr: Messages = {
   'nav.home': 'Accueil',
   'nav.callouts': 'Alertes',
   'nav.output': 'Sortie',
+  'nav.general': 'Général',
   'nav.help': 'Aide et support',
   'nav.version': 'Version {version}',
 
@@ -161,6 +162,7 @@ export const fr: Messages = {
   'hotkeys.title': 'Raccourcis',
   'hotkeys.enabled': 'Utiliser les raccourcis',
   'hotkeys.intro': 'Combinaisons de touches utilisables pendant la partie.',
+  'general.intro': 'Réglages qui s\'appliquent à toute l\'application.',
   'hotkeys.mute': 'Couper ou réactiver toutes les alertes',
   'hotkeys.showHide': 'Afficher ou masquer les Timers en direct',
   'hotkeys.notices': 'Activer ou désactiver les alertes à l’écran',

@@ -26,6 +26,7 @@ export const en = {
   'nav.home': 'Home',
   'nav.callouts': 'Callouts',
   'nav.output': 'Output',
+  'nav.general': 'General',
   'nav.help': 'Help and support',
   'nav.version': 'Version {version}',
 
@@ -159,6 +160,7 @@ export const en = {
   'hotkeys.title': 'Hotkeys',
   'hotkeys.enabled': 'Use hotkeys',
   'hotkeys.intro': 'Key combinations you can use during a match.',
+  'general.intro': 'Settings that apply to the whole app.',
   'hotkeys.mute': 'Mute or unmute all callouts',
   'hotkeys.showHide': 'Show or hide Live Timers',
   'hotkeys.notices': 'Turn on-screen notices on or off',

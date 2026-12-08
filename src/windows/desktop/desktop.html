@@ -34,6 +34,10 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></svg>
         <span class="nav-label" data-i18n="hotkeys.title">Hotkeys</span>
       </button>
+      <button class="nav-item" type="button" data-section="general" aria-label="General" data-i18n-label="nav.general">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+        <span class="nav-label" data-i18n="nav.general">General</span>
+      </button>
       <div class="spacer"></div>
       <button class="nav-item" type="button" data-section="help" aria-label="Help and support" data-i18n-label="nav.help">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>
@@ -106,10 +110,10 @@
             <span class="summary-value" data-i18n="home.calloutsSummary"><span data-i18n-slot="count" data-enabled-count></span> on, <span data-i18n-slot="preset" data-preset-name></span></span>
             <span class="summary-link" data-i18n="home.editCallouts">Edit callouts</span>
           </button>
-          <button class="card summary" type="button" data-go="output">
+          <button class="card summary" type="button" data-go="general">
             <span class="overline" data-i18n="home.volume">Callout volume</span>
             <span class="summary-value" data-i18n="unit.percent"><span data-i18n-slot="value" data-setting-value="volume"></span>%</span>
-            <span class="summary-link" data-i18n="nav.output">Output</span>
+            <span class="summary-link" data-i18n="nav.general">General</span>
           </button>
         </div>
       </section>
@@ -167,39 +171,12 @@
           <h1 id="output-title" data-i18n="nav.output">Output</h1>
           <p data-i18n="output.intro">Choose how callouts reach you: voice, short on-screen notices, or both.</p>
         </div>
-        <section class="card panel" aria-labelledby="language-title">
-          <h2 id="language-title" class="title" data-i18n="language.title">Language</h2>
-          <div class="panel-row">
-            <label for="setting-uiLanguage" class="panel-label"><span data-i18n="language.interface">Interface language</span>
-              <span class="caption" data-i18n="language.interfaceCaption">Menus, Live Timers and on-screen notices.</span>
-            </label>
-            <select id="setting-uiLanguage" class="select-input" data-setting="uiLanguage"></select>
-          </div>
-          <div class="panel-row panel-divider">
-            <label for="setting-voiceLanguage" class="panel-label"><span data-i18n="language.voice">Voice language</span>
-              <span class="caption" data-i18n="language.voiceCaption">Callouts are spoken with League player terms in this language.</span>
-            </label>
-            <select id="setting-voiceLanguage" class="select-input" data-setting="voiceLanguage"></select>
-          </div>
-        </section>
         <section class="card panel">
           <h2 class="title" data-i18n="output.mode">Callout output</h2>
           <div class="segmented" role="radiogroup" aria-label="Callout output" data-i18n-label="output.mode">
             <button class="segment" type="button" role="radio" data-output="voice"><span data-i18n="output.voice">Voice</span><small data-i18n="output.voiceHint">Default</small></button>
             <button class="segment" type="button" role="radio" data-output="visual"><span data-i18n="output.visual">On-screen</span><small data-i18n="output.visualHint">No sound</small></button>
             <button class="segment" type="button" role="radio" data-output="both"><span data-i18n="output.both">Both</span><small data-i18n="output.bothHint">Voice and notice</small></button>
-          </div>
-        </section>
-        <section class="card panel" data-show-when="voiceOutput">
-          <div class="panel-row">
-            <label for="setting-volume" class="panel-label title" data-i18n="output.volume">Callout volume</label>
-            <input id="volumeNumber" class="number-input" type="number" min="0" max="100" data-setting="volume" aria-label="Callout volume, percent" data-i18n-label="output.volumePercent">
-            <span class="caption">%</span>
-          </div>
-          <input id="setting-volume" class="range" type="range" min="0" max="100" data-setting="volume">
-          <p class="caption" data-i18n="output.volumeCaption">Separate from game and system volume.</p>
-          <div class="button-row">
-            <button id="previewVoiceButton" class="btn btn-primary" type="button" data-i18n="output.previewCallout">Preview callout</button>
           </div>
         </section>
         <section class="card panel" data-show-when="notices">
@@ -274,6 +251,40 @@
           </div>
           <div id="hotkeyList" class="hotkey-list panel-divider"></div>
           <p id="hotkeyError" class="caption hotkey-error" role="alert" hidden></p>
+        </section>
+      </section>
+
+      <section class="page" data-page="general" aria-labelledby="general-title" hidden>
+        <div class="page-intro">
+          <h1 id="general-title" data-i18n="nav.general">General</h1>
+          <p data-i18n="general.intro">Settings that apply to the whole app.</p>
+        </div>
+        <section class="card panel" aria-labelledby="language-title">
+          <h2 id="language-title" class="title" data-i18n="language.title">Language</h2>
+          <div class="panel-row">
+            <label for="setting-uiLanguage" class="panel-label"><span data-i18n="language.interface">Interface language</span>
+              <span class="caption" data-i18n="language.interfaceCaption">Menus, Live Timers and on-screen notices.</span>
+            </label>
+            <select id="setting-uiLanguage" class="select-input" data-setting="uiLanguage"></select>
+          </div>
+          <div class="panel-row panel-divider">
+            <label for="setting-voiceLanguage" class="panel-label"><span data-i18n="language.voice">Voice language</span>
+              <span class="caption" data-i18n="language.voiceCaption">Callouts are spoken with League player terms in this language.</span>
+            </label>
+            <select id="setting-voiceLanguage" class="select-input" data-setting="voiceLanguage"></select>
+          </div>
+        </section>
+        <section class="card panel" data-show-when="voiceOutput">
+          <div class="panel-row">
+            <label for="setting-volume" class="panel-label title" data-i18n="output.volume">Callout volume</label>
+            <input id="volumeNumber" class="number-input" type="number" min="0" max="100" data-setting="volume" aria-label="Callout volume, percent" data-i18n-label="output.volumePercent">
+            <span class="caption">%</span>
+          </div>
+          <input id="setting-volume" class="range" type="range" min="0" max="100" data-setting="volume">
+          <p class="caption" data-i18n="output.volumeCaption">Separate from game and system volume.</p>
+          <div class="button-row">
+            <button id="previewVoiceButton" class="btn btn-primary" type="button" data-i18n="output.previewCallout">Preview callout</button>
+          </div>
         </section>
       </section>
 

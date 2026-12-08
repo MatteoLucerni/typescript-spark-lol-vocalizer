@@ -28,6 +28,7 @@ export const ptBR: Messages = {
   'nav.home': 'Início',
   'nav.callouts': 'Alertas',
   'nav.output': 'Saída',
+  'nav.general': 'Geral',
   'nav.help': 'Ajuda e suporte',
   'nav.version': 'Versão {version}',
 
@@ -161,6 +162,7 @@ export const ptBR: Messages = {
   'hotkeys.title': 'Atalhos',
   'hotkeys.enabled': 'Usar atalhos',
   'hotkeys.intro': 'Combinações de teclas para usar durante a partida.',
+  'general.intro': 'Configurações que valem para todo o app.',
   'hotkeys.mute': 'Silenciar ou ativar todos os alertas',
   'hotkeys.showHide': 'Mostrar ou ocultar os Timers ao vivo',
   'hotkeys.notices': 'Ligar ou desligar os alertas na tela',
