@@ -110,7 +110,9 @@ Tests cover the parsers and trackers in `src/background/match`, settings and pre
 
 ## License
 
-No license has been chosen yet. Until one is added, all rights are reserved by the authors.
+Spark is licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for attribution.
+
+The license covers the source code. The Spark name, logo and icons are not covered by it: forks and derivative works must use a different name and branding.
 
 ## Legal
 
