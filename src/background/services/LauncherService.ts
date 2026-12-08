@@ -1,7 +1,7 @@
 import { kLeagueLauncherClassId } from '../../shared/constants';
 import type { SparkSettings } from '../../shared/settings';
 import { delay } from '../../shared/time';
-import { ChampSelectTurnTracker, HoverTarget, TurnType, chooseFavorite, hoverTarget } from '../champSelect/turns';
+import { ChampSelectTurnTracker, HoverTarget, TurnType, chooseFavorite, hoverTarget, parseChampionIdList } from '../champSelect/turns';
 import { parseJson } from '../match/players';
 import { lcuRequest } from './LcuClient';
 
@@ -176,12 +176,14 @@ export class LauncherService {
 
   private async applyHover(target: HoverTarget, favorites: readonly number[]): Promise<void> {
     const list = await lcuRequest('GET', `/lol-champ-select/v1/${target.type === 'ban' ? 'bannable' : 'pickable'}-champion-ids`);
-    const ids = list.ok ? parseJson<unknown>(list.data) : null;
-    const available = Array.isArray(ids) && ids.length > 0
-      ? new Set(ids.filter((id): id is number => typeof id === 'number'))
-      : null;
+    let available = list.ok ? parseChampionIdList(list.data) : null;
     if (available === null) {
       console.warn(`No ${target.type} availability list, choosing from favorites and taken champions only`);
+    } else if (!favorites.some(id => available?.has(id))) {
+      console.warn(`${target.type} availability list has none of the favorites (${available.size} ids, sample ${list.data.slice(0, 120)})`);
+      if (target.type === 'ban') {
+        available = null;
+      }
     }
     const championId = chooseFavorite(favorites, available, target.taken);
     console.log(`Hover target ${target.key}: favorites ${favorites.join(',')}, taken ${target.taken.join(',')}, chosen ${String(championId)}`);

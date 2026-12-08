@@ -151,6 +151,24 @@ export function hoverTarget(raw: unknown, done: ReadonlySet<string>): HoverTarge
   return done.has(key) ? null : { key, actionId: pick.id as number, type: 'pick', taken: takenChampionIds(session) };
 }
 
+export function parseChampionIdList(raw: unknown): Set<number> | null {
+  const parsed = parseJson<unknown>(raw);
+  if (!Array.isArray(parsed)) {
+    return null;
+  }
+  const ids = new Set<number>();
+  for (const entry of parsed) {
+    const value = typeof entry === 'object' && entry !== null
+      ? (entry as { id?: unknown; championId?: unknown }).id ?? (entry as { championId?: unknown }).championId
+      : entry;
+    const id = Number(value);
+    if (Number.isInteger(id) && id > 0) {
+      ids.add(id);
+    }
+  }
+  return ids.size > 0 ? ids : null;
+}
+
 export function chooseFavorite(favorites: readonly number[], available: ReadonlySet<number> | null, taken: readonly number[]): number | null {
   return favorites.find(id => (available === null || available.has(id)) && !taken.includes(id)) ?? null;
 }
