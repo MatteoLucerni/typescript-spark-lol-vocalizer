@@ -433,6 +433,17 @@ label.panel-label {
   color: var(--color-warning);
 }
 
+.select-input {
+  min-width: 200px;
+  height: var(--size-target);
+  padding: 0 var(--space-2);
+  color: var(--color-text-high);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-medium);
+  cursor: pointer;
+}
+
 .text-input {
   flex: 1;
   min-width: 160px;

@@ -137,6 +137,12 @@
         </section>
         <section class="card panel" data-show-when="voiceOutput">
           <div class="panel-row">
+            <label for="setting-voiceLanguage" class="panel-label title">Voice language
+              <span class="caption">Callouts are spoken with League player terms in this language.</span>
+            </label>
+            <select id="setting-voiceLanguage" class="select-input" data-setting="voiceLanguage"></select>
+          </div>
+          <div class="panel-row panel-divider">
             <label for="setting-volume" class="panel-label title">Callout volume</label>
             <input id="volumeNumber" class="number-input" type="number" min="0" max="100" data-setting="volume" aria-label="Callout volume, percent">
             <span class="caption">%</span>
@@ -145,7 +151,6 @@
           <p class="caption">Separate from game and system volume.</p>
           <div class="button-row">
             <button id="previewVoiceButton" class="btn btn-primary" type="button">Preview callout</button>
-            <button id="previewSpeechButton" class="btn" type="button">Preview synthesized voice</button>
           </div>
         </section>
         <section class="card panel" data-show-when="notices">

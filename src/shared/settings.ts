@@ -1,3 +1,5 @@
+import { VoiceLanguage, isVoiceLanguage, kDefaultVoiceLanguage } from './voices';
+
 export interface SparkSettings {
   redBuff: boolean;
   blueBuff: boolean;
@@ -16,6 +18,7 @@ export interface SparkSettings {
   autoAcceptDelay: number;
   volume: number;
   voiceOutput: boolean;
+  voiceLanguage: VoiceLanguage;
   notices: boolean;
   noticeDuration: number;
   noticeMaxVisible: number;
@@ -23,6 +26,8 @@ export interface SparkSettings {
 }
 
 export type SettingKey = keyof SparkSettings;
+
+export type SettingValue = SparkSettings[SettingKey];
 
 export const kDefaultSettings: Readonly<SparkSettings> = {
   redBuff: true,
@@ -42,6 +47,7 @@ export const kDefaultSettings: Readonly<SparkSettings> = {
   autoAcceptDelay: 5,
   volume: 100,
   voiceOutput: true,
+  voiceLanguage: kDefaultVoiceLanguage,
   notices: false,
   noticeDuration: 3,
   noticeMaxVisible: 3,
@@ -73,11 +79,15 @@ export function normalizeSettings(raw: unknown): SparkSettings {
     return settings;
   }
   const source = raw as Record<string, unknown>;
-  const target = settings as unknown as Record<string, boolean | number>;
+  const target = settings as unknown as Record<string, boolean | number | string>;
   for (const key of Object.keys(kDefaultSettings) as SettingKey[]) {
     const fallback = kDefaultSettings[key];
     const value = source[key];
-    if (typeof fallback === 'boolean') {
+    if (key === 'voiceLanguage') {
+      if (isVoiceLanguage(value)) {
+        target[key] = value;
+      }
+    } else if (typeof fallback === 'boolean') {
       if (typeof value === 'boolean') {
         target[key] = value;
       }

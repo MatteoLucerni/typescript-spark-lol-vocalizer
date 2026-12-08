@@ -3,6 +3,7 @@ import type { WindowName } from '../../shared/constants';
 import { kWindowNames } from '../../shared/constants';
 import { onMessage, sendMessage } from '../../shared/messages';
 import { SparkSettings, clampSetting, isSettingKey, kDefaultSettings, normalizeSettings } from '../../shared/settings';
+import { isVoiceLanguage, kVoiceLanguages } from '../../shared/voices';
 
 export type OutputMode = 'voice' | 'visual' | 'both';
 
@@ -64,6 +65,14 @@ export class SettingsForm {
     for (const input of this.all<HTMLInputElement>('input[data-setting]')) {
       input.addEventListener(input.type === 'range' ? 'input' : 'change', () => this.fromInput(input));
     }
+    for (const select of this.all<HTMLSelectElement>('select[data-setting="voiceLanguage"]')) {
+      select.replaceChildren(...kVoiceLanguages.map(language => new Option(language.label, language.id)));
+      select.addEventListener('change', () => {
+        if (this.settings && isVoiceLanguage(select.value)) {
+          this.update({ ...this.settings, voiceLanguage: select.value });
+        }
+      });
+    }
     for (const button of this.all<HTMLButtonElement>('[data-step-setting]')) {
       button.addEventListener('click', () => this.step(button.dataset.stepSetting ?? '', Number(button.dataset.step)));
     }
@@ -110,7 +119,7 @@ export class SettingsForm {
     if (!this.settings || !isSettingKey(key)) {
       return;
     }
-    const next = { ...this.settings } as unknown as Record<string, boolean | number>;
+    const next = { ...this.settings } as unknown as Record<string, boolean | number | string>;
     if (input.type === 'checkbox') {
       next[key] = input.checked;
     } else {
@@ -170,6 +179,12 @@ export class SettingsForm {
         input.checked = Boolean(value);
       } else if (document.activeElement !== input || input.type === 'range') {
         input.value = String(value);
+      }
+    }
+    for (const select of this.all<HTMLSelectElement>('select[data-setting]')) {
+      const key = select.dataset.setting ?? '';
+      if (isSettingKey(key)) {
+        select.value = String(settings[key]);
       }
     }
     for (const element of this.all('[data-setting-value]')) {
