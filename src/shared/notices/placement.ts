@@ -19,19 +19,27 @@ export function clampToScreen(point: Point, area: Size, screen: Size): Point {
 
 export interface OverlayFrame extends Point {
   above: boolean;
+  right: boolean;
 }
 
 export const kStackAboveThreshold = 0.6;
 
-export function overlayFrame(anchor: Point, box: Size, content: Size, screen: Size): OverlayFrame {
-  const above = anchor.y + box.height / 2 > screen.height * kStackAboveThreshold;
-  const y = above ? anchor.y + box.height - content.height : anchor.y;
-  const clamped = clampToScreen({ x: anchor.x, y }, content, screen);
-  return { ...clamped, above };
+export function overlaySides(anchor: Point, box: Size, screen: Size): Pick<OverlayFrame, 'above' | 'right'> {
+  return {
+    above: anchor.y + box.height / 2 > screen.height * kStackAboveThreshold,
+    right: anchor.x + box.width / 2 > screen.width / 2,
+  };
 }
 
-export function anchorFromFrame(frame: Point, box: Size, content: Size, above: boolean): Point {
-  return { x: frame.x, y: above ? frame.y + content.height - box.height : frame.y };
+export function overlayFrame(anchor: Point, box: Size, content: Size, screen: Size): OverlayFrame {
+  const sides = overlaySides(anchor, box, screen);
+  const x = sides.right ? anchor.x + box.width - content.width : anchor.x;
+  const y = sides.above ? anchor.y + box.height - content.height : anchor.y;
+  return { ...clampToScreen({ x, y }, content, screen), ...sides };
+}
+
+export function anchorFromFrame(frame: Point, boxOffset: Point): Point {
+  return { x: frame.x + boxOffset.x, y: frame.y + boxOffset.y };
 }
 
 export function toFraction(point: Point, screen: Size): Point {

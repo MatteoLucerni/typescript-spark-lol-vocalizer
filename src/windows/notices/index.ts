@@ -15,6 +15,7 @@ import {
   fromFraction,
   kDefaultNoticeAnchor,
   overlayFrame,
+  overlaySides,
   parseStoredFraction,
   placementKey,
   toFraction,
@@ -51,6 +52,7 @@ class NoticesWindow {
   private screen: Size = { width: window.screen.width, height: window.screen.height };
   private anchor: Point = { x: 0, y: 0 };
   private above = false;
+  private right = false;
   private dragging = false;
   private muted = false;
   private language: LanguageController | null = null;
@@ -148,10 +150,14 @@ class NoticesWindow {
       return;
     }
     const box = this.boxSize;
-    const preview = overlayFrame(this.anchor, box, this.contentSize, this.screen);
-    if (preview.above !== this.above) {
-      this.above = preview.above;
+    const sides = overlaySides(this.anchor, box, this.screen);
+    if (sides.above !== this.above) {
+      this.above = sides.above;
       this.overlay.classList.toggle('is-above', this.above);
+    }
+    if (sides.right !== this.right) {
+      this.right = sides.right;
+      this.overlay.classList.toggle('is-right', this.right);
     }
     const content = this.contentSize;
     const frame = overlayFrame(this.anchor, box, content, this.screen);
@@ -170,7 +176,7 @@ class NoticesWindow {
         overwolf.windows.getCurrentWindow(result => {
           this.dragging = false;
           const frame = { x: result.window.left + kFramePadding, y: result.window.top + kFramePadding };
-          this.anchor = clampToScreen(anchorFromFrame(frame, this.boxSize, this.contentSize, this.above), this.boxSize, this.screen);
+          this.anchor = clampToScreen(anchorFromFrame(frame, { x: this.box.offsetLeft, y: this.box.offsetTop }), this.boxSize, this.screen);
           this.saveAnchor();
           this.layout();
         });

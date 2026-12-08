@@ -23,22 +23,33 @@ describe('notice placement', () => {
     const box = { width: 140, height: 32 };
     const content = { width: 240, height: 150 };
     const frame = overlayFrame({ x: 400, y: 100 }, box, content, screen);
-    expect(frame).toEqual({ x: 400, y: 100, above: false });
-    expect(anchorFromFrame(frame, box, content, frame.above)).toEqual({ x: 400, y: 100 });
+    expect(frame).toEqual({ x: 400, y: 100, above: false, right: false });
+    expect(anchorFromFrame(frame, { x: 0, y: 0 })).toEqual({ x: 400, y: 100 });
   });
 
   it('stacks notices above the box near the bottom of the screen', () => {
     const box = { width: 140, height: 32 };
     const content = { width: 240, height: 150 };
     const frame = overlayFrame({ x: 400, y: 900 }, box, content, screen);
-    expect(frame).toEqual({ x: 400, y: 782, above: true });
-    expect(anchorFromFrame(frame, box, content, frame.above)).toEqual({ x: 400, y: 900 });
+    expect(frame).toEqual({ x: 400, y: 782, above: true, right: false });
+    expect(anchorFromFrame(frame, { x: 0, y: 118 })).toEqual({ x: 400, y: 900 });
+  });
+
+  it('aligns notices to the right edge of the box in the right half of the screen', () => {
+    const box = { width: 140, height: 32 };
+    const content = { width: 360, height: 150 };
+    const frame = overlayFrame({ x: 1780, y: 100 }, box, content, screen);
+    expect(frame).toEqual({ x: 1560, y: 100, above: false, right: true });
+    expect(frame.x + content.width).toBeLessThanOrEqual(screen.width);
+    expect(anchorFromFrame(frame, { x: 220, y: 0 })).toEqual({ x: 1780, y: 100 });
   });
 
   it('keeps the whole overlay on screen', () => {
     const box = { width: 140, height: 32 };
-    const content = { width: 300, height: 150 };
-    expect(overlayFrame({ x: 1800, y: 0 }, box, content, screen)).toEqual({ x: 1620, y: 0, above: false });
+    const content = { width: 500, height: 150 };
+    expect(overlayFrame({ x: 800, y: 0 }, box, content, screen)).toEqual({ x: 800, y: 0, above: false, right: false });
+    expect(overlayFrame({ x: 1700, y: 0 }, box, content, screen)).toEqual({ x: 1340, y: 0, above: false, right: true });
+    expect(overlayFrame({ x: 1900, y: 0 }, box, content, screen)).toEqual({ x: 1420, y: 0, above: false, right: true });
   });
 
   it('clamps the area inside the screen', () => {
