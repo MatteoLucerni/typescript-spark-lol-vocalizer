@@ -21,6 +21,8 @@ export const kAlerts = {
   voidgrubsSpawn: { filename: 'voidgrubs-spawn.mp3', text: 'Voidgrubs spawned' },
   riftHeraldSpawn: { filename: 'rift-herald-spawn.mp3', text: 'Rift Herald spawned' },
   gold: { filename: 'gold.mp3', text: 'Gold ready' },
+  banTurn: { text: 'Your turn to ban' },
+  pickTurn: { text: 'Your turn to pick' },
   muted: { text: 'Spark muted' },
   unmuted: { text: 'Spark unmuted' },
 } satisfies Record<string, AlertSound>;

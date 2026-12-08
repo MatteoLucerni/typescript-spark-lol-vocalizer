@@ -38,6 +38,8 @@ export const kCalloutNotices: Readonly<Record<AlertKey, CalloutNoticeSpec | null
   voidgrubsSpawn: { textKey: 'notice.voidgrubsSpawn', priority: 3, category: 'objective' },
   riftHeraldSpawn: { textKey: 'notice.riftHeraldSpawn', priority: 3, category: 'objective' },
   gold: { textKey: 'notice.gold', priority: 1, category: 'economy' },
+  banTurn: null,
+  pickTurn: null,
   muted: { textKey: 'notice.muted', priority: 4, category: 'system' },
   unmuted: { textKey: 'notice.unmuted', priority: 4, category: 'system' },
 };

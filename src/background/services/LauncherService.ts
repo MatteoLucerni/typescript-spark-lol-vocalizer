@@ -1,8 +1,11 @@
 import { kLeagueLauncherClassId } from '../../shared/constants';
+import type { SparkSettings } from '../../shared/settings';
 import { delay } from '../../shared/time';
-import { lcuAuthHeader, parseLcuCredentials } from './lcu';
+import { ChampSelectTurn, ChampSelectTurnTracker, TurnType, chooseFavorite, parseLocalTurn } from '../champSelect/turns';
+import { parseJson } from '../match/players';
+import { lcuRequest } from './LcuClient';
 
-const kLauncherFeatures = ['game_info', 'game_flow', 'lobby_info'];
+const kLauncherFeatures = ['game_info', 'game_flow', 'lobby_info', 'champ_select'];
 const kRetryDelayMs = 5000;
 
 export class LauncherService {
@@ -12,6 +15,11 @@ export class LauncherService {
   private registering = false;
   private clientRunning = false;
   private statusListener: (running: boolean) => void = () => undefined;
+  private turnListener: (turn: TurnType) => void = () => undefined;
+  private hoverEnabled = false;
+  private favorites: { ban: readonly number[]; pick: readonly number[] } = { ban: [], pick: [] };
+  private readonly turns = new ChampSelectTurnTracker();
+  private liveTurn: ChampSelectTurn | null = null;
 
   public get isClientRunning(): boolean {
     return this.clientRunning;
@@ -21,6 +29,10 @@ export class LauncherService {
     this.statusListener = listener;
   }
 
+  public onChampSelectTurn(listener: (turn: TurnType) => void): void {
+    this.turnListener = listener;
+  }
+
   private setClientRunning(running: boolean): void {
     if (this.clientRunning !== running) {
       this.clientRunning = running;
@@ -28,9 +40,11 @@ export class LauncherService {
     }
   }
 
-  public configure(autoAccept: boolean, acceptDelaySeconds: number): void {
-    this.autoAccept = autoAccept;
-    this.acceptDelaySeconds = acceptDelaySeconds;
+  public configure(settings: Pick<SparkSettings, 'autoAccept' | 'autoAcceptDelay' | 'champSelectHover' | 'banFavorites' | 'pickFavorites'>): void {
+    this.autoAccept = settings.autoAccept;
+    this.acceptDelaySeconds = settings.autoAcceptDelay;
+    this.hoverEnabled = settings.champSelectHover;
+    this.favorites = { ban: settings.banFavorites, pick: settings.pickFavorites };
   }
 
   public start(): void {
@@ -71,10 +85,26 @@ export class LauncherService {
     });
   }
 
-  private onInfoUpdate(update: { info?: { game_flow?: { phase?: string } } }): void {
+  private onInfoUpdate(update: { info?: { game_flow?: { phase?: string }; champ_select?: { raw?: unknown } } }): void {
     const phase = update?.info?.game_flow?.phase;
-    if (!phase) {
-      return;
+    if (phase) {
+      this.onPhase(phase);
+    }
+    const raw = update?.info?.champ_select?.raw;
+    if (raw !== undefined && (this.phase === 'ChampSelect' || this.phase === null)) {
+      this.liveTurn = parseLocalTurn(raw);
+      const turn = this.turns.update(raw);
+      if (turn) {
+        this.turnListener(turn.type);
+        void this.hoverFavorite(turn);
+      }
+    }
+  }
+
+  private onPhase(phase: string): void {
+    if (phase === 'ChampSelect' && this.phase !== 'ChampSelect') {
+      this.turns.reset();
+      this.liveTurn = null;
     }
     this.phase = phase;
     if (phase === 'ReadyCheck' && this.autoAccept) {
@@ -82,28 +112,32 @@ export class LauncherService {
     }
   }
 
-  private acceptIfStillReady(): void {
+  private async acceptIfStillReady(): Promise<void> {
     if (!this.autoAccept || this.phase !== 'ReadyCheck') {
       return;
     }
-    overwolf.games.launchers.getRunningLaunchersInfo(info => {
-      const launcher = info.launchers?.find(l => l.classId === kLeagueLauncherClassId);
-      const credentials = launcher ? parseLcuCredentials(launcher.commandLine) : null;
-      if (!credentials) {
-        console.error('League client credentials not found');
-        return;
-      }
-      const url = `https://127.0.0.1:${credentials.port}/lol-matchmaking/v1/ready-check/accept`;
-      overwolf.web.sendHttpRequest(url, overwolf.web.enums.HttpRequestMethods.POST, [
-        { key: 'Authorization', value: lcuAuthHeader(credentials.token) },
-        { key: 'Content-Type', value: 'application/json' },
-      ], '', result => {
-        if (result.success) {
-          console.log('Ready check accepted');
-        } else {
-          console.error('Ready check accept failed', result.error);
-        }
-      });
-    });
+    if ((await lcuRequest('POST', '/lol-matchmaking/v1/ready-check/accept')).ok) {
+      console.log('Ready check accepted');
+    }
+  }
+
+  private async hoverFavorite(turn: ChampSelectTurn): Promise<void> {
+    const favorites = turn.type === 'ban' ? this.favorites.ban : this.favorites.pick;
+    if (!this.hoverEnabled || turn.championId !== 0 || favorites.length === 0 || (turn.type === 'pick' && turn.pickIntent !== 0)) {
+      return;
+    }
+    const list = await lcuRequest('GET', `/lol-champ-select/v1/${turn.type === 'ban' ? 'bannable' : 'pickable'}-champion-ids`);
+    const ids = list.ok ? parseJson<unknown>(list.data) : null;
+    if (!Array.isArray(ids)) {
+      return;
+    }
+    const championId = chooseFavorite(favorites, new Set(ids.filter((id): id is number => typeof id === 'number')), turn.taken);
+    const live = this.liveTurn;
+    if (championId === null || this.phase !== 'ChampSelect' || live?.actionId !== turn.actionId || live.championId !== 0) {
+      return;
+    }
+    if ((await lcuRequest('PATCH', `/lol-champ-select/v1/session/actions/${turn.actionId}`, { championId })).ok) {
+      console.log(`Hovered favorite ${championId} for ${turn.type}`);
+    }
   }
 }

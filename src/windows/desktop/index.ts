@@ -15,6 +15,7 @@ import { startI18n } from '../common/i18n';
 import { clearNoticePositions, hasCustomNoticePosition } from '../common/noticePosition';
 import { isAlertKey, kPreviewAlert } from '../common/previews';
 import { SettingsForm } from '../common/SettingsForm';
+import { FavoritesPicker } from './FavoritesPicker';
 import { PresetManager } from './PresetManager';
 
 type Section = 'home' | 'callouts' | 'output' | 'help';
@@ -39,8 +40,10 @@ class DesktopWindow extends AppWindow {
     this.player.setLanguage(settings.voiceLanguage);
     this.language?.setPreference(settings.uiLanguage);
     this.presets.onSettings(settings);
+    this.favorites.onSettings(settings);
   });
   private readonly presets = new PresetManager(settings => this.form.update(settings));
+  private readonly favorites = new FavoritesPicker(settings => this.form.update(settings));
   private language: LanguageController | null = null;
   private hotkeys: HotkeyEditor | null = null;
   private clientRunning = false;
@@ -57,6 +60,7 @@ class DesktopWindow extends AppWindow {
     });
     this.presets.start();
     this.form.init();
+    void this.favorites.start();
     this.bindNavigation();
     this.bindPreviews();
     this.bindNoticePosition();
