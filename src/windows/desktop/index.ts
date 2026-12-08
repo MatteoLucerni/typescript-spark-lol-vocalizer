@@ -2,7 +2,7 @@ import '../common/styles/base.css';
 import './desktop.css';
 
 import { kAlerts } from '../../shared/alerts';
-import { kHotkeys, kSupportUrl, kWindowNames } from '../../shared/constants';
+import { kHotkeys, kSupportUrl, kWebsiteUrl, kWindowNames } from '../../shared/constants';
 import { t } from '../../shared/i18n';
 import { kLanguageNames, kLanguages } from '../../shared/i18n/languages';
 import type { LanguageController } from '../../shared/i18n/LanguageController';
@@ -162,7 +162,8 @@ class DesktopWindow extends AppWindow {
 
   private bindHelp(): void {
     document.querySelectorAll<HTMLElement>('[data-open-url]').forEach(button => {
-      button.addEventListener('click', () => overwolf.utils.openUrlInDefaultBrowser(kSupportUrl));
+      const url = button.dataset.openUrl === 'website' ? kWebsiteUrl : kSupportUrl;
+      button.addEventListener('click', () => overwolf.utils.openUrlInDefaultBrowser(url));
     });
   }
 

@@ -173,6 +173,7 @@ export const en = {
   'hotkeys.failed': '{binding} could not be set. It may already be used by another app. Try a different combination.',
 
   'help.intro': 'Something not working? Start here.',
+  'help.website': 'Spark website and guides',
   'help.faq': 'FAQ and troubleshooting',
   'help.feedback': 'Send feedback or report a bug',
 

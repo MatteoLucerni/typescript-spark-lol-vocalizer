@@ -175,6 +175,7 @@ export const fr: Messages = {
   'hotkeys.failed': 'Impossible de définir {binding}. Une autre app l’utilise peut-être déjà. Essaie une autre combinaison.',
 
   'help.intro': 'Quelque chose ne marche pas ? Commence ici.',
+  'help.website': 'Site de Spark et guides',
   'help.faq': 'FAQ et dépannage',
   'help.feedback': 'Envoyer un avis ou signaler un bug',
 
