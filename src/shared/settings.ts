@@ -24,6 +24,7 @@ export interface SparkSettings {
   volume: number;
   voiceOutput: boolean;
   uiLanguage: LanguagePreference;
+  teamfightHold: boolean;
   notices: boolean;
   noticeDuration: number;
   noticeMaxVisible: number;
@@ -56,6 +57,7 @@ export const kDefaultSettings: Readonly<SparkSettings> = {
   volume: 100,
   voiceOutput: true,
   uiLanguage: 'auto',
+  teamfightHold: true,
   notices: false,
   noticeDuration: 3,
   noticeMaxVisible: 3,
