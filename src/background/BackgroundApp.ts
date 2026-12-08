@@ -67,6 +67,7 @@ export class BackgroundApp {
     this.launcher.configure(settings);
     this.windows.setNoticesEnabled(settings.notices);
     this.champSelectPlayer.setVolume(settings.volume);
+    this.champSelectPlayer.setLanguage(settings.voiceLanguage);
   }
 
   private onChampSelectTurn(turn: TurnType): void {
