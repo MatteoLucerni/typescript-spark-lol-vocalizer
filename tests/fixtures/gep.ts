@@ -1,5 +1,5 @@
-export function campPayload(name: string, alive: boolean, iconStatus = '0'): string {
-  return JSON.stringify({ name, alive, vision: true, icon_status: iconStatus });
+export function campPayload(name: string, alive: boolean, iconStatus = '0', vision = true): string {
+  return JSON.stringify({ name, alive, vision, icon_status: iconStatus });
 }
 
 export const kActivePlayerRaw = JSON.stringify({
