@@ -1,7 +1,6 @@
 const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const CopyPlugin = require('copy-webpack-plugin');
-const OverwolfPlugin = require('./overwolf.webpack');
 
 const windows = [
   { name: 'background', entry: './src/background/index.ts', template: './src/background/background.html' },
@@ -9,16 +8,34 @@ const windows = [
   { name: 'notices', entry: './src/windows/notices/index.ts', template: './src/windows/notices/notices.html' },
 ];
 
-module.exports = (env = {}, argv = {}) => ({
+const tsRule = {
+  test: /\.ts$/,
+  use: 'ts-loader',
+  exclude: /node_modules/,
+};
+
+const electronConfig = (argv, target, name, entry) => ({
+  name,
+  target,
+  entry: { [name]: entry },
+  devtool: argv.mode === 'production' ? false : 'inline-source-map',
+  module: { rules: [tsRule] },
+  resolve: { extensions: ['.ts', '.js'] },
+  node: { __dirname: false },
+  output: {
+    path: path.resolve(__dirname, 'dist'),
+    filename: '[name].js',
+  },
+});
+
+const rendererConfig = argv => ({
+  name: 'renderer',
+  target: 'web',
   entry: Object.fromEntries(windows.map(w => [w.name, w.entry])),
   devtool: argv.mode === 'production' ? false : 'inline-source-map',
   module: {
     rules: [
-      {
-        test: /\.ts$/,
-        use: 'ts-loader',
-        exclude: /node_modules/,
-      },
+      tsRule,
       {
         test: /\.css$/i,
         use: ['style-loader', { loader: 'css-loader', options: { url: { filter: url => !url.startsWith('img/') } } }],
@@ -42,7 +59,7 @@ module.exports = (env = {}, argv = {}) => ({
   output: {
     path: path.resolve(__dirname, 'dist'),
     filename: 'js/[name].js',
-    clean: true,
+    clean: { keep: /^(main|preload)\.js$/ },
   },
   plugins: [
     new CopyPlugin({ patterns: [{ from: 'public', to: './' }] }),
@@ -51,6 +68,11 @@ module.exports = (env = {}, argv = {}) => ({
       filename: `${w.name}.html`,
       chunks: [w.name],
     })),
-    new OverwolfPlugin(env),
   ],
 });
+
+module.exports = (env = {}, argv = {}) => [
+  rendererConfig(argv),
+  electronConfig(argv, 'electron-main', 'main', './src/main/index.ts'),
+  electronConfig(argv, 'electron-preload', 'preload', './src/preload/index.ts'),
+];

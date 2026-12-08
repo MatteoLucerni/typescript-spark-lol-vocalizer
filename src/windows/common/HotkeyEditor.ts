@@ -1,5 +1,5 @@
+import { HotkeysSnapshot, bridge } from '../../shared/bridge';
 import { MessageKey, t } from '../../shared/i18n';
-import { SavedBindings, bindingModifiers, kHotkeysOffStorageKey, parseSavedBindings } from './hotkeyBindings';
 
 export interface HotkeyDefinition {
   name: string;
@@ -39,33 +39,15 @@ const kText = {
   get needModifier() { return t('hotkeys.needModifier'); },
   assignFailed: (binding: string) => t('hotkeys.failed', { binding }),
   removeFailed: (name: string) => t('hotkeys.removeFailed', { name }),
-  restoreFailed: (names: string) => t('hotkeys.restoreFailed', { names }),
 };
 
-type HotkeyMap = Record<string, overwolf.settings.hotkeys.IHotkey>;
-
-function readHotkeys(): Promise<HotkeyMap> {
-  return new Promise(resolve => {
-    overwolf.settings.hotkeys.get(result => {
-      const hotkeys: HotkeyMap = {};
-      const lists = [result.globals ?? [], ...Object.values(result.games ?? {})];
-      for (const list of lists) {
-        for (const hotkey of list) {
-          hotkeys[hotkey.name] = hotkey;
-        }
-      }
-      resolve(hotkeys);
-    });
-  });
+function bindingMap(snapshot: HotkeysSnapshot): Record<string, string | null> {
+  return Object.fromEntries(snapshot.hotkeys.map(hotkey => [hotkey.name, hotkey.binding]));
 }
 
 export async function readBindings(): Promise<Record<string, string>> {
-  const hotkeys = await readHotkeys();
-  return Object.fromEntries(Object.entries(hotkeys).map(([name, hotkey]) => [name, hotkey.IsUnassigned ? kText.notSet : hotkey.binding]));
-}
-
-function callHotkeys(action: (callback: (result: overwolf.Result) => void) => void): Promise<boolean> {
-  return new Promise(resolve => action(result => resolve(result.success)));
+  const bindings = bindingMap(await bridge().hotkeys());
+  return Object.fromEntries(Object.entries(bindings).map(([name, binding]) => [name, binding ?? kText.notSet]));
 }
 
 export function renderBindings(bindings: Record<string, string>): void {
@@ -78,7 +60,7 @@ export function renderBindings(bindings: Record<string, string>): void {
 }
 
 export class HotkeyEditor {
-  private hotkeys: HotkeyMap = {};
+  private snapshot: HotkeysSnapshot | null = null;
   private recording: string | null = null;
   private busy = false;
 
@@ -89,28 +71,32 @@ export class HotkeyEditor {
     private readonly enabledSwitch: HTMLInputElement | null = null,
   ) {}
 
-  private get saved(): SavedBindings | null {
-    return parseSavedBindings(localStorage.getItem(kHotkeysOffStorageKey));
+  private get enabled(): boolean {
+    return this.snapshot?.enabled ?? true;
   }
 
-  private get enabled(): boolean {
-    return this.saved === null;
+  private bindingOf(name: string): string | null | undefined {
+    return this.snapshot ? bindingMap(this.snapshot)[name] : undefined;
   }
 
   public async start(): Promise<void> {
     this.render();
     this.enabledSwitch?.addEventListener('change', () => this.setEnabled(Boolean(this.enabledSwitch?.checked)));
-    overwolf.settings.hotkeys.onChanged.addListener(() => this.refresh());
+    bridge().onHotkeysChanged(snapshot => this.apply(snapshot));
     await this.refresh();
   }
 
   public relocalize(): void {
-    this.refresh();
+    void this.refresh();
   }
 
   private async refresh(): Promise<void> {
-    this.hotkeys = await readHotkeys();
-    renderBindings(Object.fromEntries(Object.entries(this.hotkeys).map(([name, hotkey]) => [name, hotkey.IsUnassigned ? kText.notSet : hotkey.binding])));
+    this.apply(await bridge().hotkeys());
+  }
+
+  private apply(snapshot: HotkeysSnapshot): void {
+    this.snapshot = snapshot;
+    renderBindings(Object.fromEntries(Object.entries(bindingMap(snapshot)).map(([name, binding]) => [name, binding ?? kText.notSet])));
     this.render();
   }
 
@@ -127,42 +113,15 @@ export class HotkeyEditor {
     this.recording = null;
     this.showError(null);
     this.render();
-    if (enabled) {
-      const saved = this.saved ?? {};
-      const failed: string[] = [];
-      for (const [name, binding] of Object.entries(saved)) {
-        const ok = await callHotkeys(callback => overwolf.settings.hotkeys.assign({ name, ...binding }, callback));
-        if (!ok) {
-          failed.push(this.labelOf(name));
-        }
-      }
-      localStorage.removeItem(kHotkeysOffStorageKey);
-      if (failed.length > 0) {
-        this.showError(kText.restoreFailed(failed.join(', ')));
-      }
-    } else {
-      const current = await readHotkeys();
-      const saved: SavedBindings = {};
-      for (const { name } of this.definitions) {
-        const hotkey = current[name];
-        if (hotkey && !hotkey.IsUnassigned && hotkey.virtualKeycode > 0) {
-          saved[name] = { virtualKey: hotkey.virtualKeycode, modifiers: bindingModifiers(hotkey.binding) };
-        }
-      }
-      localStorage.setItem(kHotkeysOffStorageKey, JSON.stringify(saved));
-      for (const name of Object.keys(saved)) {
-        await callHotkeys(callback => overwolf.settings.hotkeys.unassign({ name }, callback));
-      }
-    }
+    const snapshot = await bridge().setHotkeysEnabled(enabled);
     this.busy = false;
-    await this.refresh();
+    this.apply(snapshot);
   }
 
   private async remove(name: string): Promise<void> {
     this.recording = null;
     this.showError(null);
-    const ok = await callHotkeys(callback => overwolf.settings.hotkeys.unassign({ name }, callback));
-    if (!ok) {
+    if (!(await bridge().unassignHotkey(name))) {
       this.showError(kText.removeFailed(this.labelOf(name)));
     }
     await this.refresh();
@@ -180,8 +139,8 @@ export class HotkeyEditor {
 
   private row(definition: HotkeyDefinition, enabled: boolean): HTMLElement {
     const recording = this.recording === definition.name;
-    const hotkey = this.hotkeys[definition.name];
-    const assigned = Boolean(hotkey && !hotkey.IsUnassigned);
+    const current = this.bindingOf(definition.name);
+    const assigned = typeof current === 'string';
     const name = t(definition.labelKey);
     const row = document.createElement('div');
     row.className = 'hotkey-row';
@@ -191,13 +150,13 @@ export class HotkeyEditor {
 
     const binding = document.createElement('kbd');
     binding.dataset.recording = String(recording);
-    binding.dataset.unset = String(!enabled || (hotkey !== undefined && !assigned));
+    binding.dataset.unset = String(!enabled || current === null);
     if (recording) {
       binding.textContent = kText.pressKeys;
     } else if (!enabled) {
       binding.textContent = kText.off;
     } else {
-      binding.textContent = hotkey ? (assigned ? hotkey.binding : kText.notSet) : kText.loading;
+      binding.textContent = current === undefined ? kText.loading : current ?? kText.notSet;
     }
 
     const change = document.createElement('button');
@@ -248,17 +207,14 @@ export class HotkeyEditor {
       this.showError(kText.needModifier);
       return;
     }
-    overwolf.settings.hotkeys.assign({
-      name,
-      virtualKey: event.keyCode,
-      modifiers: { ctrl: event.ctrlKey, alt: event.altKey, shift: event.shiftKey },
-    }, result => {
-      if (result.success) {
+    const binding = formatBinding(event);
+    void bridge().assignHotkey(name, { code: event.code, ctrl: event.ctrlKey, alt: event.altKey, shift: event.shiftKey }).then(result => {
+      if (result === 'ok') {
         this.recording = null;
         this.showError(null);
-        this.refresh();
+        void this.refresh();
       } else {
-        this.showError(kText.assignFailed(formatBinding(event)));
+        this.showError(kText.assignFailed(binding));
       }
     });
   }

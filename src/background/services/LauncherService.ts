@@ -1,19 +1,15 @@
-import { kLeagueLauncherClassId } from '../../shared/constants';
+import { SparkBridge, bridge } from '../../shared/bridge';
 import type { SparkSettings } from '../../shared/settings';
-import { delay } from '../../shared/time';
 import { ChampSelectTurnTracker, HoverTarget, TurnType, chooseFavorite, hoverTarget, parseChampionIdList } from '../champSelect/turns';
 import { parseJson } from '../match/players';
 import { lcuRequest } from './LcuClient';
 
-const kLauncherFeatures = ['game_info', 'game_flow', 'lobby_info', 'champ_select'];
-const kRetryDelayMs = 5000;
-const kSessionPollMs = 1000;
+export type LauncherPlatform = Pick<SparkBridge, 'processState' | 'onProcessState' | 'onGameflowPhase' | 'onChampSelectSession'>;
 
 export class LauncherService {
   private autoAccept = true;
   private acceptDelaySeconds = 5;
   private phase: string | null = null;
-  private registering = false;
   private clientRunning = false;
   private statusListener: (running: boolean) => void = () => undefined;
   private turnListener: (turn: TurnType) => void = () => undefined;
@@ -23,7 +19,8 @@ export class LauncherService {
   private latestSession: unknown = null;
   private readonly hovered = new Set<string>();
   private hovering = false;
-  private pollTimer: ReturnType<typeof setInterval> | undefined;
+
+  constructor(private readonly platform: LauncherPlatform = bridge()) {}
 
   public get isClientRunning(): boolean {
     return this.clientRunning;
@@ -52,53 +49,21 @@ export class LauncherService {
   }
 
   public start(): void {
-    overwolf.games.launchers.events.onInfoUpdates.addListener(update => this.onInfoUpdate(update));
-    overwolf.games.launchers.onLaunched.addListener(() => {
-      this.setClientRunning(true);
-      this.registerFeatures();
+    this.platform.onProcessState(state => this.onClientRunning(state.clientRunning));
+    this.platform.onGameflowPhase(phase => this.onPhase(phase));
+    this.platform.onChampSelectSession(raw => {
+      if (this.phase === 'ChampSelect') {
+        this.onSession(raw);
+      }
     });
-    overwolf.games.launchers.onTerminated.addListener(() => {
-      this.stopPolling();
+    void this.platform.processState().then(state => this.onClientRunning(state.clientRunning));
+  }
+
+  private onClientRunning(running: boolean): void {
+    if (!running) {
       this.phase = null;
-      this.setClientRunning(false);
-    });
-    overwolf.games.launchers.getRunningLaunchersInfo(info => {
-      this.setClientRunning(Boolean(info.launchers?.some(l => l.classId === kLeagueLauncherClassId)));
-    });
-    this.registerFeatures();
-  }
-
-  private async registerFeatures(): Promise<void> {
-    if (this.registering) {
-      return;
     }
-    this.registering = true;
-    while (!(await this.trySetFeatures())) {
-      await delay(kRetryDelayMs);
-    }
-    this.registering = false;
-  }
-
-  private trySetFeatures(): Promise<boolean> {
-    return new Promise(resolve => {
-      overwolf.games.launchers.events.setRequiredFeatures(kLeagueLauncherClassId, kLauncherFeatures, result => {
-        if (result.success) {
-          console.log('Launcher features registered');
-        }
-        resolve(result.success);
-      });
-    });
-  }
-
-  private onInfoUpdate(update: { info?: { game_flow?: { phase?: string }; champ_select?: { raw?: unknown } } }): void {
-    const phase = update?.info?.game_flow?.phase;
-    if (phase) {
-      this.onPhase(phase);
-    }
-    const raw = update?.info?.champ_select?.raw;
-    if (raw !== undefined && (this.phase === 'ChampSelect' || this.phase === null)) {
-      this.onSession(raw);
-    }
+    this.setClientRunning(running);
   }
 
   private onPhase(phase: string): void {
@@ -106,31 +71,10 @@ export class LauncherService {
       this.turns.reset();
       this.hovered.clear();
       this.latestSession = null;
-      this.startPolling();
-    } else if (phase !== 'ChampSelect') {
-      this.stopPolling();
     }
     this.phase = phase;
     if (phase === 'ReadyCheck' && this.autoAccept) {
       setTimeout(() => this.acceptIfStillReady(), this.acceptDelaySeconds * 1000);
-    }
-  }
-
-  private startPolling(): void {
-    this.stopPolling();
-    void this.pollSession();
-    this.pollTimer = setInterval(() => void this.pollSession(), kSessionPollMs);
-  }
-
-  private stopPolling(): void {
-    clearInterval(this.pollTimer);
-    this.pollTimer = undefined;
-  }
-
-  private async pollSession(): Promise<void> {
-    const response = await lcuRequest('GET', '/lol-champ-select/v1/session');
-    if (response.ok && this.phase === 'ChampSelect') {
-      this.onSession(response.data);
     }
   }
 

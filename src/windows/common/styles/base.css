@@ -97,6 +97,15 @@ button:disabled {
   background: var(--color-surface-1);
   border-bottom: 1px solid var(--color-line);
   user-select: none;
+  -webkit-app-region: drag;
+}
+
+.app-header button,
+.app-header a,
+.app-header input,
+.app-header select,
+.app-header [role="radiogroup"] {
+  -webkit-app-region: no-drag;
 }
 
 .app-header > svg {

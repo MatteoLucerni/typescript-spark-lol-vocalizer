@@ -1,0 +1,104 @@
+import type { WindowName } from './constants';
+
+export interface Size {
+  width: number;
+  height: number;
+}
+
+export interface Bounds extends Size {
+  x: number;
+  y: number;
+}
+
+export interface BridgeMessage {
+  id: string;
+  content: unknown;
+}
+
+export interface GameEvent {
+  key: string;
+  value: unknown;
+}
+
+export interface GameInfoUpdate {
+  category: string;
+  key: string;
+  value: unknown;
+}
+
+export interface FeaturesResult {
+  success: boolean;
+  supported: string[];
+}
+
+export interface ProcessState {
+  clientRunning: boolean;
+  gameRunning: boolean;
+}
+
+export interface LcuResponse {
+  ok: boolean;
+  data: string;
+}
+
+export type LcuMethod = 'GET' | 'POST' | 'PATCH';
+
+export interface HotkeyKeys {
+  code: string;
+  ctrl: boolean;
+  alt: boolean;
+  shift: boolean;
+}
+
+export interface HotkeyState {
+  name: string;
+  binding: string | null;
+}
+
+export interface HotkeysSnapshot {
+  enabled: boolean;
+  hotkeys: HotkeyState[];
+}
+
+export type HotkeyResult = 'ok' | 'invalid' | 'taken';
+
+export interface SparkBridge {
+  sendMessage(target: WindowName, id: string, content: unknown): void;
+  onMessage(listener: (message: BridgeMessage) => void): void;
+  appVersion(): Promise<string>;
+  openExternal(url: string): void;
+  quit(): void;
+  minimizeWindow(): void;
+  toggleMaximizeWindow(): void;
+  setWindowBounds(bounds: Bounds): void;
+  showWindows(inGame: boolean): void;
+  toggleDesktop(): void;
+  readSettings(): Promise<string | null>;
+  writeSettings(content: string): Promise<boolean>;
+  processState(): Promise<ProcessState>;
+  onProcessState(listener: (state: ProcessState) => void): void;
+  setRequiredFeatures(features: string[]): Promise<FeaturesResult>;
+  onGameEvent(listener: (event: GameEvent) => void): void;
+  onGameInfo(listener: (update: GameInfoUpdate) => void): void;
+  onGameflowPhase(listener: (phase: string) => void): void;
+  onChampSelectSession(listener: (raw: string) => void): void;
+  lcuRequest(method: LcuMethod, path: string, body: string | null): Promise<LcuResponse>;
+  overlayArea(): Promise<Size | null>;
+  onOverlayArea(listener: (area: Size) => void): void;
+  hotkeys(): Promise<HotkeysSnapshot>;
+  assignHotkey(name: string, keys: HotkeyKeys): Promise<HotkeyResult>;
+  unassignHotkey(name: string): Promise<boolean>;
+  setHotkeysEnabled(enabled: boolean): Promise<HotkeysSnapshot>;
+  onHotkeysChanged(listener: (snapshot: HotkeysSnapshot) => void): void;
+  onHotkeyPressed(listener: (name: string) => void): void;
+}
+
+declare global {
+  interface Window {
+    spark: SparkBridge;
+  }
+}
+
+export function bridge(): SparkBridge {
+  return window.spark;
+}

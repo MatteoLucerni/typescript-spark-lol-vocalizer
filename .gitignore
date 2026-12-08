@@ -25,3 +25,6 @@ yarn-error.log*
 
 # Voice generation model cache
 tools/voice/.cache
+
+# Packaged builds
+releases

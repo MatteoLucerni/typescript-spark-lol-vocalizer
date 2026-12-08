@@ -1,6 +1,7 @@
 import '../common/styles/base.css';
 import './notices.css';
 
+import { bridge } from '../../shared/bridge';
 import { CalloutCategory, CalloutNotice, kCalloutNotices } from '../../shared/callouts';
 import { kWindowNames } from '../../shared/constants';
 import { t } from '../../shared/i18n';
@@ -10,7 +11,6 @@ import { NoticeQueue } from '../../shared/notices/NoticeQueue';
 import {
   Point,
   Size,
-  anchorFromFrame,
   clampToScreen,
   fromFraction,
   kDefaultNoticeAnchor,
@@ -50,12 +50,12 @@ class NoticesWindow {
   private readonly categories = new Map<number, CalloutCategory>();
   private readonly elements = new Map<number, HTMLElement>();
   private timer: number | undefined;
-  private windowId = '';
+  private ready = false;
+  private dragOrigin: { pointer: Point; anchor: Point } | null = null;
   private screen: Size = { width: window.screen.width, height: window.screen.height };
   private anchor: Point = { x: 0, y: 0 };
   private above = false;
   private right = false;
-  private dragging = false;
   private muted = false;
   private language: LanguageController | null = null;
   private pendingItems: PendingNotice[] = [];
@@ -75,17 +75,17 @@ class NoticesWindow {
       this.renderMute(this.muted);
       this.relocalizePending();
     });
-    overwolf.windows.getCurrentWindow(result => {
-      this.windowId = result.window.id;
-      this.readScreen(() => {
-        this.loadAnchor();
-        sendMessage(kWindowNames.background, 'settings_request', { from: kWindowNames.notices });
-        sendMessage(kWindowNames.background, 'pending_request', { from: kWindowNames.notices });
-      });
+    void bridge().overlayArea().then(area => {
+      this.ready = true;
+      this.setArea(area);
+      this.loadAnchor();
+      sendMessage(kWindowNames.background, 'settings_request', { from: kWindowNames.notices });
+      sendMessage(kWindowNames.background, 'pending_request', { from: kWindowNames.notices });
     });
-    overwolf.games.onGameInfoUpdated.addListener(event => {
-      if (event?.resolutionChanged) {
-        this.readScreen(() => this.loadAnchor());
+    bridge().onOverlayArea(area => {
+      if (area.width !== this.screen.width || area.height !== this.screen.height) {
+        this.setArea(area);
+        this.loadAnchor();
       }
     });
     onMessage(message => {
@@ -110,13 +110,10 @@ class NoticesWindow {
     this.bindMove();
   }
 
-  private readScreen(done: () => void): void {
-    overwolf.games.getRunningGameInfo(info => {
-      if (info?.isRunning) {
-        this.screen = { width: info.logicalWidth || info.width, height: info.logicalHeight || info.height };
-      }
-      done();
-    });
+  private setArea(area: Size | null): void {
+    if (area && area.width > 0 && area.height > 0) {
+      this.screen = area;
+    }
   }
 
   private get boxSize(): Size {
@@ -157,7 +154,7 @@ class NoticesWindow {
   }
 
   private layout(): void {
-    if (!this.windowId || this.dragging) {
+    if (!this.ready) {
       return;
     }
     const box = this.boxSize;
@@ -173,26 +170,36 @@ class NoticesWindow {
     const content = this.contentSize;
     const frame = overlayFrame(this.anchor, box, content, this.screen);
     const pad = kFramePadding;
-    overwolf.windows.changeSize(this.windowId, content.width + pad * 2, content.height + pad * 2);
-    overwolf.windows.changePosition(this.windowId, frame.x - pad, frame.y - pad);
+    bridge().setWindowBounds({ x: frame.x - pad, y: frame.y - pad, width: content.width + pad * 2, height: content.height + pad * 2 });
   }
 
   private bindMove(): void {
-    this.handle.addEventListener('mousedown', event => {
-      if (event.button !== 0 || !this.windowId) {
+    this.handle.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || !this.ready) {
         return;
       }
-      this.dragging = true;
-      overwolf.windows.dragMove(this.windowId, () => {
-        overwolf.windows.getCurrentWindow(result => {
-          this.dragging = false;
-          const frame = { x: result.window.left + kFramePadding, y: result.window.top + kFramePadding };
-          this.anchor = clampToScreen(anchorFromFrame(frame, { x: this.box.offsetLeft, y: this.box.offsetTop }), this.boxSize, this.screen);
-          this.saveAnchor();
-          this.layout();
-        });
-      });
+      event.preventDefault();
+      this.handle.setPointerCapture(event.pointerId);
+      this.dragOrigin = { pointer: { x: event.screenX, y: event.screenY }, anchor: { ...this.anchor } };
     });
+    this.handle.addEventListener('pointermove', event => {
+      if (!this.dragOrigin) {
+        return;
+      }
+      const { pointer, anchor } = this.dragOrigin;
+      this.anchor = clampToScreen({ x: anchor.x + event.screenX - pointer.x, y: anchor.y + event.screenY - pointer.y }, this.boxSize, this.screen);
+      this.layout();
+    });
+    const endDrag = (): void => {
+      if (!this.dragOrigin) {
+        return;
+      }
+      this.dragOrigin = null;
+      this.saveAnchor();
+      this.layout();
+    };
+    this.handle.addEventListener('pointerup', endDrag);
+    this.handle.addEventListener('pointercancel', endDrag);
     this.handle.addEventListener('keydown', event => {
       const step = event.shiftKey ? kArrowStepLarge : kArrowStep;
       const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
