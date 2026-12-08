@@ -18,7 +18,6 @@ const kHotkeyList = [
   { name: kHotkeys.mute, label: 'Mute or unmute all callouts' },
   { name: kHotkeys.showHide, label: 'Show or hide Live Timers' },
   { name: kHotkeys.notices, label: 'Turn on-screen notices on or off' },
-  { name: kHotkeys.placeNotices, label: 'Move on-screen notices' },
 ];
 
 class DesktopWindow extends AppWindow {
@@ -90,7 +89,7 @@ class DesktopWindow extends AppWindow {
     const label = document.getElementById('noticePositionLabel');
     const render = () => {
       if (label) {
-        label.textContent = hasCustomNoticePosition() ? 'custom, set in game' : 'default (top, left of center)';
+        label.textContent = hasCustomNoticePosition() ? 'custom, moved in game' : 'default (top, left of center)';
       }
     };
     render();

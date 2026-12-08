@@ -14,7 +14,6 @@ export const kHotkeys = {
   mute: 'spark_mute',
   showHide: 'spark_showhide',
   notices: 'spark_notices',
-  placeNotices: 'spark_place_notices',
 } as const;
 
 export const kSupportUrl = 'https://github.com/MatteoLucerni/typescript-spark-lol-vocalizer/issues';

@@ -3,53 +3,35 @@ export interface Size {
   height: number;
 }
 
-export interface Rect extends Size {
-  x: number;
-  y: number;
-}
-
 export interface Point {
   x: number;
   y: number;
 }
 
-export interface HudZone {
-  name: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-export const kHudZones: readonly HudZone[] = [
-  { name: 'team portraits', x: 0, y: 0.12, width: 0.06, height: 0.28 },
-  { name: 'scoreboard', x: 0.75, y: 0, width: 0.25, height: 0.06 },
-  { name: 'announcements', x: 0.36, y: 0, width: 0.28, height: 0.08 },
-  { name: 'kill feed', x: 0.8, y: 0.2, width: 0.2, height: 0.22 },
-  { name: 'chat', x: 0, y: 0.76, width: 0.28, height: 0.24 },
-  { name: 'abilities and items', x: 0.3, y: 0.82, width: 0.4, height: 0.18 },
-  { name: 'minimap', x: 0.8, y: 0.66, width: 0.2, height: 0.34 },
-];
-
 export const kDefaultNoticeAnchor: Readonly<Point> = { x: 0.26, y: 0.1 };
-
-export function zoneRect(zone: HudZone, screen: Size): Rect {
-  return { x: zone.x * screen.width, y: zone.y * screen.height, width: zone.width * screen.width, height: zone.height * screen.height };
-}
-
-function intersects(a: Rect, b: Rect): boolean {
-  return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
-}
-
-export function findBlockingZone(area: Rect, screen: Size): HudZone | null {
-  return kHudZones.find(zone => intersects(area, zoneRect(zone, screen))) ?? null;
-}
 
 export function clampToScreen(point: Point, area: Size, screen: Size): Point {
   return {
     x: Math.round(Math.min(Math.max(0, point.x), Math.max(0, screen.width - area.width))),
     y: Math.round(Math.min(Math.max(0, point.y), Math.max(0, screen.height - area.height))),
   };
+}
+
+export interface OverlayFrame extends Point {
+  above: boolean;
+}
+
+export const kStackAboveThreshold = 0.6;
+
+export function overlayFrame(anchor: Point, box: Size, content: Size, screen: Size): OverlayFrame {
+  const above = anchor.y + box.height / 2 > screen.height * kStackAboveThreshold;
+  const y = above ? anchor.y + box.height - content.height : anchor.y;
+  const clamped = clampToScreen({ x: anchor.x, y }, content, screen);
+  return { ...clamped, above };
+}
+
+export function anchorFromFrame(frame: Point, box: Size, content: Size, above: boolean): Point {
+  return { x: frame.x, y: above ? frame.y + content.height - box.height : frame.y };
 }
 
 export function toFraction(point: Point, screen: Size): Point {

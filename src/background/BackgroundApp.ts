@@ -17,7 +17,6 @@ export class BackgroundApp {
   private readonly match = new MatchTracker(() => this.settingsStore.settings);
   private readonly alerts = new AlertDispatcher(() => this.settingsStore.settings, () => this.match.currentClock);
   private readonly windows = new WindowManager();
-  private noticePlacementPending = false;
   private readonly launcher = new LauncherService();
   private readonly gameEvents = new GameEventsService({
     onClock: clock => {
@@ -61,7 +60,6 @@ export class BackgroundApp {
 
   private applySettings(settings: SparkSettings): void {
     this.launcher.configure(settings.autoAccept, settings.autoAcceptDelay);
-    this.windows.setNoticesEnabled(settings.notices);
   }
 
   private saveSettings(raw: unknown, source: WindowName | null): void {
@@ -81,15 +79,19 @@ export class BackgroundApp {
   private toggleMute(): void {
     this.alerts.toggleMute();
     this.broadcastTimers();
+    this.sendMuteState();
+  }
+
+  private sendMuteState(): void {
+    sendMessage(kWindowNames.notices, 'mute_state', { muted: this.alerts.muted });
   }
 
   private onMessage(message: IncomingMessage): void {
     switch (message.id) {
       case 'settings_request':
         sendMessage(message.content.from, 'settings_state', this.settingsStore.settings);
-        if (message.content.from === kWindowNames.notices && this.noticePlacementPending) {
-          this.noticePlacementPending = false;
-          sendMessage(kWindowNames.notices, 'notice_position_mode', { active: true });
+        if (message.content.from === kWindowNames.notices) {
+          this.sendMuteState();
         }
         break;
       case 'settings_update':
@@ -110,18 +112,12 @@ export class BackgroundApp {
     }
   }
 
-  private async onHotkey(event: overwolf.settings.hotkeys.OnPressedEvent): Promise<void> {
+  private onHotkey(event: overwolf.settings.hotkeys.OnPressedEvent): void {
     if (event.name === kHotkeys.mute) {
       this.toggleMute();
     } else if (event.name === kHotkeys.notices) {
       const current = this.settingsStore.settings;
       this.saveSettings({ ...current, notices: !current.notices }, null);
-    } else if (event.name === kHotkeys.placeNotices) {
-      const notices = await this.windows.openNoticesForPlacement();
-      if (notices === 'open') {
-        sendMessage(kWindowNames.notices, 'notice_position_mode', { active: true });
-      }
-      this.noticePlacementPending = notices === 'opening';
     }
   }
 
@@ -130,7 +126,6 @@ export class BackgroundApp {
       return;
     }
     if (!info.isRunning) {
-      this.noticePlacementPending = false;
       this.match.reset();
       this.gameEvents.markGameEnded();
     } else {

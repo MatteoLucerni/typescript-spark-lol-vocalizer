@@ -5,17 +5,18 @@
   <title>Spark notices</title>
 </head>
 <body class="notices">
-  <div id="zones" class="zones" hidden></div>
-  <div id="stack" class="stack" aria-live="polite"></div>
-  <button id="placer" class="placer" type="button" hidden aria-describedby="placementHint">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>
-    <span>Spark notices</span>
-  </button>
-  <div id="placementBar" class="placement-bar" hidden>
-    <span id="placementHint" role="status">Drag the box, or use the arrow keys. Enter saves, Escape cancels.</span>
-    <button id="placementReset" class="btn" type="button">Reset</button>
-    <button id="placementCancel" class="btn" type="button">Cancel</button>
-    <button id="placementSave" class="btn btn-primary" type="button">Save position</button>
+  <div id="overlay" class="overlay">
+    <div id="statusBox" class="status-box" data-muted="false">
+      <button id="moveHandle" class="move-handle" type="button" aria-label="Move the Spark box. Drag it, or use the arrow keys." title="Drag to move">
+        <svg width="16" height="16" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="noticeBrandGradient" x1="0" y1="1" x2="0.4" y2="0"><stop offset="0" stop-color="#FF5A4E"/><stop offset="1" stop-color="#FFC266"/></linearGradient></defs><path d="M8 34L13 28L18 40L23 22L28 46L33 8L39 56L44 20L48 40L52 30L56 34" fill="none" stroke="url(#noticeBrandGradient)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="muteButton" class="mute-button" type="button" aria-pressed="false">
+        <svg class="icon-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>
+        <svg class="icon-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+        <span id="muteLabel">Voice on</span>
+      </button>
+    </div>
+    <div id="stack" class="stack" aria-live="polite"></div>
   </div>
 </body>
 </html>

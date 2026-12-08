@@ -8,23 +8,20 @@ import { NoticeQueue } from '../../shared/notices/NoticeQueue';
 import {
   Point,
   Size,
+  anchorFromFrame,
   clampToScreen,
-  findBlockingZone,
   fromFraction,
   kDefaultNoticeAnchor,
-  kHudZones,
+  overlayFrame,
   parseStoredFraction,
   placementKey,
   toFraction,
-  zoneRect,
 } from '../../shared/notices/placement';
 import { kDefaultSettings, SparkSettings } from '../../shared/settings';
 
 const kTickMs = 250;
 const kFadeMs = 150;
-const kNoticeHeight = 36;
-const kNoticeGap = 6;
-const kPlacerWidth = 220;
+const kFramePadding = 8;
 const kArrowStep = 8;
 const kArrowStepLarge = 32;
 
@@ -48,85 +45,142 @@ class NoticesWindow {
   private readonly elements = new Map<number, HTMLElement>();
   private timer: number | undefined;
   private windowId = '';
+  private screen: Size = { width: window.screen.width, height: window.screen.height };
   private anchor: Point = { x: 0, y: 0 };
-  private draft: Point = { x: 0, y: 0 };
-  private placing = false;
-  private drag: { dx: number; dy: number } | null = null;
+  private above = false;
+  private dragging = false;
 
+  private readonly overlay = document.getElementById('overlay') as HTMLElement;
+  private readonly box = document.getElementById('statusBox') as HTMLElement;
   private readonly stack = document.getElementById('stack') as HTMLElement;
-  private readonly placer = document.getElementById('placer') as HTMLButtonElement;
-  private readonly bar = document.getElementById('placementBar') as HTMLElement;
-  private readonly hint = document.getElementById('placementHint') as HTMLElement;
-  private readonly saveButton = document.getElementById('placementSave') as HTMLButtonElement;
-  private readonly zones = document.getElementById('zones') as HTMLElement;
+  private readonly handle = document.getElementById('moveHandle') as HTMLButtonElement;
+  private readonly muteButton = document.getElementById('muteButton') as HTMLButtonElement;
+  private readonly muteLabel = document.getElementById('muteLabel') as HTMLElement;
 
   public start(): void {
     overwolf.windows.getCurrentWindow(result => {
       this.windowId = result.window.id;
-      this.fitToGame();
-      this.setPassThrough(true);
-      sendMessage(kWindowNames.background, 'settings_request', { from: kWindowNames.notices });
+      this.readScreen(() => {
+        this.loadAnchor();
+        sendMessage(kWindowNames.background, 'settings_request', { from: kWindowNames.notices });
+      });
+    });
+    overwolf.games.onGameInfoUpdated.addListener(event => {
+      if (event?.resolutionChanged) {
+        this.readScreen(() => this.loadAnchor());
+      }
     });
     onMessage(message => {
       if (message.id === 'settings_state') {
         this.applySettings(message.content);
       } else if (message.id === 'show_notice') {
         this.show(message.content);
-      } else if (message.id === 'notice_position_mode') {
-        this.setPlacing(message.content.active);
+      } else if (message.id === 'mute_state') {
+        this.renderMute(message.content.muted);
       }
     });
-    window.addEventListener('resize', () => this.loadAnchor());
-    this.bindPlacement();
-    this.loadAnchor();
+    window.addEventListener('storage', event => {
+      if (event.key === null || event.key === placementKey(this.screen)) {
+        this.loadAnchor();
+      }
+    });
+    this.muteButton.addEventListener('click', () => sendMessage(kWindowNames.background, 'mute_toggle', { from: kWindowNames.notices }));
+    this.bindMove();
   }
 
-  private get screen(): Size {
-    return { width: window.innerWidth, height: window.innerHeight };
-  }
-
-  private get areaSize(): Size {
-    const count = this.settings.noticeMaxVisible;
-    return { width: kPlacerWidth, height: count * kNoticeHeight + (count - 1) * kNoticeGap };
-  }
-
-  private fitToGame(): void {
+  private readScreen(done: () => void): void {
     overwolf.games.getRunningGameInfo(info => {
-      if (!info?.isRunning || !this.windowId) {
-        return;
+      if (info?.isRunning) {
+        this.screen = { width: info.logicalWidth || info.width, height: info.logicalHeight || info.height };
       }
-      overwolf.windows.changePosition(this.windowId, 0, 0);
-      overwolf.windows.changeSize(this.windowId, info.logicalWidth || info.width, info.logicalHeight || info.height);
+      done();
     });
   }
 
-  private setPassThrough(enabled: boolean): void {
-    if (!this.windowId) {
-      return;
-    }
-    if (enabled) {
-      overwolf.windows.setWindowStyle(this.windowId, overwolf.windows.enums.WindowStyle.InputPassThrough, () => undefined);
-    } else {
-      overwolf.windows.removeWindowStyle(this.windowId, overwolf.windows.enums.WindowStyle.InputPassThrough, () => undefined);
-    }
+  private get boxSize(): Size {
+    return { width: this.box.offsetWidth, height: this.box.offsetHeight };
+  }
+
+  private get contentSize(): Size {
+    return { width: this.overlay.offsetWidth, height: this.overlay.offsetHeight };
   }
 
   private applySettings(settings: SparkSettings): void {
     this.settings = settings;
     this.queue.configure({ maxVisible: settings.noticeMaxVisible, durationMs: settings.noticeDuration * 1000 });
-    this.loadAnchor();
+    if (!settings.notices) {
+      this.queue.clear();
+      this.render();
+    }
+  }
+
+  private renderMute(muted: boolean): void {
+    this.box.dataset.muted = String(muted);
+    this.muteButton.setAttribute('aria-pressed', String(muted));
+    this.muteLabel.textContent = muted ? 'Muted' : 'Voice on';
+    this.muteButton.title = muted ? 'Unmute callouts' : 'Mute callouts';
+    this.layout();
   }
 
   private loadAnchor(): void {
     const stored = parseStoredFraction(localStorage.getItem(placementKey(this.screen)));
-    const point = fromFraction(stored ?? kDefaultNoticeAnchor, this.screen);
-    this.anchor = clampToScreen(point, this.areaSize, this.screen);
-    this.stack.style.left = `${this.anchor.x}px`;
-    this.stack.style.top = `${this.anchor.y}px`;
+    this.anchor = clampToScreen(fromFraction(stored ?? kDefaultNoticeAnchor, this.screen), this.boxSize, this.screen);
+    this.layout();
+  }
+
+  private saveAnchor(): void {
+    localStorage.setItem(placementKey(this.screen), JSON.stringify(toFraction(this.anchor, this.screen)));
+  }
+
+  private layout(): void {
+    if (!this.windowId || this.dragging) {
+      return;
+    }
+    const box = this.boxSize;
+    const preview = overlayFrame(this.anchor, box, this.contentSize, this.screen);
+    if (preview.above !== this.above) {
+      this.above = preview.above;
+      this.overlay.classList.toggle('is-above', this.above);
+    }
+    const content = this.contentSize;
+    const frame = overlayFrame(this.anchor, box, content, this.screen);
+    const pad = kFramePadding;
+    overwolf.windows.changeSize(this.windowId, content.width + pad * 2, content.height + pad * 2);
+    overwolf.windows.changePosition(this.windowId, frame.x - pad, frame.y - pad);
+  }
+
+  private bindMove(): void {
+    this.handle.addEventListener('mousedown', event => {
+      if (event.button !== 0 || !this.windowId) {
+        return;
+      }
+      this.dragging = true;
+      overwolf.windows.dragMove(this.windowId, () => {
+        overwolf.windows.getCurrentWindow(result => {
+          this.dragging = false;
+          const frame = { x: result.window.left + kFramePadding, y: result.window.top + kFramePadding };
+          this.anchor = clampToScreen(anchorFromFrame(frame, this.boxSize, this.contentSize, this.above), this.boxSize, this.screen);
+          this.saveAnchor();
+          this.layout();
+        });
+      });
+    });
+    this.handle.addEventListener('keydown', event => {
+      const step = event.shiftKey ? kArrowStepLarge : kArrowStep;
+      const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+      const move = moves[event.key];
+      if (!move) {
+        return;
+      }
+      event.preventDefault();
+      this.anchor = clampToScreen({ x: this.anchor.x + move[0], y: this.anchor.y + move[1] }, this.boxSize, this.screen);
+      this.saveAnchor();
+      this.layout();
+    });
   }
 
   private show(notice: CalloutNotice): void {
-    if (this.placing) {
+    if (!this.settings.notices) {
       return;
     }
     const before = new Set(this.queue.visible.map(item => item.id));
@@ -164,9 +218,11 @@ class NoticesWindow {
           element.remove();
           this.elements.delete(id);
           this.categories.delete(id);
+          this.layout();
         }, kFadeMs);
       }
     }
+    let added = false;
     for (const item of this.queue.visible) {
       let element = this.elements.get(item.id);
       if (!element) {
@@ -178,98 +234,17 @@ class NoticesWindow {
         this.elements.set(item.id, element);
         const entering = element;
         requestAnimationFrame(() => entering.classList.remove('is-entering'));
+        added = true;
       }
       const text = element.querySelector('.notice-text');
       if (text && text.textContent !== item.text) {
         text.textContent = item.text;
+        added = true;
       }
     }
-  }
-
-  private bindPlacement(): void {
-    this.placer.addEventListener('pointerdown', event => {
-      this.placer.setPointerCapture(event.pointerId);
-      this.drag = { dx: event.clientX - this.draft.x, dy: event.clientY - this.draft.y };
-    });
-    this.placer.addEventListener('pointermove', event => {
-      if (this.drag) {
-        this.moveDraft({ x: event.clientX - this.drag.dx, y: event.clientY - this.drag.dy });
-      }
-    });
-    this.placer.addEventListener('pointerup', () => {
-      this.drag = null;
-    });
-    this.placer.addEventListener('keydown', event => {
-      const step = event.shiftKey ? kArrowStepLarge : kArrowStep;
-      const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
-      const move = moves[event.key];
-      if (move) {
-        event.preventDefault();
-        this.moveDraft({ x: this.draft.x + move[0], y: this.draft.y + move[1] });
-      } else if (event.key === 'Enter') {
-        event.preventDefault();
-        this.savePlacement();
-      } else if (event.key === 'Escape') {
-        event.preventDefault();
-        this.setPlacing(false);
-      }
-    });
-    this.saveButton.addEventListener('click', () => this.savePlacement());
-    document.getElementById('placementCancel')?.addEventListener('click', () => this.setPlacing(false));
-    document.getElementById('placementReset')?.addEventListener('click', () => this.moveDraft(fromFraction(kDefaultNoticeAnchor, this.screen)));
-  }
-
-  private setPlacing(active: boolean): void {
-    this.placing = active;
-    this.placer.hidden = !active;
-    this.bar.hidden = !active;
-    this.zones.hidden = !active;
-    this.stack.hidden = active;
-    this.setPassThrough(!active);
-    if (active) {
-      this.queue.clear();
-      this.render();
-      this.renderZones();
-      this.placer.style.width = `${this.areaSize.width}px`;
-      this.placer.style.height = `${this.areaSize.height}px`;
-      this.moveDraft(this.anchor);
-      overwolf.windows.bringToFront(this.windowId, true, () => this.placer.focus());
+    if (added) {
+      this.layout();
     }
-  }
-
-  private renderZones(): void {
-    this.zones.replaceChildren(...kHudZones.map(zone => {
-      const rect = zoneRect(zone, this.screen);
-      const element = document.createElement('div');
-      element.className = 'zone';
-      element.dataset.zone = zone.name;
-      element.textContent = zone.name;
-      Object.assign(element.style, { left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.width}px`, height: `${rect.height}px` });
-      return element;
-    }));
-  }
-
-  private moveDraft(point: Point): void {
-    this.draft = clampToScreen(point, this.areaSize, this.screen);
-    this.placer.style.left = `${this.draft.x}px`;
-    this.placer.style.top = `${this.draft.y}px`;
-    const blocking = findBlockingZone({ ...this.draft, ...this.areaSize }, this.screen);
-    this.placer.classList.toggle('is-blocked', blocking !== null);
-    this.bar.classList.toggle('is-blocked', blocking !== null);
-    this.saveButton.disabled = blocking !== null;
-    this.hint.textContent = blocking
-      ? `This spot covers the ${blocking.name}. Move the box to a free area.`
-      : 'Drag the box, or use the arrow keys. Enter saves, Escape cancels.';
-    this.zones.querySelectorAll<HTMLElement>('.zone').forEach(zone => zone.classList.toggle('is-blocking', zone.dataset.zone === blocking?.name));
-  }
-
-  private savePlacement(): void {
-    if (findBlockingZone({ ...this.draft, ...this.areaSize }, this.screen)) {
-      return;
-    }
-    localStorage.setItem(placementKey(this.screen), JSON.stringify(toFraction(this.draft, this.screen)));
-    this.setPlacing(false);
-    this.loadAnchor();
   }
 }
 
