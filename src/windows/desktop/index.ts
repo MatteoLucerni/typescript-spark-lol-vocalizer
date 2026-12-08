@@ -26,6 +26,7 @@ class DesktopWindow extends AppWindow {
   private readonly player = new AudioPlayer();
   private readonly form = new SettingsForm(kWindowNames.desktop, settings => {
     this.player.setVolume(settings.volume);
+    this.player.setLanguage(settings.voiceLanguage);
     this.presets.onSettings(settings);
     this.favorites.onSettings(settings);
   });
@@ -87,7 +88,6 @@ class DesktopWindow extends AppWindow {
       });
     });
     document.getElementById('previewVoiceButton')?.addEventListener('click', () => this.player.enqueue(kAlerts[kPreviewAlert]));
-    document.getElementById('previewSpeechButton')?.addEventListener('click', () => this.player.enqueue({ text: kAlerts.voidgrubsSpawn.text }));
   }
 
   private bindNoticePosition(): void {

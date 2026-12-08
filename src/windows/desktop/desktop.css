@@ -95,8 +95,20 @@
 .panel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
   padding: var(--space-5);
+}
+
+.panel > .title {
+  margin-bottom: calc(-1 * var(--space-2));
+}
+
+.content .caption {
+  font-size: var(--font-size-small);
+}
+
+.caption kbd {
+  margin: 0 2px;
 }
 
 .panel-row {
@@ -107,7 +119,7 @@
 }
 
 .panel-divider {
-  padding-top: var(--space-4);
+  padding-top: var(--space-5);
   border-top: 1px solid var(--color-line);
 }
 
@@ -126,6 +138,7 @@ label.panel-label {
   display: block;
 }
 
+.panel-label > .caption,
 .panel-label .title + .caption {
   margin-top: var(--space-1);
 }
@@ -179,6 +192,9 @@ label.panel-label {
 
 .callout-group-header label {
   flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
   font-size: var(--font-size-title);
   font-weight: 600;
   cursor: pointer;
@@ -431,6 +447,17 @@ label.panel-label {
 
 .preset-hint.is-error {
   color: var(--color-warning);
+}
+
+.select-input {
+  min-width: 200px;
+  height: var(--size-target);
+  padding: 0 var(--space-2);
+  color: var(--color-text-high);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-medium);
+  cursor: pointer;
 }
 
 .text-input {

@@ -31,6 +31,7 @@ class InGameWindow extends AppWindow {
   private readonly player = new AudioPlayer();
   private readonly form = new SettingsForm(kWindowNames.inGame, settings => {
     this.player.setVolume(settings.volume);
+    this.player.setLanguage(settings.voiceLanguage);
     const goldDetail = document.getElementById('goldDetail');
     if (goldDetail) {
       goldDetail.textContent = settings.gold ? `Callout at ${settings.goldThreshold}` : 'Callout off';

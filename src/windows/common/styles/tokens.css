@@ -29,6 +29,9 @@
   --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
   --font-display: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
   --font-size-caption: 12px;
+  --font-size-small: 13px;
+  --line-height-body: 1.5;
+  --line-height-tight: 1.25;
   --font-size-body: 14px;
   --font-size-title: 16px;
   --font-size-heading: 22px;
