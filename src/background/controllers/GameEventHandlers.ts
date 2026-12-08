@@ -1,19 +1,46 @@
 // background/GameEventHandlers.ts
 
 import { playAudio } from '../utils/speech';
-import { formatTime } from '../utils/utils';
-import { getTeamBySummonerName } from '../utils/utils';
+import { formatTime, getTeamByRiotId } from '../utils/utils';
 import { BackgroundController } from './BackgroundController';
+
+const SIEGE_ALERT_WINDOW_SECONDS = 5;
+const CAMP_INITIAL_SPAWN_WINDOW_SECONDS = 180;
+const DRAKE_RESPAWN_SECONDS = 300;
+const ELDER_RESPAWN_SECONDS = 360;
+const DRAKES_FOR_SOUL = 4;
+const PAST_EVENT_TOLERANCE_SECONDS = 10;
+
+function buildSiegeWaveTimes(): number[] {
+  const times: number[] = [];
+  for (let t = 90; t <= 810; t += 90) {
+    times.push(t);
+  }
+  for (let t = 865; t <= 1200; t += 50) {
+    times.push(t);
+  }
+  return times;
+}
+
+const SIEGE_WAVE_TIMES = buildSiegeWaveTimes();
 
 export class GameEventHandlers {
   private controller: BackgroundController; // Riferimento a BackgroundController
 
-  private lastWaveNumberAlerted: number | null = null;
-  private siegeSpawnFrequency: number = 3; // Inizialmente ogni 3 wave
-  private currentWaveNumber: number = 0;
+  private announcedSiegeWaves = new Set<number>();
+  private campAlive = new Map<string, boolean>();
+  private processedEventIds = new Set<number>();
+  private drakesByTeam = new Map<string, number>();
 
   constructor(controller: BackgroundController) {
     this.controller = controller;
+  }
+
+  public reset() {
+    this.announcedSiegeWaves.clear();
+    this.campAlive.clear();
+    this.processedEventIds.clear();
+    this.drakesByTeam.clear();
   }
 
   public handleGameEvent(event: overwolf.games.events.GameEvent) {
@@ -48,157 +75,142 @@ export class GameEventHandlers {
   }
 
   public handleCannonWaveTimings(currentGameTime: number) {
-    // Ignora se oltre i 20 minuti
-    if (currentGameTime > 1200) {
-      return;
-    }
-  
-    if (currentGameTime < 65) {
-      return; // Prima wave non ancora spawnata
-    }
-  
-    const elapsedTime = currentGameTime - 65;
-    const waveNumber = Math.floor(elapsedTime / 30) + 1;
-  
-    // Evita di ripetere per la stessa wave
-    if (waveNumber === this.currentWaveNumber) {
-      return;
-    }
-  
-    this.currentWaveNumber = waveNumber;
-  
-    // Determina la frequenza di spawn dei Siege minion
-    if (currentGameTime <= 900) { // Fino a 15 minuti
-      this.siegeSpawnFrequency = 3;
-    } else if (currentGameTime <= 1200) { // 15-20 minuti
-      this.siegeSpawnFrequency = 2;
-    }
-  
-    // Determina se questa wave include un Siege minion
-    const isSiegeWave = (waveNumber % this.siegeSpawnFrequency) === 0;
-  
-    if (isSiegeWave && this.lastWaveNumberAlerted !== waveNumber) {
-      if (this.controller.alertsEnabled.cannonWave) {
-        playAudio('cannon-wave.mp3');
+    for (const waveTime of SIEGE_WAVE_TIMES) {
+      if (this.announcedSiegeWaves.has(waveTime)) {
+        continue;
       }
-      this.lastWaveNumberAlerted = waveNumber;
-      console.log(`Siege minion spawn nella wave ${waveNumber} al minuto ${formatTime(currentGameTime)}`);
+      const elapsed = currentGameTime - waveTime;
+      if (elapsed < 0) {
+        break;
+      }
+      this.announcedSiegeWaves.add(waveTime);
+      if (elapsed <= SIEGE_ALERT_WINDOW_SECONDS && this.controller.alertsEnabled.cannonWave) {
+        playAudio('cannon-wave.mp3');
+        console.log(`Siege minion spawn al minuto ${formatTime(waveTime)}`);
+      }
     }
   }
 
   public handleJungleCampsInfoUpdate(jungleCampsData: any) {
     console.log('Aggiornamento jungle_camps:', jungleCampsData);
-    // Itera su tutti i campi della giungla aggiornati
     for (const campKey in jungleCampsData) {
-      const campInfoString = jungleCampsData[campKey];
-      const campInfo = JSON.parse(campInfoString);
+      const campInfo = JSON.parse(jungleCampsData[campKey]);
+      const campName: string = campInfo.name;
+      const alive: boolean = campInfo.alive === true || campInfo.alive === 'true';
 
-      const campName = campInfo.name;
-      const iconStatus = campInfo.icon_status;
+      const previousAlive = this.campAlive.get(campName);
+      this.campAlive.set(campName, alive);
 
-      // Gestione specifica per il Drago
       if (campName === "Dragon") {
-        if (campInfo.alive && !this.controller.isDragonSpawned) {
+        if (alive && !this.controller.isDragonSpawned) {
           console.log("Il Drago è spawnato!");
           playAudio('dragon.mp3');
           this.controller.isDragonSpawned = true;
-        } else if (!campInfo.alive && this.controller.isDragonSpawned) {
+        } else if (!alive && this.controller.isDragonSpawned) {
           console.log("Il Drago è stato ucciso!");
           this.controller.isDragonSpawned = false;
-          // L'evento DragonKill gestisce l'aggiornamento del timer
         }
+        continue;
       }
 
-      // Gestione per campi che iniziano con "Red"
-      if (campName.startsWith("Red")) {
-        if (iconStatus === "2" && !this.controller.redSpawnAlertSent) {
-          console.log(`Il campo ${campName} sta per spawnare!`);
-          if (this.controller.alertsEnabled.redBuff) {
-            if ((this.controller.team === "ORDER" && campName.startsWith("Red West")) ||
-                (this.controller.team === "CHAOS" && campName.startsWith("Red East"))) {
-              playAudio('red-spawn.mp3');
-            } else {
-              playAudio('enemy-red-spawn.mp3');
-            }
-          }
-          this.controller.redSpawnAlertSent = true;
-        } else if (iconStatus !== "2" && this.controller.redSpawnAlertSent) {
-          // Reset del flag se lo stato cambia
-          this.controller.redSpawnAlertSent = false;
-        }
+      const wasDead = previousAlive === false ||
+        (previousAlive === undefined && this.controller.lastMatchClockTime <= CAMP_INITIAL_SPAWN_WINDOW_SECONDS);
+      if (!alive || !wasDead) {
+        continue;
       }
 
-      // Gestione per campi che iniziano con "Blue"
-      if (campName.startsWith("Blue")) {
-        if (iconStatus === "2" && !this.controller.blueSpawnAlertSent) {
-          console.log(`Il campo ${campName} sta per spawnare!`);
-          if (this.controller.alertsEnabled.blueBuff) {
-            if ((this.controller.team === "ORDER" && campName.startsWith("Blue West")) ||
-                (this.controller.team === "CHAOS" && campName.startsWith("Blue East"))) {
-              playAudio('blue-spawn.mp3');
-            } else {
-              playAudio('enemy-blue-spawn.mp3');
-            }
-          }
-          this.controller.blueSpawnAlertSent = true;
-        } else if (iconStatus !== "2" && this.controller.blueSpawnAlertSent) {
-          // Reset del flag se lo stato cambia
-          this.controller.blueSpawnAlertSent = false;
-        }
-      }
+      this.handleCampSpawn(campName);
+    }
+  }
 
-      // Gestione dello scuttle bot side
-      if (campName === "Scuttle Crab River Bot side") {
-        if (iconStatus === "2" && !this.controller.scuttleBotSpawnAlert) {
-          console.log(`Il campo ${campName} sta per spawnare!`);
-          if (this.controller.alertsEnabled.scuttleBot) {
-            playAudio('scuttle-bot-spawn.mp3');
-          }
-          this.controller.scuttleBotSpawnAlert = true;
-        } else if (iconStatus !== "2" && this.controller.scuttleBotSpawnAlert) {
-          // Reset del flag se lo stato cambia
-          this.controller.scuttleBotSpawnAlert = false;
-        }
-      }
+  private isAllySide(campName: string): boolean {
+    return (this.controller.team === "ORDER" && campName.includes("West")) ||
+      (this.controller.team === "CHAOS" && campName.includes("East"));
+  }
 
-      // Gestione dello scuttle top side
-      if (campName === "Scuttle Crab River Top side") {
-        if (iconStatus === "2" && !this.controller.scuttleTopSpawnAlert) {
-          console.log(`Il campo ${campName} sta per spawnare!`);
-          if (this.controller.alertsEnabled.scuttleTop) {
-            playAudio('scuttle-top-spawn.mp3');
-          }
-          this.controller.scuttleTopSpawnAlert = true;
-        } else if (iconStatus !== "2" && this.controller.scuttleTopSpawnAlert) {
-          // Reset del flag se lo stato cambia
-          this.controller.scuttleTopSpawnAlert = false;
-        }
+  private handleCampSpawn(campName: string) {
+    const alerts = this.controller.alertsEnabled;
+
+    if (campName.startsWith("Red")) {
+      console.log(`Il campo ${campName} è spawnato!`);
+      if (alerts.redBuff) {
+        playAudio(this.isAllySide(campName) ? 'red-spawn.mp3' : 'enemy-red-spawn.mp3');
+      }
+    } else if (campName.startsWith("Blue")) {
+      console.log(`Il campo ${campName} è spawnato!`);
+      if (alerts.blueBuff) {
+        playAudio(this.isAllySide(campName) ? 'blue-spawn.mp3' : 'enemy-blue-spawn.mp3');
+      }
+    } else if (campName === "Scuttle Crab River Bot side") {
+      console.log(`Il campo ${campName} è spawnato!`);
+      if (alerts.scuttleBot) {
+        playAudio('scuttle-bot-spawn.mp3');
+      }
+    } else if (campName === "Scuttle Crab River Top side") {
+      console.log(`Il campo ${campName} è spawnato!`);
+      if (alerts.scuttleTop) {
+        playAudio('scuttle-top-spawn.mp3');
       }
     }
   }
 
-  public handleLiveClientData(eventsData: any[]) {
+  private parseLiveEvents(eventsData: unknown): any[] {
+    const parsed = typeof eventsData === 'string' ? JSON.parse(eventsData) : eventsData;
+    if (Array.isArray(parsed)) {
+      return parsed;
+    }
+    if (parsed && Array.isArray((parsed as any).Events)) {
+      return (parsed as any).Events;
+    }
+    return [];
+  }
+
+  public handleLiveClientData(eventsData: unknown) {
     try {
-      if (eventsData && Array.isArray(eventsData)) {
-        eventsData.forEach((gameEvent: any) => {
-          console.log('Evento ricevuto da live_client_data:', gameEvent);
-          if (gameEvent.EventName === "DragonKill") {
-            this.handleDragonKill(gameEvent);
-          }
-        });
-      }
+      const events = this.parseLiveEvents(eventsData);
+      events.forEach((gameEvent: any) => {
+        if (this.processedEventIds.has(gameEvent.EventID)) {
+          return;
+        }
+        this.processedEventIds.add(gameEvent.EventID);
+        console.log('Evento ricevuto da live_client_data:', gameEvent);
+
+        const isPastEvent = this.controller.lastMatchClockTime - gameEvent.EventTime > PAST_EVENT_TOLERANCE_SECONDS;
+        if (gameEvent.EventName === "DragonKill") {
+          this.handleDragonKill(gameEvent, isPastEvent);
+        }
+      });
     } catch (error) {
       console.error('Errore nella gestione di live_client_data events:', error);
     }
   }
 
-  public handleDragonKill(gameEvent: any) {
-    const currentGameTime = gameEvent.EventTime;
-    this.controller.lastDragonKillTime = currentGameTime;
-    this.controller.nextDragonSpawnTime = this.controller.lastDragonKillTime + 300; // 5 minuti dopo l'uccisione
+  public handleDragonKill(gameEvent: any, silent: boolean = false) {
+    const killTime: number = gameEvent.EventTime;
+    let respawnDelay = DRAKE_RESPAWN_SECONDS;
+
+    if (gameEvent.DragonType === "Elder") {
+      respawnDelay = ELDER_RESPAWN_SECONDS;
+    } else {
+      const killerTeam = getTeamByRiotId(gameEvent.KillerName, this.controller.players);
+      if (killerTeam) {
+        const count = (this.drakesByTeam.get(killerTeam) ?? 0) + 1;
+        this.drakesByTeam.set(killerTeam, count);
+        if (count >= DRAKES_FOR_SOUL) {
+          respawnDelay = ELDER_RESPAWN_SECONDS;
+        }
+      } else {
+        console.warn(`Team non trovato per il killer del drago: ${gameEvent.KillerName}`);
+      }
+    }
+
+    this.controller.lastDragonKillTime = killTime;
+    this.controller.nextDragonSpawnTime = killTime + respawnDelay;
     this.controller.alertSentForNextDragon = false;
-    console.log(`Drago ucciso al minuto ${formatTime(this.controller.lastDragonKillTime)}. Prossimo respawn al minuto ${formatTime(this.controller.nextDragonSpawnTime)}.`);
-    playAudio('dragon-slain.mp3');
+    console.log(`Drago (${gameEvent.DragonType}) ucciso al minuto ${formatTime(killTime)}. Prossimo respawn al minuto ${formatTime(this.controller.nextDragonSpawnTime)}.`);
+    if (!silent) {
+      playAudio('dragon-slain.mp3');
+    }
   }
 
   public checkDragonRespawnTimer(currentGameTime: number) {

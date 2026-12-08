@@ -1,14 +1,14 @@
 // background/utils.ts
 
-export function getTeamBySummonerName(summonerName: string, parsedData: any): string | null {
-    for (let player of parsedData) {
-      if (player.summonerName === summonerName) {
-        return player.team;
-      }
-    }
-    return null;
-  }
-  
+function matchesPlayer(name: string, player: any): boolean {
+  return player.riotId === name || player.summonerName === name || player.riotIdGameName === name;
+}
+
+export function getTeamByRiotId(riotId: string, players: any[]): string | null {
+  const player = players.find(p => matchesPlayer(riotId, p));
+  return player ? player.team : null;
+}
+
   export function delay(ms: number): Promise<void> {
     return new Promise(resolve => setTimeout(resolve, ms));
   }

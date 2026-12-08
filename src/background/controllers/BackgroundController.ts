@@ -8,7 +8,7 @@ import {
 
 import { kWindowNames, kGameClassIds } from '../utils/consts';
 import { playAudio } from '../utils/speech';
-import { getTeamBySummonerName, delay, formatTime } from '../utils/utils';
+import { getTeamByRiotId, delay } from '../utils/utils';
 import { GameEventHandlers } from './GameEventHandlers';
 
 import RunningGameInfo = overwolf.games.RunningGameInfo;
@@ -19,7 +19,7 @@ interface ExtendedInfoUpdate2 extends overwolf.games.events.InfoUpdates2Event {
     [key: string]: any;
   };
   live_client_data?: {
-    events?: any[];
+    events?: string | any[];
     all_players?: string;
     active_player?: string;
     [key: string]: any;
@@ -40,14 +40,9 @@ export class BackgroundController {
   public alertSentForNextDragon: boolean = false;
   public lastMatchClockTime: number = 0;
 
-  // Flag per evitare ripetizioni degli avvisi
-  public blueSpawnAlertSent: boolean = false;
-  public redSpawnAlertSent: boolean = false;
-  public scuttleBotSpawnAlert: boolean = false;
-  public scuttleTopSpawnAlert: boolean = false;
-
   public team: string | null = null;
-  public summonerName: string | null = null;
+  public riotId: string | null = null;
+  public players: any[] = [];
 
   // Stato degli alert (di default tutti abilitati)
   public alertsEnabled = {
@@ -119,8 +114,7 @@ export class BackgroundController {
         'damage',
         'heal',
         'jungle_camps',
-        'team_frames',
-        'chat'
+        'team_frames'
       ]);
     } catch (error) {
       console.error('Non è stato possibile impostare le features richieste. L\'app potrebbe non funzionare correttamente.');
@@ -175,7 +169,11 @@ export class BackgroundController {
     console.log('Nuovi eventi di gioco ricevuti:', eventData);
     eventData.events.forEach(event => {
       if (event.name === 'match_clock') {
-        this.lastMatchClockTime = parseFloat(event.data);
+        const clock = parseFloat(event.data);
+        if (clock < this.lastMatchClockTime - 5) {
+          this.resetMatchState();
+        }
+        this.lastMatchClockTime = clock;
         this.gameEventHandlers.checkDragonRespawnTimer(this.lastMatchClockTime);
         this.gameEventHandlers.handleCannonWaveTimings(this.lastMatchClockTime);
       }
@@ -193,18 +191,22 @@ export class BackgroundController {
       this.gameEventHandlers.handleJungleCampsInfoUpdate(info.jungle_camps);
     }
 
-    if (info?.live_client_data?.all_players) {
-      if (this.summonerName !== null) {
-        const playersJson = info.live_client_data.all_players;
-        const parsedData = JSON.parse(playersJson.toString());
-        this.team = getTeamBySummonerName(this.summonerName, parsedData);
-      }
-    }
-
     if (info?.live_client_data?.active_player) {
       const activePlayerJson = info.live_client_data.active_player;
       const parsedAP = JSON.parse(activePlayerJson);
-      this.summonerName = parsedAP.summonerName;
+      this.riotId = parsedAP.riotId ?? parsedAP.summonerName ?? null;
+    }
+
+    if (info?.live_client_data?.all_players) {
+      const playersJson = info.live_client_data.all_players;
+      const parsedData = JSON.parse(playersJson.toString());
+      if (Array.isArray(parsedData)) {
+        this.players = parsedData;
+      }
+    }
+
+    if (this.riotId !== null && this.players.length > 0) {
+      this.team = getTeamByRiotId(this.riotId, this.players);
     }
 
     // Gestione live_client_data.events
@@ -223,6 +225,18 @@ export class BackgroundController {
         }
       });
     }
+  }
+
+  public resetMatchState() {
+    this.isDragonSpawned = false;
+    this.nextDragonSpawnTime = 300;
+    this.lastDragonKillTime = null;
+    this.alertSentForNextDragon = false;
+    this.lastMatchClockTime = 0;
+    this.team = null;
+    this.riotId = null;
+    this.players = [];
+    this.gameEventHandlers?.reset();
   }
 
   private async onAppLaunchTriggered(e: AppLaunchTriggeredEvent) {
@@ -250,6 +264,7 @@ export class BackgroundController {
       this._windows[kWindowNames.desktop].close();
       this._windows[kWindowNames.inGame].restore();
     } else {
+      this.resetMatchState();
       this._windows[kWindowNames.desktop].restore();
       this._windows[kWindowNames.inGame].close();
     }
