@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ChampSelectTurnTracker, chooseFavorite, hoverTarget, parseLocalTurn, takenChampionIds } from '../src/background/champSelect/turns';
+import { ChampSelectTurnTracker, chooseFavorite, hoverTarget, parseChampionIdList, parseLocalTurn, takenChampionIds } from '../src/background/champSelect/turns';
 
 function session(actions: unknown[][], localPlayerCellId = 2): string {
   return JSON.stringify({ localPlayerCellId, actions });
@@ -179,5 +179,17 @@ describe('planning phase', () => {
     const banPick = { ...planningSession, timer: { phase: 'BAN_PICK' } };
     expect(parseLocalTurn(banPick)?.type).toBe('ban');
     expect(hoverTarget(banPick, new Set())?.key).toBe('ban:1');
+  });
+});
+
+describe('parseChampionIdList', () => {
+  it('reads numbers, numeric strings and objects with an id', () => {
+    expect([...(parseChampionIdList('[1, "2", {"id": 3}, {"championId": "4"}, 0, -1, "x"]') ?? [])]).toEqual([1, 2, 3, 4]);
+  });
+
+  it('returns null for empty or invalid lists', () => {
+    expect(parseChampionIdList('[]')).toBeNull();
+    expect(parseChampionIdList('')).toBeNull();
+    expect(parseChampionIdList('{"a": 1}')).toBeNull();
   });
 });
