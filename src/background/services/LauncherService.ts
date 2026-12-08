@@ -1,12 +1,13 @@
 import { kLeagueLauncherClassId } from '../../shared/constants';
 import type { SparkSettings } from '../../shared/settings';
 import { delay } from '../../shared/time';
-import { ChampSelectTurn, ChampSelectTurnTracker, TurnType, chooseFavorite, parseLocalTurn } from '../champSelect/turns';
+import { ChampSelectTurnTracker, HoverTarget, TurnType, chooseFavorite, hoverTarget } from '../champSelect/turns';
 import { parseJson } from '../match/players';
 import { lcuRequest } from './LcuClient';
 
 const kLauncherFeatures = ['game_info', 'game_flow', 'lobby_info', 'champ_select'];
 const kRetryDelayMs = 5000;
+const kSessionPollMs = 1000;
 
 export class LauncherService {
   private autoAccept = true;
@@ -19,7 +20,10 @@ export class LauncherService {
   private hoverEnabled = false;
   private favorites: { ban: readonly number[]; pick: readonly number[] } = { ban: [], pick: [] };
   private readonly turns = new ChampSelectTurnTracker();
-  private liveTurn: ChampSelectTurn | null = null;
+  private latestSession: unknown = null;
+  private readonly hovered = new Set<string>();
+  private hovering = false;
+  private pollTimer: ReturnType<typeof setInterval> | undefined;
 
   public get isClientRunning(): boolean {
     return this.clientRunning;
@@ -54,6 +58,7 @@ export class LauncherService {
       this.registerFeatures();
     });
     overwolf.games.launchers.onTerminated.addListener(() => {
+      this.stopPolling();
       this.phase = null;
       this.setClientRunning(false);
     });
@@ -92,24 +97,54 @@ export class LauncherService {
     }
     const raw = update?.info?.champ_select?.raw;
     if (raw !== undefined && (this.phase === 'ChampSelect' || this.phase === null)) {
-      this.liveTurn = parseLocalTurn(raw);
-      const turn = this.turns.update(raw);
-      if (turn) {
-        this.turnListener(turn.type);
-        void this.hoverFavorite(turn);
-      }
+      this.onSession(raw);
     }
   }
 
   private onPhase(phase: string): void {
     if (phase === 'ChampSelect' && this.phase !== 'ChampSelect') {
       this.turns.reset();
-      this.liveTurn = null;
+      this.hovered.clear();
+      this.latestSession = null;
+      this.startPolling();
+    } else if (phase !== 'ChampSelect') {
+      this.stopPolling();
     }
     this.phase = phase;
     if (phase === 'ReadyCheck' && this.autoAccept) {
       setTimeout(() => this.acceptIfStillReady(), this.acceptDelaySeconds * 1000);
     }
+  }
+
+  private startPolling(): void {
+    this.stopPolling();
+    void this.pollSession();
+    this.pollTimer = setInterval(() => void this.pollSession(), kSessionPollMs);
+  }
+
+  private stopPolling(): void {
+    clearInterval(this.pollTimer);
+    this.pollTimer = undefined;
+  }
+
+  private async pollSession(): Promise<void> {
+    const response = await lcuRequest('GET', '/lol-champ-select/v1/session');
+    if (response.ok && this.phase === 'ChampSelect') {
+      this.onSession(response.data);
+    }
+  }
+
+  private onSession(raw: unknown): void {
+    const session = parseJson<unknown>(raw);
+    if (!session) {
+      return;
+    }
+    this.latestSession = session;
+    const turn = this.turns.update(session);
+    if (turn) {
+      this.turnListener(turn.type);
+    }
+    void this.hoverFavorite();
   }
 
   private async acceptIfStillReady(): Promise<void> {
@@ -121,23 +156,36 @@ export class LauncherService {
     }
   }
 
-  private async hoverFavorite(turn: ChampSelectTurn): Promise<void> {
-    const favorites = turn.type === 'ban' ? this.favorites.ban : this.favorites.pick;
-    if (!this.hoverEnabled || turn.championId !== 0 || favorites.length === 0 || (turn.type === 'pick' && turn.pickIntent !== 0)) {
+  private async hoverFavorite(): Promise<void> {
+    if (!this.hoverEnabled || this.hovering) {
       return;
     }
-    const list = await lcuRequest('GET', `/lol-champ-select/v1/${turn.type === 'ban' ? 'bannable' : 'pickable'}-champion-ids`);
+    const target = hoverTarget(this.latestSession, this.hovered);
+    const favorites = target?.type === 'ban' ? this.favorites.ban : this.favorites.pick;
+    if (!target || favorites.length === 0) {
+      return;
+    }
+    this.hovering = true;
+    this.hovered.add(target.key);
+    try {
+      await this.applyHover(target, favorites);
+    } finally {
+      this.hovering = false;
+    }
+  }
+
+  private async applyHover(target: HoverTarget, favorites: readonly number[]): Promise<void> {
+    const list = await lcuRequest('GET', `/lol-champ-select/v1/${target.type === 'ban' ? 'bannable' : 'pickable'}-champion-ids`);
     const ids = list.ok ? parseJson<unknown>(list.data) : null;
     if (!Array.isArray(ids)) {
       return;
     }
-    const championId = chooseFavorite(favorites, new Set(ids.filter((id): id is number => typeof id === 'number')), turn.taken);
-    const live = this.liveTurn;
-    if (championId === null || this.phase !== 'ChampSelect' || live?.actionId !== turn.actionId || live.championId !== 0) {
+    const championId = chooseFavorite(favorites, new Set(ids.filter((id): id is number => typeof id === 'number')), target.taken);
+    if (championId === null || this.phase !== 'ChampSelect' || hoverTarget(this.latestSession, new Set())?.key !== target.key) {
       return;
     }
-    if ((await lcuRequest('PATCH', `/lol-champ-select/v1/session/actions/${turn.actionId}`, { championId })).ok) {
-      console.log(`Hovered favorite ${championId} for ${turn.type}`);
+    if ((await lcuRequest('PATCH', `/lol-champ-select/v1/session/actions/${target.actionId}`, { championId })).ok) {
+      console.log(`Hovered favorite ${championId} for ${target.key}`);
     }
   }
 }
