@@ -1,5 +1,5 @@
 import { OWGameListener } from '@overwolf/overwolf-api-ts';
-import type { AlertKey } from '../shared/alerts';
+import { AlertKey, kAlerts } from '../shared/alerts';
 import { kHotkeys, kLeagueClassId, kWindowNames, WindowName } from '../shared/constants';
 import { IncomingMessage, onMessage, sendMessage } from '../shared/messages';
 import type { SparkSettings } from '../shared/settings';
@@ -9,6 +9,8 @@ import { GameEventsService } from './services/GameEventsService';
 import { LauncherService } from './services/LauncherService';
 import { SettingsStore } from './services/SettingsStore';
 import { WindowManager } from './services/WindowManager';
+import { AudioPlayer } from '../windows/common/AudioPlayer';
+import type { TurnType } from './champSelect/turns';
 
 const kSettingsListeners: readonly WindowName[] = [kWindowNames.desktop, kWindowNames.inGame, kWindowNames.notices];
 
@@ -18,6 +20,7 @@ export class BackgroundApp {
   private readonly alerts = new AlertDispatcher(() => this.settingsStore.settings, () => this.match.currentClock);
   private readonly windows = new WindowManager();
   private readonly launcher = new LauncherService();
+  private readonly champSelectPlayer = new AudioPlayer();
   private readonly gameEvents = new GameEventsService({
     onClock: clock => {
       this.play(this.match.onClock(clock));
@@ -42,6 +45,7 @@ export class BackgroundApp {
     overwolf.settings.hotkeys.onPressed.addListener(event => this.onHotkey(event));
     overwolf.extensions.onAppLaunchTriggered.addListener(event => this.onAppLaunchTriggered(event));
 
+    this.launcher.onChampSelectTurn(turn => this.onChampSelectTurn(turn));
     this.launcher.onClientStatus(running => sendMessage(kWindowNames.desktop, 'client_status', { leagueClient: running }));
     this.gameEvents.start();
     this.launcher.start();
@@ -61,6 +65,15 @@ export class BackgroundApp {
   private applySettings(settings: SparkSettings): void {
     this.launcher.configure(settings.autoAccept, settings.autoAcceptDelay);
     this.windows.setNoticesEnabled(settings.notices);
+    this.champSelectPlayer.setVolume(settings.volume);
+  }
+
+  private onChampSelectTurn(turn: TurnType): void {
+    if (!this.settingsStore.settings.champSelectTurn || this.alerts.muted) {
+      return;
+    }
+    console.log(`Champ select turn: ${turn}`);
+    this.champSelectPlayer.enqueue(kAlerts[turn === 'ban' ? 'banTurn' : 'pickTurn']);
   }
 
   private saveSettings(raw: unknown, source: WindowName | null): void {

@@ -1,8 +1,9 @@
 import { kLeagueLauncherClassId } from '../../shared/constants';
 import { delay } from '../../shared/time';
+import { ChampSelectTurnTracker, TurnType } from '../champSelect/turns';
 import { lcuAuthHeader, parseLcuCredentials } from './lcu';
 
-const kLauncherFeatures = ['game_info', 'game_flow', 'lobby_info'];
+const kLauncherFeatures = ['game_info', 'game_flow', 'lobby_info', 'champ_select'];
 const kRetryDelayMs = 5000;
 
 export class LauncherService {
@@ -12,6 +13,8 @@ export class LauncherService {
   private registering = false;
   private clientRunning = false;
   private statusListener: (running: boolean) => void = () => undefined;
+  private turnListener: (turn: TurnType) => void = () => undefined;
+  private readonly turns = new ChampSelectTurnTracker();
 
   public get isClientRunning(): boolean {
     return this.clientRunning;
@@ -19,6 +22,10 @@ export class LauncherService {
 
   public onClientStatus(listener: (running: boolean) => void): void {
     this.statusListener = listener;
+  }
+
+  public onChampSelectTurn(listener: (turn: TurnType) => void): void {
+    this.turnListener = listener;
   }
 
   private setClientRunning(running: boolean): void {
@@ -71,10 +78,23 @@ export class LauncherService {
     });
   }
 
-  private onInfoUpdate(update: { info?: { game_flow?: { phase?: string } } }): void {
+  private onInfoUpdate(update: { info?: { game_flow?: { phase?: string }; champ_select?: { raw?: unknown } } }): void {
     const phase = update?.info?.game_flow?.phase;
-    if (!phase) {
-      return;
+    if (phase) {
+      this.onPhase(phase);
+    }
+    const raw = update?.info?.champ_select?.raw;
+    if (raw !== undefined && (this.phase === 'ChampSelect' || this.phase === null)) {
+      const turn = this.turns.update(raw);
+      if (turn) {
+        this.turnListener(turn);
+      }
+    }
+  }
+
+  private onPhase(phase: string): void {
+    if (phase === 'ChampSelect' && this.phase !== 'ChampSelect') {
+      this.turns.reset();
     }
     this.phase = phase;
     if (phase === 'ReadyCheck' && this.autoAccept) {

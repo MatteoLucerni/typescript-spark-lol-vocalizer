@@ -29,6 +29,8 @@ export const kCalloutNotices: Readonly<Record<AlertKey, CalloutNotice | null>> =
   voidgrubsSpawn: { text: 'Voidgrubs up', priority: 3, category: 'objective' },
   riftHeraldSpawn: { text: 'Herald up', priority: 3, category: 'objective' },
   gold: { text: 'Gold ready', priority: 1, category: 'economy' },
+  banTurn: null,
+  pickTurn: null,
   muted: { text: 'Callouts muted', priority: 4, category: 'system' },
   unmuted: { text: 'Callouts on', priority: 4, category: 'system' },
 };

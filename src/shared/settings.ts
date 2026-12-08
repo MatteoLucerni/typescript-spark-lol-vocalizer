@@ -13,6 +13,7 @@ export interface SparkSettings {
   gold: boolean;
   goldThreshold: number;
   autoAccept: boolean;
+  champSelectTurn: boolean;
   autoAcceptDelay: number;
   volume: number;
   voiceOutput: boolean;
@@ -39,6 +40,7 @@ export const kDefaultSettings: Readonly<SparkSettings> = {
   gold: false,
   goldThreshold: 3000,
   autoAccept: true,
+  champSelectTurn: true,
   autoAcceptDelay: 5,
   volume: 100,
   voiceOutput: true,
