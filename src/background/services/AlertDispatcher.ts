@@ -1,13 +1,19 @@
 import { AlertKey, kAlerts } from '../../shared/alerts';
-import { noticeFor } from '../../shared/callouts';
+import { CalloutNotice, noticeFor } from '../../shared/callouts';
 import { kWindowNames } from '../../shared/constants';
 import { sendMessage } from '../../shared/messages';
 import type { SparkSettings } from '../../shared/settings';
 
+export type NoticeSink = (alert: AlertKey, notice: CalloutNotice) => boolean;
+
 export class AlertDispatcher {
   private mutedValue = false;
 
-  constructor(private readonly getSettings: () => SparkSettings, private readonly getClock: () => number) {}
+  constructor(
+    private readonly getSettings: () => SparkSettings,
+    private readonly getClock: () => number,
+    private readonly keepNotice: NoticeSink = () => false,
+  ) {}
 
   public get muted(): boolean {
     return this.mutedValue;
@@ -39,7 +45,7 @@ export class AlertDispatcher {
       voice: settings.voiceOutput || !settings.notices,
       clock: this.getClock(),
     });
-    if (notice) {
+    if (notice && !this.keepNotice(alert, notice)) {
       sendMessage(kWindowNames.notices, 'show_notice', notice);
     }
   }

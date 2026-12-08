@@ -7,6 +7,7 @@ import { JungleTracker, campSpawnAlert } from './jungle';
 import { LiveEventDeduper, LiveEvent, parseLiveEvents } from './liveEvents';
 import { DragonTracker, RespawnTimer, kBaronFirstSpawn, kBaronRespawn } from './objectives';
 import { PlayerInfo, findTeam, parseActivePlayerId, parsePlayers } from './players';
+import { ReminderSubject, campSubject, killEventSubject, subjectCamp } from './reminders';
 
 const kClockRewindTolerance = 5;
 const kPastEventTolerance = 10;
@@ -16,6 +17,7 @@ export class MatchTracker {
   private activePlayerId: string | null = null;
   private players: PlayerInfo[] = [];
   private teamValue: Team | null = null;
+  private gone: ReminderSubject[] = [];
 
   private readonly cannon = new CannonWaveTracker();
   private readonly jungle = new JungleTracker();
@@ -39,6 +41,7 @@ export class MatchTracker {
     this.activePlayerId = null;
     this.players = [];
     this.teamValue = null;
+    this.gone = [];
     this.cannon.reset();
     this.jungle.reset();
     this.liveEvents.reset();
@@ -87,14 +90,37 @@ export class MatchTracker {
     this.teamValue = findTeam(this.activePlayerId, this.players) ?? this.teamValue;
   }
 
+  public isGone(subject: ReminderSubject): boolean {
+    const camp = subjectCamp(subject, this.teamValue);
+    return camp !== null && this.jungle.isKnownDead(camp);
+  }
+
+  public takeGone(): ReminderSubject[] {
+    const gone = this.gone;
+    this.gone = [];
+    return gone;
+  }
+
+  private markGone(subject: ReminderSubject | null): void {
+    if (subject && !this.gone.includes(subject)) {
+      this.gone.push(subject);
+    }
+  }
+
   public onJungleCamps(campsRaw: Record<string, unknown>): AlertKey[] {
     const settings = this.getSettings();
     const alerts: AlertKey[] = [];
     for (const spawn of this.jungle.update(campsRaw, this.clock)) {
+      if (spawn.name === 'Rift Herald') {
+        this.markGone('voidgrubs');
+      }
       const alert = campSpawnAlert(spawn.name, this.teamValue, settings);
       if (alert) {
         alerts.push(alert);
       }
+    }
+    for (const name of this.jungle.takeDeaths()) {
+      this.markGone(campSubject(name, this.teamValue));
     }
     return alerts;
   }
@@ -113,6 +139,7 @@ export class MatchTracker {
 
   private handleLiveEvent(event: LiveEvent): AlertKey | null {
     const settings = this.getSettings();
+    this.markGone(killEventSubject(event.EventName));
     switch (event.EventName) {
       case 'DragonKill':
         this.dragon.onKill(event.EventTime, event.DragonType, findTeam(event.KillerName, this.players));

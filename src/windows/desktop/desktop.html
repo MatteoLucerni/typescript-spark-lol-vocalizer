@@ -231,6 +231,65 @@
             </label>
             <input id="setting-noticeObjectivesOnly" class="switch" type="checkbox" role="switch" data-setting="noticeObjectivesOnly">
           </div>
+          <div class="panel-row panel-divider">
+            <label for="setting-acknowledgeMode" class="panel-label"><span data-i18n="ack.mode">Keep until acknowledged</span>
+              <span class="caption" data-i18n="ack.modeCaption">Camp and objective notices stay on screen like a to-do list until you press Got it, or until Spark sees the camp taken. A voice reminder repeats until then. Enemy buffs, waves and gold still fade on their own.</span>
+            </label>
+            <input id="setting-acknowledgeMode" class="switch" type="checkbox" role="switch" data-setting="acknowledgeMode">
+          </div>
+          <div class="reminder-intervals" data-show-when="acknowledgeMode">
+            <p class="panel-label"><span data-i18n="ack.intervals">Remind me every</span>
+              <span class="caption" data-i18n="ack.intervalsCaption">Off keeps the usual short notice for that callout. Reminders wait during fights.</span>
+            </p>
+            <div class="panel-row">
+              <span id="label-remindBuffs" class="panel-label" data-i18n="ack.buffs">Your Red and Blue Buff</span>
+              <div class="stepper" role="group" aria-labelledby="label-remindBuffs">
+                <button class="icon-btn" type="button" data-step-setting="remindBuffs" data-step="-15" aria-label="Shorter interval for Your Red and Blue Buff" data-i18n-label="ack.lessFor" data-i18n-name="ack.buffs">-</button>
+                <span class="stepper-value" aria-live="polite" data-setting-value="remindBuffs" data-value-format="secondsOrOff"></span>
+                <button class="icon-btn" type="button" data-step-setting="remindBuffs" data-step="15" aria-label="Longer interval for Your Red and Blue Buff" data-i18n-label="ack.moreFor" data-i18n-name="ack.buffs">+</button>
+              </div>
+            </div>
+            <div class="panel-row">
+              <span id="label-remindScuttle" class="panel-label" data-i18n="group.scuttle">Scuttle</span>
+              <div class="stepper" role="group" aria-labelledby="label-remindScuttle">
+                <button class="icon-btn" type="button" data-step-setting="remindScuttle" data-step="-15" aria-label="Shorter interval for Scuttle" data-i18n-label="ack.lessFor" data-i18n-name="group.scuttle">-</button>
+                <span class="stepper-value" aria-live="polite" data-setting-value="remindScuttle" data-value-format="secondsOrOff"></span>
+                <button class="icon-btn" type="button" data-step-setting="remindScuttle" data-step="15" aria-label="Longer interval for Scuttle" data-i18n-label="ack.moreFor" data-i18n-name="group.scuttle">+</button>
+              </div>
+            </div>
+            <div class="panel-row">
+              <span id="label-remindDragon" class="panel-label" data-i18n="callout.dragon">Dragon and Elder</span>
+              <div class="stepper" role="group" aria-labelledby="label-remindDragon">
+                <button class="icon-btn" type="button" data-step-setting="remindDragon" data-step="-15" aria-label="Shorter interval for Dragon and Elder" data-i18n-label="ack.lessFor" data-i18n-name="callout.dragon">-</button>
+                <span class="stepper-value" aria-live="polite" data-setting-value="remindDragon" data-value-format="secondsOrOff"></span>
+                <button class="icon-btn" type="button" data-step-setting="remindDragon" data-step="15" aria-label="Longer interval for Dragon and Elder" data-i18n-label="ack.moreFor" data-i18n-name="callout.dragon">+</button>
+              </div>
+            </div>
+            <div class="panel-row">
+              <span id="label-remindBaron" class="panel-label" data-i18n="callout.baron">Baron Nashor</span>
+              <div class="stepper" role="group" aria-labelledby="label-remindBaron">
+                <button class="icon-btn" type="button" data-step-setting="remindBaron" data-step="-15" aria-label="Shorter interval for Baron Nashor" data-i18n-label="ack.lessFor" data-i18n-name="callout.baron">-</button>
+                <span class="stepper-value" aria-live="polite" data-setting-value="remindBaron" data-value-format="secondsOrOff"></span>
+                <button class="icon-btn" type="button" data-step-setting="remindBaron" data-step="15" aria-label="Longer interval for Baron Nashor" data-i18n-label="ack.moreFor" data-i18n-name="callout.baron">+</button>
+              </div>
+            </div>
+            <div class="panel-row">
+              <span id="label-remindHerald" class="panel-label" data-i18n="callout.riftHerald">Rift Herald</span>
+              <div class="stepper" role="group" aria-labelledby="label-remindHerald">
+                <button class="icon-btn" type="button" data-step-setting="remindHerald" data-step="-15" aria-label="Shorter interval for Rift Herald" data-i18n-label="ack.lessFor" data-i18n-name="callout.riftHerald">-</button>
+                <span class="stepper-value" aria-live="polite" data-setting-value="remindHerald" data-value-format="secondsOrOff"></span>
+                <button class="icon-btn" type="button" data-step-setting="remindHerald" data-step="15" aria-label="Longer interval for Rift Herald" data-i18n-label="ack.moreFor" data-i18n-name="callout.riftHerald">+</button>
+              </div>
+            </div>
+            <div class="panel-row">
+              <span id="label-remindVoidgrubs" class="panel-label" data-i18n="callout.voidgrubs">Voidgrubs</span>
+              <div class="stepper" role="group" aria-labelledby="label-remindVoidgrubs">
+                <button class="icon-btn" type="button" data-step-setting="remindVoidgrubs" data-step="-15" aria-label="Shorter interval for Voidgrubs" data-i18n-label="ack.lessFor" data-i18n-name="callout.voidgrubs">-</button>
+                <span class="stepper-value" aria-live="polite" data-setting-value="remindVoidgrubs" data-value-format="secondsOrOff"></span>
+                <button class="icon-btn" type="button" data-step-setting="remindVoidgrubs" data-step="15" aria-label="Longer interval for Voidgrubs" data-i18n-label="ack.moreFor" data-i18n-name="callout.voidgrubs">+</button>
+              </div>
+            </div>
+          </div>
         </section>
         <section class="card panel">
           <div class="panel-row">

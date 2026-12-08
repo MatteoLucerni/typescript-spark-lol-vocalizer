@@ -25,6 +25,10 @@ export class TeamfightGate {
     return clock < this.fightUntil && clock >= this.fightUntil - kFightHoldSeconds;
   }
 
+  public isHolding(clock: number, enabled: boolean): boolean {
+    return enabled && this.fighting(clock);
+  }
+
   public markCombat(clock: number): void {
     this.fightUntil = Math.max(this.fightUntil, clock + kFightHoldSeconds);
   }

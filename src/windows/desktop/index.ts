@@ -24,6 +24,7 @@ const kHotkeyList: readonly HotkeyDefinition[] = [
   { name: kHotkeys.mute, labelKey: 'hotkeys.mute' },
   { name: kHotkeys.showHide, labelKey: 'hotkeys.showHide' },
   { name: kHotkeys.notices, labelKey: 'hotkeys.notices' },
+  { name: kHotkeys.acknowledge, labelKey: 'hotkeys.acknowledge' },
 ];
 
 function languageOption(value: string, label: string, lang: string): HTMLOptionElement {

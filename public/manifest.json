@@ -39,6 +39,11 @@
         "title": "Turn On-Screen Notices On/Off",
         "action-type": "custom",
         "default": "Ctrl+Shift+N"
+      },
+      "spark_acknowledge": {
+        "title": "Acknowledge Oldest Reminder",
+        "action-type": "custom",
+        "default": "Ctrl+Shift+A"
       }
     },
     "protocol_override_domains": {

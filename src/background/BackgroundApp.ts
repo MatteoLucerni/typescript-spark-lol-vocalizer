@@ -6,6 +6,7 @@ import { IncomingMessage, onMessage, sendMessage } from '../shared/messages';
 import { LanguageController } from '../shared/i18n/LanguageController';
 import type { SparkSettings } from '../shared/settings';
 import { MatchTracker } from './match/MatchTracker';
+import { ReminderTracker, acknowledgeActive, kReminderSpecs, reminderVoice } from './match/reminders';
 import { TeamfightGate } from './match/teamfight';
 import { AlertDispatcher } from './services/AlertDispatcher';
 import { GameEventsService } from './services/GameEventsService';
@@ -21,7 +22,12 @@ export class BackgroundApp {
   private readonly settingsStore = new SettingsStore();
   private readonly language = new LanguageController();
   private readonly match = new MatchTracker(() => this.settingsStore.settings);
-  private readonly alerts = new AlertDispatcher(() => this.settingsStore.settings, () => this.match.currentClock);
+  private readonly reminders = new ReminderTracker();
+  private readonly alerts = new AlertDispatcher(
+    () => this.settingsStore.settings,
+    () => this.match.currentClock,
+    (alert, notice) => this.keepUntilAcknowledged(alert, notice.priority),
+  );
   private readonly windows = new WindowManager();
   private readonly teamfight = new TeamfightGate();
   private readonly launcher = new LauncherService();
@@ -31,10 +37,17 @@ export class BackgroundApp {
       const alerts = this.match.onClock(clock);
       this.alerts.play(this.teamfight.release(this.match.currentClock, this.settingsStore.settings.teamfightHold));
       this.play(alerts);
+      this.remind(clock);
       this.broadcastTimers();
     },
-    onJungleCamps: camps => this.play(this.match.onJungleCamps(camps)),
-    onLiveEvents: raw => this.play(this.match.onLiveEvents(raw)),
+    onJungleCamps: camps => {
+      this.play(this.match.onJungleCamps(camps));
+      this.resolveGone();
+    },
+    onLiveEvents: raw => {
+      this.play(this.match.onLiveEvents(raw));
+      this.resolveGone();
+    },
     onActivePlayer: raw => this.match.onActivePlayer(raw),
     onAllPlayers: raw => this.match.onAllPlayers(raw),
     onGold: raw => this.play(this.match.onGold(raw)),
@@ -71,7 +84,56 @@ export class BackgroundApp {
     this.alerts.play(this.teamfight.filter(alerts, this.match.currentClock, this.settingsStore.settings.teamfightHold));
   }
 
+  private keepUntilAcknowledged(alert: AlertKey, priority: number): boolean {
+    const spec = kReminderSpecs[alert];
+    if (!spec || this.match.isGone(spec.subject)) {
+      return false;
+    }
+    const kept = this.reminders.add(alert, priority, this.match.currentClock, this.settingsStore.settings);
+    if (kept) {
+      this.sendPending();
+    }
+    return kept;
+  }
+
+  private remind(clock: number): void {
+    const settings = this.settingsStore.settings;
+    const before = this.reminders.pending.length;
+    if (before === 0 || this.alerts.muted || this.teamfight.isHolding(clock, settings.teamfightHold)) {
+      return;
+    }
+    for (const item of this.reminders.due(clock, settings)) {
+      const voice = reminderVoice(item.alert);
+      if (voice) {
+        this.alerts.play([voice]);
+      }
+      sendMessage(kWindowNames.notices, 'notice_remind', { id: item.id });
+    }
+    if (this.reminders.pending.length !== before) {
+      this.sendPending();
+    }
+  }
+
+  private resolveGone(): void {
+    if (this.reminders.resolve(this.match.takeGone())) {
+      this.sendPending();
+    }
+  }
+
+  private sendPending(): void {
+    sendMessage(kWindowNames.notices, 'pending_notices', { items: this.reminders.snapshot() });
+  }
+
+  private clearPending(): void {
+    if (this.reminders.clear()) {
+      this.sendPending();
+    }
+  }
+
   private applySettings(settings: SparkSettings): void {
+    if (!acknowledgeActive(settings)) {
+      this.clearPending();
+    }
     this.launcher.configure(settings);
     this.language.setPreference(settings.uiLanguage);
     this.champSelectPlayer.setVolume(settings.volume);
@@ -124,6 +186,14 @@ export class BackgroundApp {
       case 'timers_request':
         this.broadcastTimers();
         break;
+      case 'pending_request':
+        this.sendPending();
+        break;
+      case 'notice_acknowledge':
+        if (this.reminders.acknowledge(message.content.id)) {
+          this.sendPending();
+        }
+        break;
       case 'mute_toggle':
         this.toggleMute();
         break;
@@ -144,6 +214,10 @@ export class BackgroundApp {
     } else if (event.name === kHotkeys.notices) {
       const current = this.settingsStore.settings;
       this.saveSettings({ ...current, notices: !current.notices }, null);
+    } else if (event.name === kHotkeys.acknowledge) {
+      if (this.reminders.acknowledgeOldest()) {
+        this.sendPending();
+      }
     }
   }
 
@@ -154,6 +228,7 @@ export class BackgroundApp {
     if (!info.isRunning) {
       this.match.reset();
       this.teamfight.reset();
+      this.clearPending();
       this.gameEvents.markGameEnded();
     } else {
       this.gameEvents.registerFeatures();

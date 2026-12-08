@@ -670,3 +670,15 @@ label.panel-label {
 .favorites-status:empty {
   display: none;
 }
+
+.reminder-intervals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--color-line);
+}
+
+.reminder-intervals .stepper-value {
+  min-width: 56px;
+}

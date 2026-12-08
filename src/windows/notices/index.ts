@@ -1,11 +1,11 @@
 import '../common/styles/base.css';
 import './notices.css';
 
-import type { CalloutCategory, CalloutNotice } from '../../shared/callouts';
+import { CalloutCategory, CalloutNotice, kCalloutNotices } from '../../shared/callouts';
 import { kWindowNames } from '../../shared/constants';
 import { t } from '../../shared/i18n';
 import type { LanguageController } from '../../shared/i18n/LanguageController';
-import { onMessage, sendMessage } from '../../shared/messages';
+import { PendingNotice, onMessage, sendMessage } from '../../shared/messages';
 import { NoticeQueue } from '../../shared/notices/NoticeQueue';
 import {
   Point,
@@ -28,6 +28,8 @@ const kFadeMs = 150;
 const kFramePadding = 8;
 const kArrowStep = 8;
 const kArrowStepLarge = 32;
+const kRemindPulseMs = 1200;
+const kCheckIcon = 'M5 12l5 5L20 7';
 
 const kCategoryIcons: Record<CalloutCategory, string> = {
   objective: 'M3 18c5 0 7-4 9-11 2 7 4 11 9 11M8 21h8',
@@ -56,10 +58,13 @@ class NoticesWindow {
   private dragging = false;
   private muted = false;
   private language: LanguageController | null = null;
+  private pendingItems: PendingNotice[] = [];
+  private readonly pendingElements = new Map<number, HTMLElement>();
 
   private readonly overlay = document.getElementById('overlay') as HTMLElement;
   private readonly box = document.getElementById('statusBox') as HTMLElement;
   private readonly stack = document.getElementById('stack') as HTMLElement;
+  private readonly pendingList = document.getElementById('pending') as HTMLElement;
   private readonly handle = document.getElementById('moveHandle') as HTMLButtonElement;
   private readonly muteButton = document.getElementById('muteButton') as HTMLButtonElement;
   private readonly muteLabel = document.getElementById('muteLabel') as HTMLElement;
@@ -68,12 +73,14 @@ class NoticesWindow {
     this.language = startI18n(controller => {
       this.language = controller;
       this.renderMute(this.muted);
+      this.relocalizePending();
     });
     overwolf.windows.getCurrentWindow(result => {
       this.windowId = result.window.id;
       this.readScreen(() => {
         this.loadAnchor();
         sendMessage(kWindowNames.background, 'settings_request', { from: kWindowNames.notices });
+        sendMessage(kWindowNames.background, 'pending_request', { from: kWindowNames.notices });
       });
     });
     overwolf.games.onGameInfoUpdated.addListener(event => {
@@ -88,6 +95,10 @@ class NoticesWindow {
         this.show(message.content);
       } else if (message.id === 'mute_state') {
         this.renderMute(message.content.muted);
+      } else if (message.id === 'pending_notices') {
+        this.renderPending(message.content.items);
+      } else if (message.id === 'notice_remind') {
+        this.pulse(message.content.id);
       }
     });
     window.addEventListener('storage', event => {
@@ -209,6 +220,82 @@ class NoticesWindow {
     }
     this.render();
     this.ensureTicking();
+  }
+
+  private renderPending(items: PendingNotice[]): void {
+    this.pendingItems = items;
+    const ids = new Set(items.map(item => item.id));
+    let changed = false;
+    for (const [id, element] of this.pendingElements) {
+      if (!ids.has(id)) {
+        this.pendingElements.delete(id);
+        this.leave(element);
+      }
+    }
+    for (const item of items) {
+      if (this.pendingElements.has(item.id)) {
+        continue;
+      }
+      const spec = kCalloutNotices[item.alert];
+      const element = document.createElement('div');
+      element.className = 'notice notice-pending is-entering';
+      element.setAttribute('role', 'listitem');
+      element.innerHTML = `<span class="notice-icon">${svgIcon(kCategoryIcons[spec?.category ?? 'objective'])}</span><span class="notice-text"></span><button class="ack-button" type="button">${svgIcon(kCheckIcon)}<span class="ack-label"></span></button>`;
+      const button = element.querySelector('.ack-button') as HTMLButtonElement;
+      button.addEventListener('click', () => this.acknowledge(item.id));
+      this.pendingList.append(element);
+      this.pendingElements.set(item.id, element);
+      requestAnimationFrame(() => element.classList.remove('is-entering'));
+      changed = true;
+    }
+    this.relocalizePending();
+    if (changed) {
+      this.layout();
+    }
+  }
+
+  private relocalizePending(): void {
+    for (const item of this.pendingItems) {
+      const element = this.pendingElements.get(item.id);
+      const spec = kCalloutNotices[item.alert];
+      if (!element || !spec) {
+        continue;
+      }
+      const name = t(spec.textKey);
+      (element.querySelector('.notice-text') as HTMLElement).textContent = name;
+      (element.querySelector('.ack-label') as HTMLElement).textContent = t('ack.button');
+      element.querySelector('.ack-button')?.setAttribute('aria-label', t('ack.acknowledgeFor', { name }));
+    }
+    this.pendingList.setAttribute('aria-label', t('ack.listLabel'));
+  }
+
+  private acknowledge(id: number): void {
+    const element = this.pendingElements.get(id);
+    if (element) {
+      this.pendingElements.delete(id);
+      this.leave(element);
+    }
+    this.pendingItems = this.pendingItems.filter(item => item.id !== id);
+    sendMessage(kWindowNames.background, 'notice_acknowledge', { from: kWindowNames.notices, id });
+  }
+
+  private pulse(id: number): void {
+    const element = this.pendingElements.get(id);
+    if (!element) {
+      return;
+    }
+    element.classList.remove('is-reminding');
+    void element.offsetWidth;
+    element.classList.add('is-reminding');
+    window.setTimeout(() => element.classList.remove('is-reminding'), kRemindPulseMs);
+  }
+
+  private leave(element: HTMLElement): void {
+    element.classList.add('is-leaving');
+    window.setTimeout(() => {
+      element.remove();
+      this.layout();
+    }, kFadeMs);
   }
 
   private ensureTicking(): void {
