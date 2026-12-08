@@ -29,7 +29,13 @@ function bindDisclosure(buttonId: string, labelId: string, onToggle: (open: bool
 
 class InGameWindow extends AppWindow {
   private readonly player = new AudioPlayer();
-  private readonly form = new SettingsForm(kWindowNames.inGame, settings => this.player.setVolume(settings.volume));
+  private readonly form = new SettingsForm(kWindowNames.inGame, settings => {
+    this.player.setVolume(settings.volume);
+    const goldDetail = document.getElementById('goldDetail');
+    if (goldDetail) {
+      goldDetail.textContent = settings.gold ? `Callout at ${settings.goldThreshold}` : 'Callout off';
+    }
+  });
   private readonly log = new CalloutLog(document.getElementById('calloutLog'));
 
   constructor() {

@@ -36,12 +36,14 @@ export class WindowManager {
     this.syncNotices();
   }
 
-  public async openNoticesForPlacement(): Promise<boolean> {
+  public async openNoticesForPlacement(): Promise<'open' | 'opening' | null> {
     if (!this.inMatch) {
-      return false;
+      return null;
     }
+    const state = await this.notices.getWindowState();
+    const wasClosed = !state?.success || state.window_state === 'closed';
     await this.notices.restore();
-    return true;
+    return wasClosed ? 'opening' : 'open';
   }
 
   private syncNotices(): void {
