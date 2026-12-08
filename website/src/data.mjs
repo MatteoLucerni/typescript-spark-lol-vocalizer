@@ -1,0 +1,102 @@
+export const sampleKeys = ['dragonOneMinute', 'baronSpawn', 'voidgrubsSpawn', 'cannonWave', 'redSpawn', 'pickTurn'];
+
+export const phrases = {
+  en: {
+    dragonOneMinute: 'Dragon spawns in one minute.',
+    baronSpawn: 'Baron is up.',
+    voidgrubsSpawn: 'Grubs are up.',
+    cannonWave: 'Cannon wave incoming.',
+    redSpawn: 'Your red buff is up.',
+    pickTurn: 'Your turn to pick.',
+  },
+  it: {
+    dragonOneMinute: 'Il drago spawna tra un minuto.',
+    baronSpawn: 'Il Baron è spawnato.',
+    voidgrubsSpawn: 'Le larve sono spawnate.',
+    cannonWave: 'Arriva la wave col cannone.',
+    redSpawn: 'Il nostro red è spawnato.',
+    pickTurn: 'Tocca a te pickare.',
+  },
+  es: {
+    dragonOneMinute: 'El dragón spawnea en un minuto.',
+    baronSpawn: 'El Barón ha spawneado.',
+    voidgrubsSpawn: 'Las larvas han spawneado.',
+    cannonWave: 'Llega la oleada de cañón.',
+    redSpawn: 'Tu rojo ha spawneado.',
+    pickTurn: 'Te toca pickear.',
+  },
+  fr: {
+    dragonOneMinute: 'Le drake pop dans une minute.',
+    baronSpawn: 'Le Nashor est pop.',
+    voidgrubsSpawn: 'Les larves sont pop.',
+    cannonWave: 'La vague canon arrive.',
+    redSpawn: 'Ton buff rouge est pop.',
+    pickTurn: "C'est à toi de pick.",
+  },
+  de: {
+    dragonOneMinute: 'Der Drache spawnt in einer Minute.',
+    baronSpawn: 'Der Baron ist gespawnt.',
+    voidgrubsSpawn: 'Die Grubs sind gespawnt.',
+    cannonWave: 'Die Kanonenwelle kommt.',
+    redSpawn: 'Dein Red Buff ist gespawnt.',
+    pickTurn: 'Dein Pick ist dran.',
+  },
+  'pt-br': {
+    dragonOneMinute: 'O drag nasce em um minuto.',
+    baronSpawn: 'O Barão nasceu.',
+    voidgrubsSpawn: 'As larvas nasceram.',
+    cannonWave: 'A tropa de canhão está chegando.',
+    redSpawn: 'Seu red nasceu.',
+    pickTurn: 'Sua vez de pickar.',
+  },
+};
+
+export const allCalloutsEn = [
+  { group: 'Objectives', text: 'Dragon spawns in one minute.', when: '60 seconds before Dragon or Elder' },
+  { group: 'Objectives', text: 'Dragon is up.', when: 'Dragon spawns' },
+  { group: 'Objectives', text: 'Dragon has been taken.', when: 'Either team takes Dragon' },
+  { group: 'Objectives', text: 'Grubs are up.', when: 'Voidgrubs spawn' },
+  { group: 'Objectives', text: 'Herald is up.', when: 'Rift Herald spawns' },
+  { group: 'Objectives', text: 'Baron spawns in one minute.', when: '60 seconds before Baron Nashor' },
+  { group: 'Objectives', text: 'Baron is up.', when: 'Baron Nashor spawns' },
+  { group: 'Objectives', text: 'Baron has been taken.', when: 'Either team takes Baron' },
+  { group: 'Jungle camps', text: 'Your red buff is up.', when: 'Your Red Brambleback respawns' },
+  { group: 'Jungle camps', text: 'Your blue buff is up.', when: 'Your Blue Sentinel respawns' },
+  { group: 'Scuttle', text: 'Bot scuttle is up.', when: 'Bottom river Scuttle Crab spawns' },
+  { group: 'Scuttle', text: 'Top scuttle is up.', when: 'Top river Scuttle Crab spawns' },
+  { group: 'Waves', text: 'Cannon wave incoming.', when: 'A wave with a cannon minion spawns' },
+  { group: 'Economy', text: 'You have gold to spend.', when: 'You reach your gold threshold' },
+  { group: 'Champ select', text: 'Your turn to ban.', when: 'Your ban starts' },
+  { group: 'Champ select', text: 'Your turn to pick.', when: 'Your pick starts' },
+  { group: 'App', text: 'Callouts muted.', when: 'You press the mute hotkey' },
+  { group: 'App', text: 'Callouts on.', when: 'You press it again' },
+];
+
+export const objectives = [
+  { name: 'Dragon (elemental drake)', first: '5:00', respawn: '5:00 after it is taken', spark: 'One minute warning, spawn, taken' },
+  { name: 'Elder Dragon', first: 'After a team takes its 4th drake (Dragon Soul)', respawn: '6:00 after it is taken', spark: 'One minute warning, spawn, taken' },
+  { name: 'Voidgrubs', first: '8:00', respawn: 'Once per game', spark: 'Spawn' },
+  { name: 'Rift Herald', first: '15:00', respawn: 'Once per game', spark: 'Spawn' },
+  { name: 'Baron Nashor', first: '20:00', respawn: '6:00 after it is taken', spark: 'One minute warning, spawn, taken' },
+];
+
+function range(start, end, step) {
+  const values = [];
+  for (let t = start; t <= end; t += step) {
+    values.push(t);
+  }
+  return values;
+}
+
+export const cannonWaveTimes = [
+  ...range(90, 810, 90),
+  ...range(865, 1465, 50),
+  ...range(1515, 1790, 25),
+  ...range(1810, 2400, 20),
+];
+
+export function formatClock(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = String(seconds % 60).padStart(2, '0');
+  return `${m}:${s}`;
+}
