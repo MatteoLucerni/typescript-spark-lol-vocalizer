@@ -15,6 +15,11 @@ export interface SparkSettings {
   autoAccept: boolean;
   autoAcceptDelay: number;
   volume: number;
+  voiceOutput: boolean;
+  notices: boolean;
+  noticeDuration: number;
+  noticeMaxVisible: number;
+  noticeObjectivesOnly: boolean;
 }
 
 export type SettingKey = keyof SparkSettings;
@@ -36,6 +41,11 @@ export const kDefaultSettings: Readonly<SparkSettings> = {
   autoAccept: true,
   autoAcceptDelay: 5,
   volume: 100,
+  voiceOutput: true,
+  notices: false,
+  noticeDuration: 3,
+  noticeMaxVisible: 3,
+  noticeObjectivesOnly: false,
 };
 
 export const kNumericRanges: Readonly<Partial<Record<SettingKey, [number, number]>>> = {
@@ -43,6 +53,8 @@ export const kNumericRanges: Readonly<Partial<Record<SettingKey, [number, number
   goldThreshold: [100, 10000],
   autoAcceptDelay: [0, 10],
   volume: [0, 100],
+  noticeDuration: [2, 5],
+  noticeMaxVisible: [1, 3],
 };
 
 export function isSettingKey(key: string): key is SettingKey {

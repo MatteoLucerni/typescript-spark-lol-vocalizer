@@ -7,6 +7,7 @@ const windows = [
   { name: 'background', entry: './src/background/index.ts', template: './src/background/background.html' },
   { name: 'desktop', entry: './src/windows/desktop/index.ts', template: './src/windows/desktop/desktop.html' },
   { name: 'in_game', entry: './src/windows/in_game/index.ts', template: './src/windows/in_game/in_game.html' },
+  { name: 'notices', entry: './src/windows/notices/index.ts', template: './src/windows/notices/notices.html' },
 ];
 
 module.exports = (env = {}, argv = {}) => ({

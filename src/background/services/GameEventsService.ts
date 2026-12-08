@@ -26,6 +26,10 @@ export class GameEventsService {
   private registered = false;
   private registering = false;
 
+  public get available(): boolean {
+    return this.registered;
+  }
+
   constructor(private readonly handlers: GameEventsHandlers) {}
 
   public start(): void {

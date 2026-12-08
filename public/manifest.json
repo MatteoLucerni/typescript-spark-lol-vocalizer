@@ -24,14 +24,24 @@
     "start_window": "background",
     "hotkeys": {
       "spark_showhide": {
-        "title": "Show/Hide In-Game Window",
+        "title": "Show/Hide Live Timers",
         "action-type": "toggle",
         "default": "Ctrl+F"
       },
       "spark_mute": {
-        "title": "Mute/Unmute All Alerts",
+        "title": "Mute/Unmute All Callouts",
         "action-type": "custom",
         "default": "Ctrl+Shift+M"
+      },
+      "spark_notices": {
+        "title": "Turn On-Screen Notices On/Off",
+        "action-type": "custom",
+        "default": "Ctrl+Shift+N"
+      },
+      "spark_place_notices": {
+        "title": "Move On-Screen Notices",
+        "action-type": "custom",
+        "default": "Ctrl+Shift+P"
       }
     },
     "protocol_override_domains": {
@@ -61,12 +71,12 @@
         "transparent": true,
         "override_on_update": true,
         "size": {
-          "width": 1250,
-          "height": 750
+          "width": 1100,
+          "height": 700
         },
         "min_size": {
-          "width": 1250,
-          "height": 750
+          "width": 720,
+          "height": 560
         }
       },
       "in_game": {
@@ -80,12 +90,31 @@
         "drag_area": true,
         "override_on_update": true,
         "size": {
-          "width": 1212,
-          "height": 699
+          "width": 400,
+          "height": 620
         },
         "min_size": {
-          "width": 1212,
-          "height": 699
+          "width": 320,
+          "height": 420
+        }
+      },
+      "notices": {
+        "file": "notices.html",
+        "transparent": true,
+        "clickthrough": true,
+        "resizable": false,
+        "show_in_taskbar": false,
+        "grab_keyboard_focus": false,
+        "grab_focus_on_desktop": false,
+        "disable_restore_animation": true,
+        "override_on_update": true,
+        "size": {
+          "width": 1920,
+          "height": 1080
+        },
+        "start_position": {
+          "top": 0,
+          "left": 0
         }
       }
     },

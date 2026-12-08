@@ -1,0 +1,110 @@
+html,
+body.notices {
+  overflow: hidden;
+  background: transparent;
+}
+
+.stack {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.notice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 36px;
+  padding: 0 var(--space-3) 0 6px;
+  font-weight: 700;
+  color: var(--color-text-strong);
+  white-space: nowrap;
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-surface-3);
+  border-radius: var(--radius-medium);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  opacity: 1;
+  transition: opacity var(--duration-fast);
+}
+
+.notice.is-entering,
+.notice.is-leaving {
+  opacity: 0;
+}
+
+.notice-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-small);
+}
+
+.zones {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.zone {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  color: var(--color-text-medium);
+  text-transform: uppercase;
+  border: 1px dashed var(--color-control);
+  border-radius: var(--radius-small);
+}
+
+.zone.is-blocking {
+  color: #ff8a80;
+  border: 2px solid #ff8a80;
+}
+
+.placer {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  color: var(--color-text-high);
+  cursor: move;
+  background: rgba(27, 27, 30, 0.92);
+  border: 2px dashed var(--color-success);
+  border-radius: var(--radius-medium);
+  touch-action: none;
+}
+
+.placer.is-blocked {
+  border-color: #ff8a80;
+}
+
+.placement-bar {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-surface-3);
+  border-radius: var(--radius-large);
+  transform: translateX(-50%);
+}
+
+.placement-bar.is-blocked #placementHint {
+  color: #ff8a80;
+}

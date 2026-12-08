@@ -10,6 +10,23 @@ export class LauncherService {
   private acceptDelaySeconds = 5;
   private phase: string | null = null;
   private registering = false;
+  private clientRunning = false;
+  private statusListener: (running: boolean) => void = () => undefined;
+
+  public get isClientRunning(): boolean {
+    return this.clientRunning;
+  }
+
+  public onClientStatus(listener: (running: boolean) => void): void {
+    this.statusListener = listener;
+  }
+
+  private setClientRunning(running: boolean): void {
+    if (this.clientRunning !== running) {
+      this.clientRunning = running;
+      this.statusListener(running);
+    }
+  }
 
   public configure(autoAccept: boolean, acceptDelaySeconds: number): void {
     this.autoAccept = autoAccept;
@@ -18,9 +35,16 @@ export class LauncherService {
 
   public start(): void {
     overwolf.games.launchers.events.onInfoUpdates.addListener(update => this.onInfoUpdate(update));
-    overwolf.games.launchers.onLaunched.addListener(() => this.registerFeatures());
+    overwolf.games.launchers.onLaunched.addListener(() => {
+      this.setClientRunning(true);
+      this.registerFeatures();
+    });
     overwolf.games.launchers.onTerminated.addListener(() => {
       this.phase = null;
+      this.setClientRunning(false);
+    });
+    overwolf.games.launchers.getRunningLaunchersInfo(info => {
+      this.setClientRunning(Boolean(info.launchers?.some(l => l.classId === kLeagueLauncherClassId)));
     });
     this.registerFeatures();
   }

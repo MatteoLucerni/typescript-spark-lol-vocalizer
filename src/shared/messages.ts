@@ -1,4 +1,5 @@
-import type { AlertSound } from './alerts';
+import type { AlertKey, AlertSound } from './alerts';
+import type { CalloutNotice } from './callouts';
 import type { SparkSettings } from './settings';
 import type { WindowName } from './constants';
 
@@ -13,12 +14,31 @@ export interface TimersSnapshot {
   nextCannon: number | null;
   gold: number | null;
   muted: boolean;
+  eventsAvailable: boolean;
 }
 
 export type Team = 'ORDER' | 'CHAOS';
 
+export interface CalloutMessage {
+  key: AlertKey;
+  sound: AlertSound;
+  notice: CalloutNotice | null;
+  voice: boolean;
+  clock: number;
+}
+
+export interface ClientStatus {
+  leagueClient: boolean;
+}
+
 export interface MessageMap {
-  play_audio: AlertSound;
+  callout: CalloutMessage;
+  show_notice: CalloutNotice;
+  notice_position_mode: { active: boolean };
+  notice_preview: { from: WindowName };
+  mute_toggle: { from: WindowName };
+  client_status: ClientStatus;
+  client_status_request: { from: WindowName };
   timers_update: TimersSnapshot;
   settings_state: SparkSettings;
   settings_request: { from: WindowName };
