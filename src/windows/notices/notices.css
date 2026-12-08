@@ -1,0 +1,207 @@
+html,
+body.notices {
+  overflow: hidden;
+  background: transparent;
+}
+
+.overlay {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: max-content;
+}
+
+.overlay.is-above {
+  flex-direction: column-reverse;
+}
+
+.overlay.is-right,
+.overlay.is-right .stack {
+  align-items: flex-end;
+}
+
+.status-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  padding: 2px;
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-surface-3);
+  border-radius: var(--radius-medium);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.move-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  cursor: move;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-small);
+}
+
+.move-handle:hover {
+  background: var(--color-surface-2);
+}
+
+.mute-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 var(--space-2) 0 6px;
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  color: var(--color-text-high);
+  white-space: nowrap;
+  background: var(--color-surface-2);
+  border: 0;
+  border-radius: var(--radius-small);
+}
+
+.mute-button:hover {
+  background: var(--color-surface-3);
+}
+
+.mute-button .icon-off,
+.status-box[data-muted='true'] .mute-button .icon-on {
+  display: none;
+}
+
+.status-box[data-muted='true'] .mute-button .icon-off {
+  display: inline;
+}
+
+.status-box[data-muted='true'] .mute-button {
+  color: var(--color-enemy);
+  background: var(--color-accent-soft);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.overlay.is-above .stack {
+  flex-direction: column-reverse;
+}
+
+.stack:empty {
+  display: none;
+}
+
+.notice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  max-width: 360px;
+  padding: 6px var(--space-3) 6px 6px;
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+  color: var(--color-text-strong);
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-surface-3);
+  border-radius: var(--radius-medium);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  opacity: 1;
+  transition: opacity var(--duration-fast);
+}
+
+.notice.is-entering,
+.notice.is-leaving {
+  opacity: 0;
+}
+
+.notice-text {
+  overflow-wrap: anywhere;
+}
+
+.notice-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-small);
+}
+
+.pending {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.overlay.is-above .pending {
+  flex-direction: column-reverse;
+}
+
+.overlay.is-right .pending {
+  align-items: flex-end;
+}
+
+.pending:empty {
+  display: none;
+}
+
+.notice-pending {
+  padding-right: 4px;
+  border-left: 3px solid var(--color-accent);
+}
+
+.notice-pending.is-reminding {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent), 0 4px 16px rgba(0, 0, 0, 0.4);
+  animation: remind-pulse 600ms ease-in-out 2;
+}
+
+@keyframes remind-pulse {
+  50% {
+    box-shadow: 0 0 0 4px var(--color-accent-soft), 0 4px 16px rgba(0, 0, 0, 0.4);
+  }
+}
+
+.ack-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  margin-left: var(--space-1);
+  padding: 0 var(--space-2) 0 6px;
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  color: var(--color-text-high);
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-surface-3);
+  border-radius: var(--radius-small);
+}
+
+.ack-button:hover {
+  color: var(--color-accent-ink);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.ack-button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

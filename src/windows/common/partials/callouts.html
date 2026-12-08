@@ -1,0 +1,101 @@
+<section class="card callout-group" aria-labelledby="group-objectives-label">
+  <div class="callout-group-header">
+    <label id="group-objectives-label" for="group-objectives"><span data-i18n="group.objectives">Objectives</span> <span class="caption" data-group-count="objectives"></span></label>
+    <input id="group-objectives" class="switch" type="checkbox" role="switch" data-group="objectives">
+  </div>
+  <div class="setting-row">
+    <label for="setting-dragon"><span data-i18n="callout.dragon">Dragon and Elder</span><span class="caption" data-i18n="callout.dragonCaption">1 minute warning, spawn and kill</span></label>
+    <button class="icon-btn icon-btn-ghost" type="button" data-preview="dragonOneMinute" aria-label="Preview Dragon and Elder" title="Preview" data-i18n-label="common.previewOf" data-i18n-title="common.preview" data-i18n-name="callout.dragon"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></button>
+    <input id="setting-dragon" class="switch" type="checkbox" role="switch" data-setting="dragon">
+  </div>
+  <div class="setting-row">
+    <label for="setting-voidgrubs"><span data-i18n="callout.voidgrubs">Voidgrubs</span><span class="caption" data-i18n="callout.onSpawn">On spawn</span></label>
+    <button class="icon-btn icon-btn-ghost" type="button" data-preview="voidgrubsSpawn" aria-label="Preview Voidgrubs" title="Preview" data-i18n-label="common.previewOf" data-i18n-title="common.preview" data-i18n-name="callout.voidgrubs"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></button>
+    <input id="setting-voidgrubs" class="switch" type="checkbox" role="switch" data-setting="voidgrubs">
+  </div>
+  <div class="setting-row">
+    <label for="setting-riftHerald"><span data-i18n="callout.riftHerald">Rift Herald</span><span class="caption" data-i18n="callout.onSpawn">On spawn</span></label>
+    <button class="icon-btn icon-btn-ghost" type="button" data-preview="riftHeraldSpawn" aria-label="Preview Rift Herald" title="Preview" data-i18n-label="common.previewOf" data-i18n-title="common.preview" data-i18n-name="callout.riftHerald"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></button>
+    <input id="setting-riftHerald" class="switch" type="checkbox" role="switch" data-setting="riftHerald">
+  </div>
+  <div class="setting-row">
+    <label for="setting-baron"><span data-i18n="callout.baron">Baron Nashor</span><span class="caption" data-i18n="callout.baronCaption">1 minute warning, spawn and kill</span></label>
+    <button class="icon-btn icon-btn-ghost" type="button" data-preview="baronOneMinute" aria-label="Preview Baron Nashor" title="Preview" data-i18n-label="common.previewOf" data-i18n-title="common.preview" data-i18n-name="callout.baron"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></button>
+    <input id="setting-baron" class="switch" type="checkbox" role="switch" data-setting="baron">
+  </div>
+</section>
+<section class="card callout-group" aria-labelledby="group-jungle-label">
+  <div class="callout-group-header">
+    <label id="group-jungle-label" for="group-jungle"><span data-i18n="group.jungle">Jungle camps</span> <span class="caption" data-group-count="jungle"></span></label>
+    <input id="group-jungle" class="switch" type="checkbox" role="switch" data-group="jungle">
+  </div>
+  <div class="setting-row">
+    <label for="setting-redBuff"><span data-i18n="callout.redBuff">Red Buff respawn</span><span class="caption" data-i18n="callout.yourSide">Your side</span></label>
+    <button class="icon-btn icon-btn-ghost" type="button" data-preview="redSpawn" aria-label="Preview Red Buff respawn" title="Preview" data-i18n-label="common.previewOf" data-i18n-title="common.preview" data-i18n-name="callout.redBuff"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></button>
+    <input id="setting-redBuff" class="switch" type="checkbox" role="switch" data-setting="redBuff">
+  </div>
+  <div class="setting-row">
+    <label for="setting-blueBuff"><span data-i18n="callout.blueBuff">Blue Buff respawn</span><span class="caption" data-i18n="callout.yourSide">Your side</span></label>
+    <button class="icon-btn icon-btn-ghost" type="button" data-preview="blueSpawn" aria-label="Preview Blue Buff respawn" title="Preview" data-i18n-label="common.previewOf" data-i18n-title="common.preview" data-i18n-name="callout.blueBuff"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></button>
+    <input id="setting-blueBuff" class="switch" type="checkbox" role="switch" data-setting="blueBuff">
+  </div>
+  <div class="setting-row" data-requires="redBuff|blueBuff">
+    <label for="setting-enemyBuffs"><span data-i18n="callout.enemyBuffs">Enemy buffs respawn</span><span class="caption" data-i18n="callout.enemyBuffsCaption">Needs Red or Blue Buff on</span></label>
+    <button class="icon-btn icon-btn-ghost" type="button" data-preview="enemyRedSpawn" aria-label="Preview Enemy buffs respawn" title="Preview" data-i18n-label="common.previewOf" data-i18n-title="common.preview" data-i18n-name="callout.enemyBuffs"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></button>
+    <input id="setting-enemyBuffs" class="switch" type="checkbox" role="switch" data-setting="enemyBuffs">
+  </div>
+</section>
+<section class="card callout-group" aria-labelledby="group-scuttle-label">
+  <div class="callout-group-header">
+    <label id="group-scuttle-label" for="group-scuttle"><span data-i18n="group.scuttle">Scuttle</span> <span class="caption" data-group-count="scuttle"></span></label>
+    <input id="group-scuttle" class="switch" type="checkbox" role="switch" data-group="scuttle">
+  </div>
+  <div class="setting-row">
+    <label for="setting-scuttleBot"><span data-i18n="callout.scuttleBot">Scuttle Bot spawn</span><span class="caption" data-i18n="callout.scuttleBotCaption">Bot river</span></label>
+    <button class="icon-btn icon-btn-ghost" type="button" data-preview="scuttleBotSpawn" aria-label="Preview Scuttle Bot spawn" title="Preview" data-i18n-label="common.previewOf" data-i18n-title="common.preview" data-i18n-name="callout.scuttleBot"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></button>
+    <input id="setting-scuttleBot" class="switch" type="checkbox" role="switch" data-setting="scuttleBot">
+  </div>
+  <div class="setting-row">
+    <label for="setting-scuttleTop"><span data-i18n="callout.scuttleTop">Scuttle Top spawn</span><span class="caption" data-i18n="callout.scuttleTopCaption">Top river</span></label>
+    <button class="icon-btn icon-btn-ghost" type="button" data-preview="scuttleTopSpawn" aria-label="Preview Scuttle Top spawn" title="Preview" data-i18n-label="common.previewOf" data-i18n-title="common.preview" data-i18n-name="callout.scuttleTop"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></button>
+    <input id="setting-scuttleTop" class="switch" type="checkbox" role="switch" data-setting="scuttleTop">
+  </div>
+</section>
+<section class="card callout-group" aria-labelledby="group-waves-label">
+  <div class="callout-group-header">
+    <label id="group-waves-label" for="group-waves"><span data-i18n="group.waves">Waves</span> <span class="caption" data-group-count="waves"></span></label>
+    <input id="group-waves" class="switch" type="checkbox" role="switch" data-group="waves">
+  </div>
+  <div class="setting-row">
+    <label for="setting-cannonWave"><span data-i18n="callout.cannonWave">Cannon wave</span><span class="caption" data-i18n="callout.cannonWaveCaption">Before every cannon minion</span></label>
+    <button class="icon-btn icon-btn-ghost" type="button" data-preview="cannonWave" aria-label="Preview Cannon wave" title="Preview" data-i18n-label="common.previewOf" data-i18n-title="common.preview" data-i18n-name="callout.cannonWave"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></button>
+    <input id="setting-cannonWave" class="switch" type="checkbox" role="switch" data-setting="cannonWave">
+  </div>
+  <div class="stepper-row" data-requires="cannonWave">
+    <span id="label-cannonStopMinute"><span data-i18n="callout.cannonStop">Stop after</span> <span class="caption" data-i18n="callout.cannonStopRange">(1 to 60)</span></span>
+    <div class="stepper" role="group" aria-labelledby="label-cannonStopMinute">
+      <button class="icon-btn" type="button" data-step-setting="cannonStopMinute" data-step="-1" aria-label="Decrease stop after" data-i18n-label="callout.cannonStopLess">-</button>
+      <span class="stepper-value" aria-live="polite" data-i18n="unit.minutes"><span data-i18n-slot="value" data-setting-value="cannonStopMinute"></span> min</span>
+      <button class="icon-btn" type="button" data-step-setting="cannonStopMinute" data-step="1" aria-label="Increase stop after" data-i18n-label="callout.cannonStopMore">+</button>
+    </div>
+  </div>
+</section>
+<section class="card callout-group" aria-labelledby="group-economy-label">
+  <div class="callout-group-header">
+    <label id="group-economy-label" for="group-economy"><span data-i18n="group.economy">Economy</span> <span class="caption" data-group-count="economy"></span></label>
+    <input id="group-economy" class="switch" type="checkbox" role="switch" data-group="economy">
+  </div>
+  <div class="setting-row">
+    <label for="setting-gold"><span data-i18n="callout.gold">Gold to back</span><span class="caption" data-i18n="callout.goldCaption">When you reach the threshold</span></label>
+    <button class="icon-btn icon-btn-ghost" type="button" data-preview="gold" aria-label="Preview Gold to back" title="Preview" data-i18n-label="common.previewOf" data-i18n-title="common.preview" data-i18n-name="callout.gold"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></button>
+    <input id="setting-gold" class="switch" type="checkbox" role="switch" data-setting="gold">
+  </div>
+  <div class="stepper-row" data-requires="gold">
+    <span id="label-goldThreshold"><span data-i18n="callout.goldThreshold">Threshold</span> <span class="caption" data-i18n="callout.goldThresholdRange" data-i18n-range="goldThreshold">(100 to 10,000)</span></span>
+    <div class="stepper" role="group" aria-labelledby="label-goldThreshold">
+      <button class="icon-btn" type="button" data-step-setting="goldThreshold" data-step="-100" aria-label="Decrease threshold" data-i18n-label="callout.goldThresholdLess">-</button>
+      <span class="stepper-value" aria-live="polite" data-i18n="unit.gold"><span data-i18n-slot="value" data-setting-value="goldThreshold"></span> gold</span>
+      <button class="icon-btn" type="button" data-step-setting="goldThreshold" data-step="100" aria-label="Increase threshold" data-i18n-label="callout.goldThresholdMore">+</button>
+    </div>
+  </div>
+</section>

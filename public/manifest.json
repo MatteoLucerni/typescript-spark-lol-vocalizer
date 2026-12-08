@@ -3,28 +3,47 @@
   "type": "WebApp",
   "meta": {
     "name": "Spark",
-    "author": "Matteo Lucerni",
+    "author": "Slivehcs & Franz",
     "version": "1.0.0",
     "minimum-overwolf-version": "0.160.0",
     "description": "Customizable voice alerts for League of Legends",
     "dock_button_title": "Spark",
-    "icon": "icons/IconMouseOver.png",
-    "icon_gray": "icons/IconMouseNormal.png",
-    "launcher_icon": "icons/desktop-icon.ico",
-    "window_icon": "icons/IconMouseOver.png"
+    "icon": "icons/icon.png",
+    "icon_gray": "icons/icon-gray.png",
+    "launcher_icon": "icons/spark.ico",
+    "window_icon": "icons/icon.png",
+    "splash_image": "icons/icon.png",
+    "tray_icon": "icons/spark.ico"
   },
   "permissions": [
     "Hotkeys",
     "GameInfo",
-    "GameEvents"
+    "GameEvents",
+    "FileSystem",
+    "Web"
   ],
   "data": {
     "start_window": "background",
     "hotkeys": {
       "spark_showhide": {
-        "title": "Show/Hide In-Game Window",
-        "action-type": "toggle",
+        "title": "Show/Hide Spark",
+        "action-type": "custom",
         "default": "Ctrl+F"
+      },
+      "spark_mute": {
+        "title": "Mute/Unmute All Callouts",
+        "action-type": "custom",
+        "default": "Ctrl+Shift+M"
+      },
+      "spark_notices": {
+        "title": "Turn On-Screen Notices On/Off",
+        "action-type": "custom",
+        "default": "Ctrl+Shift+N"
+      },
+      "spark_acknowledge": {
+        "title": "Acknowledge Oldest Reminder",
+        "action-type": "custom",
+        "default": "Ctrl+Shift+A"
       }
     },
     "protocol_override_domains": {
@@ -36,7 +55,8 @@
         "https://*.overwolf.com",
         "https://*.google-analytics.com",
         "http://*.google-analytics.com",
-        "https://www.googleapis.com"
+        "https://www.googleapis.com",
+        "https://ddragon.leagueoflegends.com"
       ]
     },
     "force_browser": "user",
@@ -50,52 +70,59 @@
         "file": "desktop.html",
         "desktop_only": true,
         "native_window": true,
-        "resizable": true,
-        "transparent": true,
-        "override_on_update": true,
-        "size": {
-          "width": 1212,
-          "height": 699
-        },
-        "min_size": {
-          "width": 1212,
-          "height": 699
-        }
-      },
-      "in_game": {
-        "file": "in_game.html",
-        "desktop_only": true,
-        "native_window": true,
         "focus_game_takeover": "ReleaseOnHidden",
         "focus_game_takeover_release_hotkey": "spark_showhide",
         "resizable": true,
         "transparent": true,
         "override_on_update": true,
         "size": {
-          "width": 1212,
-          "height": 699
+          "width": 1100,
+          "height": 700
         },
         "min_size": {
-          "width": 1212,
-          "height": 699
+          "width": 720,
+          "height": 560
+        }
+      },
+      "notices": {
+        "file": "notices.html",
+        "transparent": true,
+        "clickthrough": false,
+        "resizable": false,
+        "show_in_taskbar": false,
+        "grab_keyboard_focus": false,
+        "grab_focus_on_desktop": false,
+        "disable_restore_animation": true,
+        "override_on_update": true,
+        "restrict_to_game_bounds": true,
+        "size": {
+          "width": 200,
+          "height": 48
+        },
+        "start_position": {
+          "top": 0,
+          "left": 0
         }
       }
     },
     "game_targeting": {
       "type": "dedicated",
       "game_ids": [
-        5426
+        5426,
+        10902
       ]
     },
     "game_events": [
-      5426
+      5426,
+      10902
     ],
     "launch_events": [
       {
         "event": "GameLaunch",
         "event_data": {
           "game_ids": [
-            5426
+            5426,
+            10902
           ]
         },
         "start_minimized": true
@@ -108,13 +135,19 @@
     },
     "files": [
       "assets/dragon.mp3",
+      "assets/cannon-wave.mp3",
       "assets/blue-spawn.mp3",
+      "assets/enemy-blue-spawn.mp3",
       "assets/scuttle-bot-spawn.mp3",
       "assets/scuttle-top-spawn.mp3",
-      "assets/red-spwan.mp3",
       "assets/one-min-drake.mp3",
       "assets/dragon-slain.mp3",
-      "assets/window-loaded.mp3"
+      "assets/window-loaded.mp3",
+      "assets/red-spawn.mp3",
+      "assets/enemy-red-spawn.mp3",
+      "assets/gold.mp3",
+      "assets/nashor-slain.mp3",
+      "assets/one-min-nashor.mp3"
     ]
   }
 }

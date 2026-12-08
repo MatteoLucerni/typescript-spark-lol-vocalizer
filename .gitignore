@@ -22,3 +22,6 @@ yarn-error.log*
 
 # Overwolf packages
 *.opk
+
+# Voice generation model cache
+tools/voice/.cache
