@@ -174,6 +174,8 @@ export function softwareLd(t) {
     image: absoluteUrl('assets/img/spark-icon-512.png'),
     inLanguage: ['en', 'it', 'es', 'fr', 'de', 'pt-BR'],
     license: 'https://www.apache.org/licenses/LICENSE-2.0',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
     sameAs: [config.repoUrl],
   };
 }

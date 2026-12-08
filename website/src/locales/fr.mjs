@@ -26,7 +26,7 @@ export default {
     hear: 'Écouter une annonce',
   },
   hero: {
-    eyebrow: 'Application compagnon open source pour League of Legends',
+    eyebrow: 'Application compagnon gratuite et open source pour League of Legends',
     title: 'Annonces vocales pour League of Legends',
     lead: 'Spark te dit quand arrivent le drake, le Nashor, les larves, tes buffs et les vagues canon, en une phrase courte. Tes yeux restent sur ta lane. Tes oreilles couvrent la carte.',
     play: 'Écouter une annonce',
@@ -150,6 +150,7 @@ export default {
       { q: 'Spark fonctionne-t-il sur Mac ?', a: 'Non. Spark a besoin d\'Overwolf, qui fonctionne sous Windows 10 et Windows 11.' },
       { q: 'Puis-je choisir les annonces que j\'entends ?', a: 'Oui. Pars du preset Minimal, Standard ou Everything, puis active ou désactive chaque annonce. Les changements s\'appliquent tout de suite, même en partie.' },
       { q: 'Faut-il un micro ou un chat vocal ?', a: 'Non. Spark joue l\'audio pour toi uniquement. Rien n\'est envoyé à ton équipe.' },
+      { q: 'Spark est-il gratuit ?', a: 'Oui. Spark est gratuit à télécharger et à utiliser.' },
       { q: 'Spark est-il open source ?', a: 'Oui. Le code source est sur GitHub sous licence Apache 2.0. Le nom et le logo Spark ne font pas partie de cette licence.' },
     ],
   },

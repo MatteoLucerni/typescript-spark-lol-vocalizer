@@ -26,7 +26,7 @@ export default {
     hear: 'Escucha un aviso',
   },
   hero: {
-    eyebrow: 'App complementaria de código abierto para League of Legends',
+    eyebrow: 'App complementaria gratuita y de código abierto para League of Legends',
     title: 'Avisos de voz para League of Legends',
     lead: 'Spark te dice cuándo llegan el Dragón, el Barón, las larvas, tus buffs y las oleadas de cañón con una frase corta. Tus ojos siguen en tu línea. Tus oídos cubren el mapa.',
     play: 'Escucha un aviso',
@@ -150,6 +150,7 @@ export default {
       { q: '¿Funciona en Mac?', a: 'No. Spark necesita Overwolf, que funciona en Windows 10 y Windows 11.' },
       { q: '¿Puedo elegir qué avisos escucho?', a: 'Sí. Empieza con el preset Minimal, Standard o Everything y luego activa o desactiva cada aviso. Los cambios se aplican al momento, también en partida.' },
       { q: '¿Necesito micrófono o chat de voz?', a: 'No. Spark solo reproduce audio para ti. No se envía nada a tu equipo.' },
+      { q: '¿Spark es gratis?', a: 'Sí. Spark es gratis para descargar y usar.' },
       { q: '¿Spark es de código abierto?', a: 'Sí. El código está en GitHub con licencia Apache 2.0. El nombre y el logo de Spark no forman parte de esa licencia.' },
     ],
   },

@@ -26,7 +26,7 @@ export default {
     hear: 'Ascolta un callout',
   },
   hero: {
-    eyebrow: 'App companion open source per League of Legends',
+    eyebrow: 'App companion gratuita e open source per League of Legends',
     title: 'Callout vocali per League of Legends',
     lead: 'Spark ti dice quando arrivano Drago, Baron, Larve, i tuoi buff e le wave col cannone, con una frase breve. Gli occhi restano sulla lane, le orecchie coprono la mappa.',
     play: 'Ascolta un callout',
@@ -150,6 +150,7 @@ export default {
       { q: 'Spark funziona su Mac?', a: 'No. Spark richiede Overwolf, che funziona su Windows 10 e Windows 11.' },
       { q: 'Posso scegliere quali callout sentire?', a: 'Sì. Parti dal preset Minimal, Standard o Everything, poi attiva o disattiva ogni callout. Le modifiche si applicano subito, anche in partita.' },
       { q: 'Mi serve un microfono o la chat vocale?', a: 'No. Spark riproduce l\'audio solo per te. Non viene inviato nulla alla tua squadra.' },
+      { q: 'Spark è gratuito?', a: 'Sì. Spark è gratuito da scaricare e da usare.' },
       { q: 'Spark è open source?', a: 'Sì. Il codice sorgente è su GitHub con licenza Apache 2.0. Il nome e il logo di Spark non sono inclusi nella licenza.' },
     ],
   },

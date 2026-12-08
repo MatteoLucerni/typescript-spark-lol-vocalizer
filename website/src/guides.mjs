@@ -214,7 +214,7 @@ function aside(g) {
   <div class="aside-card">
     ${sparkMark(40, `as-${g.path.replace(/\W/g, '')}`)}
     <h2>Spark</h2>
-    <p>Voice callouts for League of Legends. Free your eyes, keep your map awareness.</p>
+    <p>Free voice callouts for League of Legends. Keep your eyes on your lane and your map awareness.</p>
     ${sample}
     ${config.storeUrl
       ? `<a class="btn btn-primary" href="${esc(config.storeUrl)}" rel="noopener">${icon('download')}<span>Get Spark on Overwolf</span></a>`

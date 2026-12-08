@@ -26,7 +26,7 @@ export default {
     hear: 'Ansage anhören',
   },
   hero: {
-    eyebrow: 'Open-Source-Begleit-App für League of Legends',
+    eyebrow: 'Kostenlose Open-Source-Begleit-App für League of Legends',
     title: 'Sprachansagen für League of Legends',
     lead: 'Spark sagt dir in einem kurzen Satz, wann Drache, Baron, Grubs, deine Buffs und Kanonenwellen kommen. Deine Augen bleiben auf der Lane. Deine Ohren behalten die Karte im Blick.',
     play: 'Ansage anhören',
@@ -150,6 +150,7 @@ export default {
       { q: 'Läuft Spark auf dem Mac?', a: 'Nein. Spark braucht Overwolf, und Overwolf läuft unter Windows 10 und Windows 11.' },
       { q: 'Kann ich auswählen, welche Ansagen ich höre?', a: 'Ja. Starte mit dem Preset Minimal, Standard oder Everything und schalte dann jede Ansage einzeln ein oder aus. Änderungen gelten sofort, auch im Spiel.' },
       { q: 'Brauche ich ein Mikrofon oder Voice-Chat?', a: 'Nein. Spark spielt Audio nur für dich ab. Nichts wird an dein Team gesendet.' },
+      { q: 'Ist Spark kostenlos?', a: 'Ja. Spark ist kostenlos herunterzuladen und zu nutzen.' },
       { q: 'Ist Spark Open Source?', a: 'Ja. Der Quellcode liegt auf GitHub unter der Apache-Lizenz 2.0. Name und Logo von Spark sind nicht Teil dieser Lizenz.' },
     ],
   },
