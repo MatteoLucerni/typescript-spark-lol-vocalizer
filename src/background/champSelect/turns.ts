@@ -31,6 +31,12 @@ interface ChampSelectSession {
   bans?: { myTeamBans?: unknown; theirTeamBans?: unknown };
   myTeam?: unknown;
   theirTeam?: unknown;
+  timer?: { phase?: unknown };
+}
+
+function isTurnPhase(session: ChampSelectSession): boolean {
+  const phase = session.timer?.phase;
+  return phase === undefined || phase === 'BAN_PICK';
 }
 
 function members(team: unknown): ChampSelectMember[] {
@@ -87,6 +93,9 @@ export function parseLocalTurn(raw: unknown): ChampSelectTurn | null {
   if (!session || typeof session.localPlayerCellId !== 'number') {
     return null;
   }
+  if (!isTurnPhase(session)) {
+    return null;
+  }
   const action = flatActions(session).find(candidate =>
     candidate.actorCellId === session.localPlayerCellId
     && candidate.isInProgress === true
@@ -126,7 +135,8 @@ export function hoverTarget(raw: unknown, done: ReadonlySet<string>): HoverTarge
     return null;
   }
   const open = localOpenActions(session);
-  const ban = open.find(action => action.type === 'ban' && action.isInProgress === true);
+  const turnPhase = isTurnPhase(session);
+  const ban = turnPhase ? open.find(action => action.type === 'ban' && action.isInProgress === true) : undefined;
   if (ban) {
     const key = `ban:${String(ban.id)}`;
     return isChampionId(ban.championId) || done.has(key)
@@ -137,7 +147,7 @@ export function hoverTarget(raw: unknown, done: ReadonlySet<string>): HoverTarge
   if (!pick || isChampionId(pick.championId) || localPickIntent(session) !== 0) {
     return null;
   }
-  const key = `${pick.isInProgress === true ? 'pick' : 'intent'}:${String(pick.id)}`;
+  const key = `${turnPhase && pick.isInProgress === true ? 'pick' : 'intent'}:${String(pick.id)}`;
   return done.has(key) ? null : { key, actionId: pick.id as number, type: 'pick', taken: takenChampionIds(session) };
 }
 
