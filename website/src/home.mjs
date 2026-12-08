@@ -213,7 +213,7 @@ export function renderHome(t) {
     <p class="hero-lead">${esc(t.hero.lead)}</p>
     <div class="cta-row">
       ${ctaButtons(t, { secondary: false, size: 'btn-lg' })}
-      <button type="button" class="btn btn-ghost btn-lg" data-hero-play data-src="${url(`assets/audio/${t.code}/dragonOneMinute.mp3`)}" data-label-playing="${esc(t.hero.playing)}">${icon('play', 18)}<span>${esc(t.hero.play)}</span></button>
+      <button type="button" class="btn btn-ghost btn-lg" data-hero-play data-src="${url(`assets/audio/${t.code}/dragonOneMinute.mp3`)}" data-label-playing="${esc(t.hero.playing)}"><span class="btn-icon">${icon('play', 18)}</span><span>${esc(t.hero.play)}</span></button>
     </div>
     <p class="hero-meta">${esc(t.hero.works)}</p>
   </div>

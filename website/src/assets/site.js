@@ -1,32 +1,135 @@
 (() => {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const player = new Audio();
-  player.preload = 'none';
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const fallback = new Audio();
+  const buffers = new Map();
+  const bytes = new Map();
+  let ctx = null;
+  let warm = null;
+  let source = null;
   let activeButton = null;
+  let request = 0;
+
+  function context() {
+    if (!ctx) {
+      ctx = new AudioCtx({ latencyHint: 'interactive' });
+    }
+    return ctx;
+  }
+
+  function prefetch(src) {
+    if (!bytes.has(src)) {
+      bytes.set(src, fetch(src).then(r => {
+        if (!r.ok) {
+          throw new Error(String(r.status));
+        }
+        return r.arrayBuffer();
+      }));
+      bytes.get(src).catch(() => bytes.delete(src));
+    }
+    return bytes.get(src);
+  }
+
+  function decode(src) {
+    if (!buffers.has(src)) {
+      buffers.set(src, prefetch(src).then(data => context().decodeAudioData(data.slice(0))));
+      buffers.get(src).catch(() => buffers.delete(src));
+    }
+    return buffers.get(src);
+  }
+
+  function warmUp() {
+    if (!warm) {
+      const c = context();
+      warm = c.resume().then(() => {
+        const silence = c.createBufferSource();
+        silence.buffer = c.createBuffer(1, Math.round(c.sampleRate * 0.3), c.sampleRate);
+        silence.connect(c.destination);
+        silence.start();
+        return new Promise(resolve => window.setTimeout(resolve, 300));
+      });
+      warm.catch(() => {
+        warm = null;
+      });
+    }
+    return warm;
+  }
+
+  function setState(button, state) {
+    button.classList.toggle('is-loading', state === 'loading');
+    button.classList.toggle('is-playing', state === 'playing');
+    if (state) {
+      button.setAttribute('aria-pressed', 'true');
+    } else {
+      button.removeAttribute('aria-pressed');
+    }
+    button.setAttribute('aria-busy', String(state === 'loading'));
+    document.querySelectorAll('.voice-float').forEach(v => v.classList.toggle('is-speaking', state === 'playing'));
+  }
 
   function stopActive() {
+    request += 1;
+    if (source) {
+      source.onended = null;
+      try {
+        source.stop();
+      } catch (error) {
+        source = null;
+      }
+      source = null;
+    }
+    fallback.pause();
     if (activeButton) {
-      activeButton.classList.remove('is-playing');
-      activeButton.removeAttribute('aria-pressed');
+      setState(activeButton, null);
       activeButton = null;
     }
-    document.querySelectorAll('.voice-float').forEach(v => v.classList.remove('is-speaking'));
   }
 
-  function play(src, button) {
+  async function play(src, button) {
+    if (activeButton === button) {
+      stopActive();
+      return;
+    }
     stopActive();
-    player.pause();
-    player.src = src;
-    player.currentTime = 0;
+    const id = request;
     activeButton = button;
-    button.classList.add('is-playing');
-    button.setAttribute('aria-pressed', 'true');
-    document.querySelectorAll('.voice-float').forEach(v => v.classList.add('is-speaking'));
-    player.play().catch(stopActive);
+    setState(button, 'loading');
+    if (!AudioCtx) {
+      fallback.src = src;
+      fallback.onended = stopActive;
+      fallback.play().then(() => setState(button, 'playing')).catch(stopActive);
+      return;
+    }
+    try {
+      const [buffer] = await Promise.all([decode(src), warmUp()]);
+      if (id !== request) {
+        return;
+      }
+      const c = context();
+      source = c.createBufferSource();
+      source.buffer = buffer;
+      source.connect(c.destination);
+      source.onended = () => {
+        if (id === request) {
+          stopActive();
+        }
+      };
+      source.start(c.currentTime + 0.05);
+      setState(button, 'playing');
+    } catch (error) {
+      if (id === request) {
+        stopActive();
+      }
+    }
   }
 
-  player.addEventListener('ended', stopActive);
-  player.addEventListener('error', stopActive);
+  function bindPlay(button, srcOf) {
+    const warmSoon = () => prefetch(srcOf());
+    button.addEventListener('pointerenter', warmSoon);
+    button.addEventListener('focus', warmSoon);
+    button.addEventListener('touchstart', warmSoon, { passive: true });
+    button.addEventListener('click', () => play(srcOf(), button));
+  }
 
   function setupNav() {
     const toggle = document.querySelector('.nav-toggle');
@@ -64,17 +167,9 @@
 
   function setupHeroPlay() {
     const button = document.querySelector('[data-hero-play]');
-    if (!button) {
-      return;
+    if (button) {
+      bindPlay(button, () => button.dataset.src);
     }
-    button.addEventListener('click', () => {
-      if (activeButton === button && !player.paused) {
-        player.pause();
-        stopActive();
-        return;
-      }
-      play(button.dataset.src, button);
-    });
   }
 
   function setupHear() {
@@ -95,25 +190,11 @@
         });
       });
       box.querySelectorAll('[data-sample]').forEach(sample => {
-        sample.addEventListener('click', () => {
-          if (activeButton === sample && !player.paused) {
-            player.pause();
-            stopActive();
-            return;
-          }
-          play(`${base}${lang}/${sample.dataset.sample}.mp3`, sample);
-        });
+        bindPlay(sample, () => `${base}${lang}/${sample.dataset.sample}.mp3`);
       });
     });
     document.querySelectorAll('[data-single-sample]').forEach(button => {
-      button.addEventListener('click', () => {
-        if (activeButton === button && !player.paused) {
-          player.pause();
-          stopActive();
-          return;
-        }
-        play(button.dataset.singleSample, button);
-      });
+      bindPlay(button, () => button.dataset.singleSample);
     });
   }
 
