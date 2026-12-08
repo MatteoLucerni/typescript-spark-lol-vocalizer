@@ -166,8 +166,8 @@ ${table(['Phase', 'Game time', 'Cannon minion', 'Cannon waves'], cannonByPhase.m
 <h2>Set it up</h2>
 <ol>
   <li>Open Spark and go to Home.</li>
-  <li>Find <strong>Toilet Mode: auto-accept match</strong>. It is on by default.</li>
-  <li>Pick the delay, or switch it off if you prefer to accept yourself.</li>
+  <li>Find <strong>Toilet Mode: auto-accept match</strong> and switch it on. It is off by default.</li>
+  <li>Pick the delay. Switch it off again whenever you prefer to accept yourself.</li>
 </ol>
 <h2>Good to know</h2>
 <ul>
@@ -176,7 +176,7 @@ ${table(['Phase', 'Game time', 'Cannon minion', 'Cannon waves'], cannonByPhase.m
   <li>Combine it with the <a href="${url('lol-champ-select-alert/')}">champ select turn alert</a> so you hear when your pick starts.</li>
 </ul>`,
     faq: [
-      { q: 'Is auto-accept on by default?', a: 'Yes. It is the Toilet Mode switch on the Home page of Spark, and you can turn it off there.' },
+      { q: 'Is auto-accept on by default?', a: 'No. It is the Toilet Mode switch on the Home page of Spark, and you can turn it on there.' },
     ],
   },
   {
@@ -197,7 +197,7 @@ ${table(['Phase', 'Game time', 'Cannon minion', 'Cannon waves'], cannonByPhase.m
   <li><strong>Automation of gameplay</strong>: Spark never moves, casts or buys for you.</li>
 </ul>
 <h2>Features that touch the League client</h2>
-<p>Two optional features talk to the League client on your own PC: <a href="${url('lol-auto-accept/')}">auto-accept</a> and the favorite champion hover in <a href="${url('lol-champ-select-alert/')}">champ select</a>. The hover only highlights a champion and leaves the lock-in to you, and it is off by default. Auto-accept is on by default and can be switched off on the Home page. Riot does not officially support that client interface, so both can be turned off at any time.</p>
+<p>Two optional features talk to the League client on your own PC: <a href="${url('lol-auto-accept/')}">auto-accept</a> and the favorite champion hover in <a href="${url('lol-champ-select-alert/')}">champ select</a>. The hover only highlights a champion and leaves the lock-in to you. Both are off by default. Riot does not officially support that client interface, so both can be turned off at any time.</p>
 <h2>An honest answer</h2>
 <p>No third-party app can promise anything on Riot's behalf, and Spark is not endorsed by Riot Games. What Spark can promise is to stay inside the published rules, follow them when they change, and keep its source code public so anyone can check what it does.</p>
 <p class="meta-line">Source code: <a href="${config.repoUrl}" rel="noopener">github.com/MatteoLucerni/typescript-spark-lol-vocalizer</a></p>`,

@@ -116,7 +116,7 @@ export const ko: Messages = {
   'callout.cannonStopRange': '(1~60)',
   'callout.cannonStopLess': '중단 시점 줄이기',
   'callout.cannonStopMore': '중단 시점 늘리기',
-  'callout.gold': '귀환 골드',
+  'callout.gold': '골드 기준 도달',
   'callout.goldCaption': '기준 골드에 도달하면',
   'callout.goldThreshold': '기준 골드',
   'callout.goldThresholdRange': '({min}~{max})',

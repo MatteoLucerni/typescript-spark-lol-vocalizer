@@ -66,7 +66,7 @@ export default {
       { key: 'objectives', title: 'Obiettivi', text: 'Drago, Elder, Larve del Vuoto, Araldo e Baron Nashor. Avviso un minuto prima di Drago e Baron, un callout allo spawn e un altro quando una squadra li prende.', callout: 'Il drago spawna tra un minuto.' },
       { key: 'jungle', title: 'Campi della jungla e Scuttle', text: 'Il tuo Red e il tuo Blue e i due Scuttle. Spark aspetta che il gioco segnali il campo come vivo, così il callout coincide con lo spawn reale.', callout: 'Il nostro blue è spawnato.' },
       { key: 'waves', title: 'Wave col cannone', text: 'Un avviso per ogni wave con il minion cannone, con i tempi delle regole attuali. Scegli tu il minuto in cui smettere.', callout: 'Arriva la wave col cannone.' },
-      { key: 'gold', title: 'Oro per backare', text: 'Imposta una soglia di oro e Spark ti avvisa quando la raggiungi, così torni in base con l\'item pronto. Disattivato di default.', callout: 'Hai oro da spendere.' },
+      { key: 'gold', title: 'Soglia oro raggiunta', text: 'Imposta una soglia di oro e Spark ti avvisa quando la raggiungi. Disattivato di default.', callout: 'Hai oro da spendere.' },
       { key: 'champ', title: 'Turno in champ select', text: 'Sei in un\'altra finestra mentre la lobby si riempie? Spark ti dice quando inizia il tuo ban o il tuo pick. Può anche fare hover sul tuo campione preferito, e il lock-in resta a te.', callout: 'Tocca a te pickare.' },
       { key: 'notices', title: 'Avvisi a schermo', text: 'Preferisci leggere? Brevi avvisi trasparenti ai clic ripetono ogni callout, nel punto che scegli, lontano dall\'HUD. Voce, avvisi o entrambi.', callout: 'Drago tra 60' },
     ],

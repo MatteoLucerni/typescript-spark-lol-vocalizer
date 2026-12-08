@@ -66,7 +66,7 @@ export default {
       { key: 'objectives', title: 'Objectives', text: 'Drache, Elder, Leerenlarven, Herold und Baron Nashor. Eine Minute Vorwarnung für Drache und Baron, eine Ansage beim Spawn und eine, wenn ein Team sie holt.', callout: 'Der Drache spawnt in einer Minute.' },
       { key: 'jungle', title: 'Jungle-Camps und Scuttle', text: 'Dein Red Buff, dein Blue Buff und beide Scuttle Crabs. Spark wartet, bis das Spiel das Camp als lebendig meldet, damit die Ansage zum echten Spawn passt.', callout: 'Dein Blue Buff ist gespawnt.' },
       { key: 'waves', title: 'Kanonenwellen', text: 'Ein Hinweis für jede Welle mit Kanonenvasall, nach den aktuellen Regeln getaktet. Du bestimmst, ab welcher Minute sie aufhören.', callout: 'Die Kanonenwelle kommt.' },
-      { key: 'gold', title: 'Gold zum Recallen', text: 'Lege einen Goldbetrag fest und Spark sagt dir, wann du ihn erreichst, damit du mit fertigem Item zurückgehst. Standardmäßig aus.', callout: 'Du hast Gold zum Ausgeben.' },
+      { key: 'gold', title: 'Goldschwelle erreicht', text: 'Lege einen Goldbetrag fest und Spark sagt dir, wann du ihn erreichst. Standardmäßig aus.', callout: 'Du hast Gold zum Ausgeben.' },
       { key: 'champ', title: 'Dein Zug in der Championauswahl', text: 'In einem anderen Fenster, während die Lobby voll wird? Spark sagt dir, wann dein Ban oder Pick beginnt. Es kann auch deinen Lieblingschampion anwählen, festlegen tust du selbst.', callout: 'Dein Pick ist dran.' },
       { key: 'notices', title: 'Bildschirmhinweise', text: 'Lieber lesen? Kurze, durchklickbare Hinweise zeigen jede Ansage an der Stelle, die du wählst, weg vom Spiel-HUD. Stimme, Hinweise oder beides.', callout: 'Drache in 60' },
     ],

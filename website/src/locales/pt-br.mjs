@@ -66,7 +66,7 @@ export default {
       { key: 'objectives', title: 'Objetivos', text: 'Dragão, Dragão Ancião, larvas do Vazio, Arauto e Barão. Aviso um minuto antes do Dragão e do Barão, quando nascem e quando qualquer time pega.', callout: 'O drag nasce em um minuto.' },
       { key: 'jungle', title: 'Acampamentos da selva e caranguejos', text: 'Seu red, seu blue e os dois caranguejos. O Spark espera o jogo marcar o acampamento como vivo, então o aviso bate com o nascimento real.', callout: 'Seu blue nasceu.' },
       { key: 'waves', title: 'Tropas de canhão', text: 'Um aviso para cada tropa com tropa de cerco, seguindo as regras atuais. Você escolhe o minuto em que os avisos param.', callout: 'A tropa de canhão está chegando.' },
-      { key: 'gold', title: 'Ouro para dar base', text: 'Defina um valor de ouro e o Spark avisa quando você chegar nele, para voltar com o item pronto. Desligado por padrão.', callout: 'Você tem ouro para gastar.' },
+      { key: 'gold', title: 'Limite de ouro atingido', text: 'Defina um valor de ouro e o Spark avisa quando você chegar nele. Desligado por padrão.', callout: 'Você tem ouro para gastar.' },
       { key: 'champ', title: 'Sua vez na seleção', text: 'Em outra janela enquanto o lobby enche? O Spark avisa quando começa seu ban ou seu pick. Ele também pode marcar seu campeão favorito, e quem confirma é você.', callout: 'Sua vez de pickar.' },
       { key: 'notices', title: 'Avisos na tela', text: 'Prefere ler? Avisos curtos que deixam o clique passar repetem cada aviso, no lugar que você escolher, longe da HUD do jogo. Voz, texto ou os dois.', callout: 'Dragão em 60' },
     ],

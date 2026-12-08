@@ -55,7 +55,7 @@ export const kDefaultSettings: Readonly<SparkSettings> = {
   cannonStopMinute: 20,
   gold: true,
   goldThreshold: 3000,
-  autoAccept: true,
+  autoAccept: false,
   champSelectTurn: true,
   champSelectHover: false,
   banFavorites: [],

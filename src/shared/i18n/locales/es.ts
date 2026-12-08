@@ -116,7 +116,7 @@ export const es: Messages = {
   'callout.cannonStopRange': '(de 1 a 60)',
   'callout.cannonStopLess': 'Reducir minuto de parada',
   'callout.cannonStopMore': 'Aumentar minuto de parada',
-  'callout.gold': 'Oro para volver a base',
+  'callout.gold': 'Umbral de oro alcanzado',
   'callout.goldCaption': 'Cuando alcanzas el umbral',
   'callout.goldThreshold': 'Umbral',
   'callout.goldThresholdRange': '(de {min} a {max})',

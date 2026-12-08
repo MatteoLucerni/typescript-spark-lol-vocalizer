@@ -116,7 +116,7 @@ export const de: Messages = {
   'callout.cannonStopRange': '(1 bis 60)',
   'callout.cannonStopLess': 'Aufhören nach verringern',
   'callout.cannonStopMore': 'Aufhören nach erhöhen',
-  'callout.gold': 'Gold für den Back',
+  'callout.gold': 'Goldschwelle erreicht',
   'callout.goldCaption': 'Wenn du die Schwelle erreichst',
   'callout.goldThreshold': 'Schwelle',
   'callout.goldThresholdRange': '({min} bis {max})',

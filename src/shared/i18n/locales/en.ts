@@ -114,7 +114,7 @@ export const en = {
   'callout.cannonStopRange': '(1 to 60)',
   'callout.cannonStopLess': 'Decrease stop after',
   'callout.cannonStopMore': 'Increase stop after',
-  'callout.gold': 'Gold to back',
+  'callout.gold': 'Gold threshold reached',
   'callout.goldCaption': 'When you reach the threshold',
   'callout.goldThreshold': 'Threshold',
   'callout.goldThresholdRange': '({min} to {max})',
