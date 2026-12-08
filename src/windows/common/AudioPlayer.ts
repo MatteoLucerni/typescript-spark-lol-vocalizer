@@ -1,5 +1,5 @@
 import type { AlertSound } from '../../shared/alerts';
-import { VoiceLanguage, kDefaultVoiceLanguage, voiceFilePaths } from '../../shared/voices';
+import { VoiceLanguage, kDefaultVoiceLanguage, voiceFilePaths, voiceKeyFor } from '../../shared/voices';
 
 export class AudioPlayer {
   private queue: AlertSound[] = [];
@@ -29,7 +29,8 @@ export class AudioPlayer {
       return;
     }
     this.playing = true;
-    this.playFirstAvailable(voiceFilePaths(this.language, next.filename), next);
+    const key = voiceKeyFor(next);
+    this.playFirstAvailable(key ? voiceFilePaths(this.language, key) : [], next);
   }
 
   private playFirstAvailable(paths: string[], sound: AlertSound): void {

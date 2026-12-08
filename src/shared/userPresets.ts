@@ -1,5 +1,5 @@
 import { kCalloutKeys, kPresets, PresetId } from './callouts';
-import type { SettingKey, SettingValue, SparkSettings } from './settings';
+import type { SettingKey, SparkSettings } from './settings';
 
 export interface UserPreset {
   id: string;
@@ -28,7 +28,7 @@ export function enabledCalloutKeys(settings: SparkSettings): SettingKey[] {
 }
 
 export function withCalloutKeys(settings: SparkSettings, keys: readonly SettingKey[]): SparkSettings {
-  const next = { ...settings } as Record<SettingKey, SettingValue>;
+  const next = { ...settings } as Record<SettingKey, unknown>;
   for (const key of kCalloutKeys) {
     next[key] = keys.includes(key);
   }

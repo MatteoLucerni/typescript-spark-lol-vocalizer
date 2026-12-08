@@ -49,6 +49,8 @@
       "voidgrubsSpawn": "Grubs are up.",
       "riftHeraldSpawn": "Herald is up.",
       "gold": "You have gold to spend.",
+      "banTurn": "Your turn to ban.",
+      "pickTurn": "Your turn to pick.",
       "muted": "Callouts muted.",
       "unmuted": "Callouts on."
     },
@@ -70,6 +72,8 @@
       "voidgrubsSpawn": "Le larve sono spawnate.",
       "riftHeraldSpawn": "È spawnato l'Herald.",
       "gold": "Hai oro da spendere.",
+      "banTurn": "Tocca a te bannare.",
+      "pickTurn": "Tocca a te pickare.",
       "muted": "Avvisi disattivati.",
       "unmuted": "Avvisi attivati."
     },
@@ -91,6 +95,8 @@
       "voidgrubsSpawn": "Las larvas han spawneado.",
       "riftHeraldSpawn": "El Heraldo ha spawneado.",
       "gold": "Tienes oro para gastar.",
+      "banTurn": "Te toca banear.",
+      "pickTurn": "Te toca pickear.",
       "muted": "Avisos desactivados.",
       "unmuted": "Avisos activados."
     },
@@ -112,6 +118,8 @@
       "voidgrubsSpawn": "Les larves sont pop.",
       "riftHeraldSpawn": "Le Héraut est pop.",
       "gold": "Tu as de l'or à dépenser.",
+      "banTurn": "C'est à toi de ban.",
+      "pickTurn": "C'est à toi de pick.",
       "muted": "Alertes coupées.",
       "unmuted": "Alertes activées."
     },
@@ -133,6 +141,8 @@
       "voidgrubsSpawn": "Die Grubs sind gespawnt.",
       "riftHeraldSpawn": "Der Herald ist gespawnt.",
       "gold": "Du hast Gold zum Ausgeben.",
+      "banTurn": "Dein Ban ist dran.",
+      "pickTurn": "Dein Pick ist dran.",
       "muted": "Ansagen aus.",
       "unmuted": "Ansagen an."
     },
@@ -154,6 +164,8 @@
       "voidgrubsSpawn": "As larvas nasceram.",
       "riftHeraldSpawn": "O Arauto nasceu.",
       "gold": "Você tem ouro para gastar.",
+      "banTurn": "Sua vez de banir.",
+      "pickTurn": "Sua vez de pickar.",
       "muted": "Alertas desativados.",
       "unmuted": "Alertas ativados."
     },
@@ -175,6 +187,8 @@
       "voidgrubsSpawn": "유충 젠됐습니다.",
       "riftHeraldSpawn": "전령 젠됐습니다.",
       "gold": "골드 충분합니다.",
+      "banTurn": "밴 차례입니다.",
+      "pickTurn": "픽 차례입니다.",
       "muted": "알림 꺼짐.",
       "unmuted": "알림 켜짐."
     }
@@ -191,7 +205,8 @@
       "spawna": "spˈaʊna",
       "Baron": "bˈɛron",
       "Spark": "spˈark",
-      "l'Herald": "lˈɛrald"
+      "l'Herald": "lˈɛrald",
+      "pickare": "pikkˈare"
     },
     "en": {},
     "es": {
@@ -199,11 +214,14 @@
       "spawnea": "espaʊnˈea",
       "bot": "bˈot",
       "top": "tˈop",
-      "Spark": "espˈark"
+      "Spark": "espˈark",
+      "pickear": "pikeˈaɾ"
     },
     "fr": {
       "drake": "dʁˈɛjk",
-      "Spark": "spˈaʁk"
+      "Spark": "spˈaʁk",
+      "ban": "bˈan",
+      "pick": "pˈik"
     },
     "de": {
       "gespawnt": "ɡəspˈɔːnt",
@@ -215,7 +233,9 @@
       "Bot-Scuttle": "bˈɔt skˈatəl",
       "Top-Scuttle": "tˈɔp skˈatəl",
       "Herald": "hˈɛrəlt",
-      "Spark": "ʃpˈaːɐk"
+      "Spark": "ʃpˈaːɐk",
+      "Ban": "bˈɛn",
+      "Pick": "pˈɪk"
     },
     "pt-BR": {
       "red": "xˈɛd",
@@ -224,7 +244,8 @@
       "bot": "bˈɔtʃi",
       "top": "tˈɔpi",
       "aronga": "aɾˈoŋɡa",
-      "Spark": "ispˈaʁki"
+      "Spark": "ispˈaʁki",
+      "pickar": "pikˈaɾ"
     }
   }
 }
