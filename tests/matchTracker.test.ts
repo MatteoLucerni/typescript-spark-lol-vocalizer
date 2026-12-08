@@ -116,6 +116,8 @@ describe('MatchTracker full match', () => {
       nextCannon: 450,
       gold: 1559,
       muted: true,
+      eventsAvailable: true,
     });
+    expect(tracker.snapshot(false, false).eventsAvailable).toBe(false);
   });
 });

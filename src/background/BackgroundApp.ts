@@ -1,6 +1,6 @@
 import { OWGameListener } from '@overwolf/overwolf-api-ts';
 import type { AlertKey } from '../shared/alerts';
-import { kHotkeys, kLeagueClassId, kWindowNames } from '../shared/constants';
+import { kHotkeys, kLeagueClassId, kWindowNames, WindowName } from '../shared/constants';
 import { IncomingMessage, onMessage, sendMessage } from '../shared/messages';
 import type { SparkSettings } from '../shared/settings';
 import { MatchTracker } from './match/MatchTracker';
@@ -10,12 +10,14 @@ import { LauncherService } from './services/LauncherService';
 import { SettingsStore } from './services/SettingsStore';
 import { WindowManager } from './services/WindowManager';
 
+const kSettingsListeners: readonly WindowName[] = [kWindowNames.desktop, kWindowNames.inGame, kWindowNames.notices];
+
 export class BackgroundApp {
   private readonly settingsStore = new SettingsStore();
-  private readonly alerts = new AlertDispatcher();
+  private readonly match = new MatchTracker(() => this.settingsStore.settings);
+  private readonly alerts = new AlertDispatcher(() => this.settingsStore.settings, () => this.match.currentClock);
   private readonly windows = new WindowManager();
   private readonly launcher = new LauncherService();
-  private readonly match = new MatchTracker(() => this.settingsStore.settings);
   private readonly gameEvents = new GameEventsService({
     onClock: clock => {
       this.play(this.match.onClock(clock));
@@ -40,6 +42,7 @@ export class BackgroundApp {
     overwolf.settings.hotkeys.onPressed.addListener(event => this.onHotkey(event));
     overwolf.extensions.onAppLaunchTriggered.addListener(event => this.onAppLaunchTriggered(event));
 
+    this.launcher.onClientStatus(running => sendMessage(kWindowNames.desktop, 'client_status', { leagueClient: running }));
     this.gameEvents.start();
     this.launcher.start();
     this.gameListener.start();
@@ -57,10 +60,26 @@ export class BackgroundApp {
 
   private applySettings(settings: SparkSettings): void {
     this.launcher.configure(settings.autoAccept, settings.autoAcceptDelay);
+    this.windows.setNoticesEnabled(settings.notices);
+  }
+
+  private saveSettings(raw: unknown, source: WindowName | null): void {
+    const settings = this.settingsStore.update(raw);
+    this.applySettings(settings);
+    for (const target of kSettingsListeners) {
+      if (target !== source) {
+        sendMessage(target, 'settings_state', settings);
+      }
+    }
   }
 
   private broadcastTimers(): void {
-    sendMessage(kWindowNames.inGame, 'timers_update', this.match.snapshot(this.alerts.muted));
+    sendMessage(kWindowNames.inGame, 'timers_update', this.match.snapshot(this.alerts.muted, this.gameEvents.available));
+  }
+
+  private toggleMute(): void {
+    this.alerts.toggleMute();
+    this.broadcastTimers();
   }
 
   private onMessage(message: IncomingMessage): void {
@@ -69,18 +88,33 @@ export class BackgroundApp {
         sendMessage(message.content.from, 'settings_state', this.settingsStore.settings);
         break;
       case 'settings_update':
-        this.applySettings(this.settingsStore.update(message.content));
+        this.saveSettings(message.content, null);
         break;
       case 'timers_request':
         this.broadcastTimers();
         break;
+      case 'mute_toggle':
+        this.toggleMute();
+        break;
+      case 'client_status_request':
+        sendMessage(message.content.from, 'client_status', { leagueClient: this.launcher.isClientRunning });
+        break;
+      case 'notice_preview':
+        sendMessage(kWindowNames.notices, 'show_notice', { text: 'Dragon in 60', priority: 3, category: 'objective' });
+        break;
     }
   }
 
-  private onHotkey(event: overwolf.settings.hotkeys.OnPressedEvent): void {
+  private async onHotkey(event: overwolf.settings.hotkeys.OnPressedEvent): Promise<void> {
     if (event.name === kHotkeys.mute) {
-      this.alerts.toggleMute();
-      this.broadcastTimers();
+      this.toggleMute();
+    } else if (event.name === kHotkeys.notices) {
+      const current = this.settingsStore.settings;
+      this.saveSettings({ ...current, notices: !current.notices }, null);
+    } else if (event.name === kHotkeys.placeNotices) {
+      if (await this.windows.openNoticesForPlacement()) {
+        sendMessage(kWindowNames.notices, 'notice_position_mode', { active: true });
+      }
     }
   }
 

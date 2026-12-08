@@ -134,7 +134,7 @@ export class MatchTracker {
     return this.goldTracker.update(gold, settings.goldThreshold) && settings.gold ? ['gold'] : [];
   }
 
-  public snapshot(muted: boolean): TimersSnapshot {
+  public snapshot(muted: boolean, eventsAvailable = true): TimersSnapshot {
     const settings = this.getSettings();
     const dragonAlive = this.jungle.isAlive('Dragon');
     const baronAlive = this.jungle.isAlive('Baron');
@@ -149,6 +149,7 @@ export class MatchTracker {
       nextCannon: settings.cannonWave ? this.cannon.next(this.clock, settings.cannonStopMinute * 60) : null,
       gold: this.goldTracker.gold,
       muted,
+      eventsAvailable,
     };
   }
 }

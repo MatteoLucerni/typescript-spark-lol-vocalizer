@@ -1,9 +1,13 @@
 import { AlertKey, kAlerts } from '../../shared/alerts';
+import { noticeFor } from '../../shared/callouts';
 import { kWindowNames } from '../../shared/constants';
 import { sendMessage } from '../../shared/messages';
+import type { SparkSettings } from '../../shared/settings';
 
 export class AlertDispatcher {
   private mutedValue = false;
+
+  constructor(private readonly getSettings: () => SparkSettings, private readonly getClock: () => number) {}
 
   public get muted(): boolean {
     return this.mutedValue;
@@ -25,7 +29,18 @@ export class AlertDispatcher {
     if (this.mutedValue && !force) {
       return;
     }
+    const settings = this.getSettings();
+    const notice = noticeFor(alert, settings);
     console.log(`Alert: ${alert}`);
-    sendMessage(kWindowNames.inGame, 'play_audio', kAlerts[alert]);
+    sendMessage(kWindowNames.inGame, 'callout', {
+      key: alert,
+      sound: kAlerts[alert],
+      notice,
+      voice: settings.voiceOutput || !settings.notices,
+      clock: this.getClock(),
+    });
+    if (notice) {
+      sendMessage(kWindowNames.notices, 'show_notice', notice);
+    }
   }
 }

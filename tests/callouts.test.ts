@@ -1,0 +1,115 @@
+import { describe, expect, it } from 'vitest';
+import { kAlerts } from '../src/shared/alerts';
+import {
+  applyPreset,
+  countEnabled,
+  detectPreset,
+  kCalloutGroups,
+  kCalloutKeys,
+  kCalloutNotices,
+  noticeFor,
+  resetCallouts,
+  toggleGroup,
+} from '../src/shared/callouts';
+import { kDefaultSettings, SparkSettings } from '../src/shared/settings';
+
+const defaults = (): SparkSettings => ({ ...kDefaultSettings });
+
+describe('callout notices', () => {
+  it('defines a notice entry for every alert', () => {
+    expect(Object.keys(kCalloutNotices).sort()).toEqual(Object.keys(kAlerts).sort());
+  });
+
+  it('keeps notice text short', () => {
+    for (const notice of Object.values(kCalloutNotices)) {
+      if (notice) {
+        expect(notice.text.split(' ').length).toBeLessThanOrEqual(3);
+      }
+    }
+  });
+
+  it('ranks objectives above waves and scuttles', () => {
+    expect(kCalloutNotices.baronOneMinute?.priority).toBeGreaterThan(kCalloutNotices.scuttleBotSpawn?.priority ?? 0);
+    expect(kCalloutNotices.dragonSpawn?.priority).toBeGreaterThan(kCalloutNotices.cannonWave?.priority ?? 0);
+  });
+
+  it('returns no notice when notices are off', () => {
+    expect(noticeFor('dragonSpawn', defaults())).toBeNull();
+  });
+
+  it('returns the notice when notices are on', () => {
+    expect(noticeFor('dragonSpawn', { ...defaults(), notices: true })?.text).toBe('Dragon up');
+  });
+
+  it('filters non objectives when objectives only is on', () => {
+    const settings = { ...defaults(), notices: true, noticeObjectivesOnly: true };
+    expect(noticeFor('cannonWave', settings)).toBeNull();
+    expect(noticeFor('baronSpawn', settings)).not.toBeNull();
+    expect(noticeFor('muted', settings)).not.toBeNull();
+  });
+
+  it('never shows a notice for the app ready sound', () => {
+    expect(noticeFor('appReady', { ...defaults(), notices: true })).toBeNull();
+  });
+});
+
+describe('presets', () => {
+  it('detects the default settings as standard', () => {
+    expect(detectPreset(defaults())).toBe('standard');
+  });
+
+  it('applies minimal', () => {
+    const settings = applyPreset(defaults(), 'minimal');
+    expect(countEnabled(settings)).toBe(2);
+    expect(settings.dragon).toBe(true);
+    expect(settings.baron).toBe(true);
+    expect(settings.cannonWave).toBe(false);
+    expect(detectPreset(settings)).toBe('minimal');
+  });
+
+  it('applies everything', () => {
+    const settings = applyPreset(defaults(), 'everything');
+    expect(countEnabled(settings)).toBe(kCalloutKeys.length);
+    expect(detectPreset(settings)).toBe('everything');
+  });
+
+  it('reports custom for other mixes', () => {
+    expect(detectPreset({ ...defaults(), scuttleTop: false })).toBe('custom');
+  });
+
+  it('leaves non callout settings untouched', () => {
+    const settings = applyPreset({ ...defaults(), volume: 40, notices: true }, 'minimal');
+    expect(settings.volume).toBe(40);
+    expect(settings.notices).toBe(true);
+  });
+});
+
+describe('groups', () => {
+  const jungle = kCalloutGroups.find(group => group.id === 'jungle');
+
+  it('covers every callout key once', () => {
+    const keys = kCalloutGroups.flatMap(group => group.keys);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(keys.length).toBe(11);
+  });
+
+  it('turns a partly enabled group off', () => {
+    const settings = toggleGroup({ ...defaults(), redBuff: false }, jungle!);
+    expect(countEnabled(settings, jungle!.keys)).toBe(0);
+  });
+
+  it('turns a disabled group fully on', () => {
+    const off = { ...defaults(), redBuff: false, blueBuff: false, enemyBuffs: false };
+    expect(countEnabled(toggleGroup(off, jungle!), jungle!.keys)).toBe(3);
+  });
+
+  it('resets callouts and their thresholds only', () => {
+    const changed = { ...applyPreset(defaults(), 'minimal'), cannonStopMinute: 9, goldThreshold: 500, volume: 10, autoAccept: false };
+    const reset = resetCallouts(changed, kDefaultSettings);
+    expect(detectPreset(reset)).toBe('standard');
+    expect(reset.cannonStopMinute).toBe(kDefaultSettings.cannonStopMinute);
+    expect(reset.goldThreshold).toBe(kDefaultSettings.goldThreshold);
+    expect(reset.volume).toBe(10);
+    expect(reset.autoAccept).toBe(false);
+  });
+});
