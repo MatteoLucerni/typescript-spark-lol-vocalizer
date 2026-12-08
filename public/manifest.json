@@ -8,10 +8,12 @@
     "minimum-overwolf-version": "0.160.0",
     "description": "Customizable voice alerts for League of Legends",
     "dock_button_title": "Spark",
-    "icon": "icons/IconMouseOver.png",
-    "icon_gray": "icons/IconMouseNormal.png",
-    "launcher_icon": "icons/desktop-icon.ico",
-    "window_icon": "icons/IconMouseOver.png"
+    "icon": "icons/icon.png",
+    "icon_gray": "icons/icon-gray.png",
+    "launcher_icon": "icons/spark.ico",
+    "window_icon": "icons/icon.png",
+    "splash_image": "icons/icon.png",
+    "tray_icon": "icons/spark.ico"
   },
   "permissions": [
     "Hotkeys",

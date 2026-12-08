@@ -19,6 +19,7 @@ export class BackgroundApp {
   private readonly match = new MatchTracker(() => this.settingsStore.settings);
   private readonly alerts = new AlertDispatcher(() => this.settingsStore.settings, () => this.match.currentClock);
   private readonly windows = new WindowManager();
+  private noticePlacementPending = false;
   private readonly launcher = new LauncherService();
   private readonly champSelectPlayer = new AudioPlayer();
   private readonly gameEvents = new GameEventsService({
@@ -99,9 +100,13 @@ export class BackgroundApp {
     switch (message.id) {
       case 'settings_request':
         sendMessage(message.content.from, 'settings_state', this.settingsStore.settings);
+        if (message.content.from === kWindowNames.notices && this.noticePlacementPending) {
+          this.noticePlacementPending = false;
+          sendMessage(kWindowNames.notices, 'notice_position_mode', { active: true });
+        }
         break;
       case 'settings_update':
-        this.saveSettings(message.content, null);
+        this.saveSettings(message.content.settings, message.content.from);
         break;
       case 'timers_request':
         this.broadcastTimers();
@@ -125,9 +130,11 @@ export class BackgroundApp {
       const current = this.settingsStore.settings;
       this.saveSettings({ ...current, notices: !current.notices }, null);
     } else if (event.name === kHotkeys.placeNotices) {
-      if (await this.windows.openNoticesForPlacement()) {
+      const notices = await this.windows.openNoticesForPlacement();
+      if (notices === 'open') {
         sendMessage(kWindowNames.notices, 'notice_position_mode', { active: true });
       }
+      this.noticePlacementPending = notices === 'opening';
     }
   }
 
@@ -136,6 +143,7 @@ export class BackgroundApp {
       return;
     }
     if (!info.isRunning) {
+      this.noticePlacementPending = false;
       this.match.reset();
       this.gameEvents.markGameEnded();
     } else {

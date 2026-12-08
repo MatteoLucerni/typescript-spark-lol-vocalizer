@@ -42,7 +42,7 @@ export interface MessageMap {
   timers_update: TimersSnapshot;
   settings_state: SparkSettings;
   settings_request: { from: WindowName };
-  settings_update: SparkSettings;
+  settings_update: { from: WindowName; settings: SparkSettings };
   timers_request: { from: WindowName };
 }
 

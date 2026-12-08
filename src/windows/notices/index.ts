@@ -65,6 +65,7 @@ class NoticesWindow {
       this.windowId = result.window.id;
       this.fitToGame();
       this.setPassThrough(true);
+      sendMessage(kWindowNames.background, 'settings_request', { from: kWindowNames.notices });
     });
     onMessage(message => {
       if (message.id === 'settings_state') {
@@ -75,7 +76,6 @@ class NoticesWindow {
         this.setPlacing(message.content.active);
       }
     });
-    sendMessage(kWindowNames.background, 'settings_request', { from: kWindowNames.notices });
     window.addEventListener('resize', () => this.loadAnchor());
     this.bindPlacement();
     this.loadAnchor();
