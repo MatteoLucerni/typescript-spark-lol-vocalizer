@@ -31,55 +31,113 @@
 
   <!-- --------------------------------- Main -------------------------------- -->
   <main>
-    <!-- Switch per abilitare/disabilitare gli alert -->
-    <div class="switch-container">
-      <h2 class="fw-bold fs-3">Alerts Settings</h2>
-      <div class="switch-section">
-        <h6 class="switch-section-title">Jungle</h6>
-        <div class="form-check form-switch">
-          <input class="form-check-input" type="checkbox" role="switch" id="toggleRedBuff" checked>
-          <label class="form-check-label" for="toggleRedBuff">Red Buff</label>
-        </div>
-        <div class="form-check form-switch">
-          <input class="form-check-input" type="checkbox" role="switch" id="toggleBlueBuff" checked>
-          <label class="form-check-label" for="toggleBlueBuff">Blue Buff</label>
-        </div>
-        <div class="form-check form-switch">
-          <input class="form-check-input" type="checkbox" role="switch" id="toggleScuttleBot" checked>
-          <label class="form-check-label" for="toggleScuttleBot">Scuttle Bot</label>
-        </div>
-        <div class="form-check form-switch">
-          <input class="form-check-input" type="checkbox" role="switch" id="toggleScuttleTop" checked>
-          <label class="form-check-label" for="toggleScuttleTop">Scuttle Top</label>
-        </div>
-      </div>
-      <div class="switch-section mt-4">
-        <h6 class="switch-section-title">Wave</h6>
-        <div class="form-check form-switch">
-          <input class="form-check-input" type="checkbox" role="switch" id="toggleCannonWave" checked>
-          <label class="form-check-label" for="toggleCannonWave">Cannon Wave</label>
-        </div>
-      </div>
-      <!-- Volume Slider -->
-      <div class="switch-section mt-4 volume-control row align-items-center">
-        <div class="col-9">
-          <h6 class="switch-section-title">Volume</h6>
-          <input type="range" class="form-range" id="volumeSlider" min="0" max="100" value="50">
-          <div class="text-center">
-            <span id="volumeValue">50</span><span class="percentage-symbol">%</span>
+    <div class="ingame-layout">
+      <div class="switch-container">
+        <h2 class="fw-bold fs-3">Alerts Settings</h2>
+        <div class="settings-grid">
+          <div class="settings-column">
+        <div class="switch-section">
+          <h6 class="switch-section-title">Jungle</h6>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="setting-redBuff" data-setting="redBuff" checked>
+            <label class="form-check-label" for="setting-redBuff">Red Buff</label>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="setting-blueBuff" data-setting="blueBuff" checked>
+            <label class="form-check-label" for="setting-blueBuff">Blue Buff</label>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="setting-enemyBuffs" data-setting="enemyBuffs" checked>
+            <label class="form-check-label" for="setting-enemyBuffs">Enemy buffs too</label>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="setting-scuttleBot" data-setting="scuttleBot" checked>
+            <label class="form-check-label" for="setting-scuttleBot">Scuttle Bot</label>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="setting-scuttleTop" data-setting="scuttleTop" checked>
+            <label class="form-check-label" for="setting-scuttleTop">Scuttle Top</label>
           </div>
         </div>
-        <!-- Test Audio Button -->
-        <div class="audio-test-button col-3">
-          <button id="testAudioButton" class="btn btn-light" title="Test Audio">
-            <i class="bi bi-play-fill"></i>
-          </button>
+        <div class="switch-section">
+          <h6 class="switch-section-title">Wave</h6>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="setting-cannonWave" data-setting="cannonWave" checked>
+            <label class="form-check-label" for="setting-cannonWave">Cannon Wave</label>
+          </div>
+          <div class="setting-number">
+            <label for="setting-cannonStopMinute">Stop after</label>
+            <input type="number" class="form-control form-control-sm" id="setting-cannonStopMinute" data-setting="cannonStopMinute" min="1" max="60" value="20">
+            <span class="setting-unit">min</span>
+          </div>
         </div>
+          </div>
+          <div class="settings-column">
+        <div class="switch-section">
+          <h6 class="switch-section-title">Objectives</h6>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="setting-dragon" data-setting="dragon" checked>
+            <label class="form-check-label" for="setting-dragon">Dragon and Elder</label>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="setting-voidgrubs" data-setting="voidgrubs" checked>
+            <label class="form-check-label" for="setting-voidgrubs">Voidgrubs</label>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="setting-riftHerald" data-setting="riftHerald" checked>
+            <label class="form-check-label" for="setting-riftHerald">Rift Herald</label>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="setting-baron" data-setting="baron" checked>
+            <label class="form-check-label" for="setting-baron">Baron Nashor</label>
+          </div>
+        </div>
+        <div class="switch-section">
+          <h6 class="switch-section-title">Economy</h6>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="setting-gold" data-setting="gold">
+            <label class="form-check-label" for="setting-gold">Gold alert</label>
+          </div>
+          <div class="setting-number">
+            <label for="setting-goldThreshold">Threshold</label>
+            <input type="number" class="form-control form-control-sm" id="setting-goldThreshold" data-setting="goldThreshold" min="100" max="10000" value="2000">
+            <span class="setting-unit">gold</span>
+          </div>
+        </div>
+          </div>
+        </div>
+        <div class="switch-section volume-control row align-items-center">
+          <div class="col-8">
+            <h6 class="switch-section-title">Volume</h6>
+            <input type="range" class="form-range" id="volumeSlider" data-setting="volume" min="0" max="100" value="100">
+            <div class="text-center">
+              <span data-setting-value="volume">100</span><span class="percentage-symbol">%</span>
+            </div>
+          </div>
+          <div class="audio-test-button col-4">
+            <button id="testAudioButton" class="btn btn-light" title="Test Audio">
+              <i class="bi bi-play-fill"></i>
+            </button>
+          </div>
+        </div>
+        <div class="voice-test">
+          <button id="testVoiceButton" class="btn btn-sm btn-outline-light" title="Test synthesized voice">Test voice for new alerts</button>
+        </div>
+        <p class="hotkey-hint">Mute all alerts with <strong>Ctrl+Shift+M</strong>. You can change it in the Overwolf hotkey settings.</p>
+      </div>
+      <div class="timers-panel">
+        <h2 class="fw-bold fs-3">Live Timers</h2>
+        <table class="timers-table">
+          <tr><th>Game time</th><td id="timerClock">-</td></tr>
+          <tr><th>Your side</th><td id="timerTeam">-</td></tr>
+          <tr><th id="timerDragonLabel">Dragon</th><td id="timerDragon">-</td></tr>
+          <tr><th>Baron Nashor</th><td id="timerBaron">-</td></tr>
+          <tr><th>Next cannon</th><td id="timerCannon">-</td></tr>
+          <tr><th>Gold</th><td id="timerGold">-</td></tr>
+          <tr><th>Alerts</th><td id="timerMuted">On</td></tr>
+        </table>
       </div>
     </div>
-
-
-
   </main>
 
 </body>

@@ -28,10 +28,14 @@ function getAuthPortFromLaunchersInfo(callback) {
   });
 }
 
-export function acceptReadyCheck(delayInSeconds = 5) {
+export function acceptReadyCheck(delayInSeconds = 5, shouldAccept: () => boolean = () => true) {
   const delayInMilliseconds = delayInSeconds * 1000;
 
   setTimeout(() => {
+    if (!shouldAccept()) {
+      console.log('ReadyCheck non più attivo o auto-accept disattivato, salto.');
+      return;
+    }
     getAuthPortFromLaunchersInfo((appPort, encodedAuth) => {
           // Prepare the request options for the ReadyCheck accept
           const url = `https://127.0.0.1:${appPort}/lol-matchmaking/v1/ready-check/accept`;

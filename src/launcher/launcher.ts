@@ -1,13 +1,6 @@
-import {
-    OWGameListener,
-    OWWindow
-  } from '@overwolf/overwolf-api-ts';
-
 import { acceptReadyCheck } from './autoaccept';
 
-  export const kGameClassIds = [
-    5426 // League of Legends class ID
-  ]; 
+  const kLauncherClassId = 10902;
 
   export function delay(ms: number): Promise<void> {
     return new Promise(resolve => setTimeout(resolve, ms));
@@ -15,10 +8,11 @@ import { acceptReadyCheck } from './autoaccept';
   
   export class LauncherController {
     private static _instance: LauncherController;
-    private _windows: Record<string, OWWindow> = {};
-    private _gameListener: OWGameListener;
 
     private autoAcceptEnabled = true;
+    private autoAcceptDelaySeconds = 5;
+    private currentPhase: string | null = null;
+    private running = false;
   
     private constructor() {
       console.trace('lc constructor called');
@@ -32,24 +26,18 @@ import { acceptReadyCheck } from './autoaccept';
       return LauncherController._instance;
     }
 
-    public setAutoAccept(status: boolean) {
-      console.log(`status: ${status}`);
+    public setAutoAccept(status: boolean, delaySeconds: number) {
       this.autoAcceptEnabled = status;
+      this.autoAcceptDelaySeconds = delaySeconds;
     }
 
-    private async setRequiredFeaturesWithRetry(requiredFeatures: string[], maxRetries: number = 100, delayMs: number = 3000): Promise<void> {
-        for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    private async setRequiredFeaturesWithRetry(requiredFeatures: string[], delayMs: number = 5000): Promise<void> {
+        while (true) {
           try {
             await this.setRequiredFeatures(requiredFeatures);
             console.log('Features richieste impostate con successo:', requiredFeatures);
-            return; // Esce dalla funzione se ha successo
+            return;
           } catch (error) {
-            console.error(`Tentativo ${attempt}: Errore nell'impostare le features richieste:`, error);
-            if (attempt === maxRetries) {
-              console.error('Numero massimo di tentativi raggiunto. Le features non sono state impostate correttamente.');
-              throw error; // Rilancia l'errore dopo il massimo dei tentativi
-            }
-            // Attende prima del prossimo tentativo
             await delay(delayMs);
           }
         }
@@ -57,7 +45,7 @@ import { acceptReadyCheck } from './autoaccept';
     
       private setRequiredFeatures(requiredFeatures: string[]): Promise<void> {
         return new Promise((resolve, reject) => {
-        overwolf.games.launchers.events.setRequiredFeatures(10902, requiredFeatures, (result) => {
+        overwolf.games.launchers.events.setRequiredFeatures(kLauncherClassId, requiredFeatures, (result) => {
             if (result.success) {
                 resolve();
               } else {
@@ -69,33 +57,32 @@ import { acceptReadyCheck } from './autoaccept';
     
   
     public async run() {
-        overwolf.games.launchers.events.getInfo(10902, (result) => {
-            console.log(result);
-        })
-
-        await this.setRequiredFeaturesWithRetry(['game_info', 'game_flow', 'lobby_info']);
+        if (this.running) {
+          return;
+        }
+        this.running = true;
 
         overwolf.games.launchers.events.onInfoUpdates.addListener((info) => {
-            console.log("Launcher info updated:", info);
-
             if (info && info.info && info.info.game_flow) {
-                // Extract the "phase" information from the "game_flow"
                 const gameFlowPhase = info.info.game_flow.phase;
-            
-                // Check if the phase is "ReadyCheck"
-                if (gameFlowPhase === "ReadyCheck" && this.autoAcceptEnabled) {
-                  // Add your custom logic here
-                  console.log("Game is in ReadyCheck phase!");
+                this.currentPhase = gameFlowPhase;
 
-                  acceptReadyCheck();
+                if (gameFlowPhase === "ReadyCheck" && this.autoAcceptEnabled) {
+                  console.log("Game is in ReadyCheck phase!");
+                  acceptReadyCheck(this.autoAcceptDelaySeconds, () => this.autoAcceptEnabled && this.currentPhase === "ReadyCheck");
                }
             }
         });
-        
-        overwolf.games.launchers.events.onNewEvents.addListener((event) => {
-            console.log("New launcher event:", event);
+
+        overwolf.games.launchers.onTerminated.addListener(() => {
+            this.currentPhase = null;
         });
+
+        overwolf.games.launchers.onLaunched.addListener(() => {
+            this.setRequiredFeaturesWithRetry(['game_info', 'game_flow', 'lobby_info']);
+        });
+
+        await this.setRequiredFeaturesWithRetry(['game_info', 'game_flow', 'lobby_info']);
     }
 
   }
-  

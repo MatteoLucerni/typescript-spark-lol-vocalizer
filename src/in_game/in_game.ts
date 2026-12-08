@@ -1,61 +1,43 @@
 // in_game/in_game.ts
 
-import {
-  OWGames,
-  OWGamesEvents,
-  OWHotkeys
-} from "@overwolf/overwolf-api-ts";
-
 import { AppWindow } from "../AppWindow";
-import { kHotkeys, kWindowNames, kGamesFeatures } from "../consts";
-import { SettingsManager } from "../utils/SettingsManager";
+import { kWindowNames } from "../consts";
+import { SettingsForm } from "../utils/SettingsForm";
+import type { ObjectiveTimers as TimersMessage } from "../background/controllers/GameEventHandlers";
+import type { AlertSound as AudioMessage } from "../background/utils/speech";
 
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 
-// Gestione della coda audio
-let audioQueue: string[] = [];
-let isPlaying: boolean = false;
-let audioVolume: number = 0.5;
+function formatClock(seconds: number): string {
+  const safe = Math.max(0, Math.floor(seconds));
+  const minutes = Math.floor(safe / 60);
+  const rest = safe % 60;
+  return `${minutes}:${rest < 10 ? '0' : ''}${rest}`;
+}
 
 class InGame extends AppWindow {
   private static _instance: InGame;
-  private static count: number = 0;
-  private _gameEventsListener: OWGamesEvents;
-  private _eventsLog: HTMLElement;
-  private _infoLog: HTMLElement;
-  private toggleRedBuff: HTMLInputElement;
-  private toggleBlueBuff: HTMLInputElement;
-  private toggleScuttleBot: HTMLInputElement;
-  private toggleScuttleTop: HTMLInputElement;
-  private toggleCannonWave: HTMLInputElement;
-  private volumeSlider: HTMLInputElement;
-  private volumeValue: HTMLElement;
+  private form: SettingsForm;
+  private audioQueue: AudioMessage[] = [];
+  private isPlaying = false;
+  private audioVolume = 1;
 
   private constructor() {
     super(kWindowNames.inGame);
 
-    console.trace('InGame constructor called');
-    console.log(InGame.count);
-    if (InGame.count === 1) {
-      throw new Error('Trace InGame constructor');
-    }
-    InGame.count += 1;
+    this.form = new SettingsForm(settings => {
+      this.audioVolume = settings.volume / 100;
+    });
+    this.form.init();
 
-    this._eventsLog = document.getElementById('eventsLog');
-    this._infoLog = document.getElementById('infoLog');
+    document.getElementById('testAudioButton').addEventListener('click', () => {
+      this.enqueueAudio({ filename: 'window-loaded.mp3', text: 'Spark ready' });
+    });
 
-    // Gestione degli switch di alert
-    this.toggleRedBuff = document.getElementById("toggleRedBuff") as HTMLInputElement;
-    this.toggleBlueBuff = document.getElementById("toggleBlueBuff") as HTMLInputElement;
-    this.toggleScuttleBot = document.getElementById("toggleScuttleBot") as HTMLInputElement;
-    this.toggleScuttleTop = document.getElementById("toggleScuttleTop") as HTMLInputElement; 
-    this.toggleCannonWave = document.getElementById("toggleCannonWave") as HTMLInputElement;
-    this.volumeSlider = document.getElementById('volumeSlider') as HTMLInputElement;
-    this.volumeValue = document.getElementById('volumeValue');
-
-    this.addListeners();
-    this.loadSettings();
+    document.getElementById('testVoiceButton').addEventListener('click', () => {
+      this.enqueueAudio({ text: 'Voidgrubs spawned' });
+    });
   }
 
   public static instance() {
@@ -66,164 +48,111 @@ class InGame extends AppWindow {
     return this._instance;
   }
 
-  // Funzione per aggiungere un audio alla coda
-  private enqueueAudio(filename: string) {
-    audioQueue.push(filename);
-    if (!isPlaying) {
+  private enqueueAudio(message: AudioMessage) {
+    this.audioQueue.push(message);
+    if (!this.isPlaying) {
       this.playNextAudio();
-   }
+    }
   }
 
-  // Funzione per riprodurre il prossimo audio nella coda
-  public playNextAudio() {
-    if (audioQueue.length === 0) {
-      isPlaying = false;
+  private playNextAudio() {
+    const next = this.audioQueue.shift();
+    if (!next) {
+      this.isPlaying = false;
       return;
     }
+    this.isPlaying = true;
 
-    isPlaying = true;
-    const filename = audioQueue.shift();
+    if (next.filename) {
+      this.playFile(next);
+    } else {
+      this.speak(next.text);
+    }
+  }
 
-    const audio = new Audio(`assets/${filename}`);
-    console.log(`volume: ${audioVolume}`);
-    audio.volume = audioVolume;
+  private playFile(message: AudioMessage) {
+    const audio = new Audio(`assets/${message.filename}`);
+    audio.volume = this.audioVolume;
 
-    audio.play().then(() => {
-      console.log(`Audio ${filename} riprodotto con successo`);
-    }).catch((error) => {
-      console.error(`Errore nella riproduzione dell'audio ${filename}:`, error);
-      isPlaying = false;
-      this.playNextAudio();
-    });
+    let finished = false;
+    const fallback = (error: unknown) => {
+      if (finished) {
+        return;
+      }
+      finished = true;
+      console.warn(`Audio ${message.filename} non disponibile, uso la sintesi vocale:`, error);
+      this.speak(message.text);
+    };
 
     audio.onended = () => {
-      isPlaying = false;
+      if (finished) {
+        return;
+      }
+      finished = true;
       this.playNextAudio();
     };
-
-    audio.onerror = (error) => {
-      console.error(`Errore nella riproduzione dell'audio ${filename}:`, error);
-      isPlaying = false;
-      this.playNextAudio();
-    };
+    audio.onerror = fallback;
+    audio.play().catch(fallback);
   }
 
-  public async run() {
-    // **Aggiungi questo listener per ricevere i messaggi dal background script**
+  private speak(text: string) {
+    if (!('speechSynthesis' in window)) {
+      console.error(`Sintesi vocale non disponibile, avviso perso: ${text}`);
+      this.playNextAudio();
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    utterance.volume = this.audioVolume;
+    utterance.onend = () => this.playNextAudio();
+    utterance.onerror = (event) => {
+      console.error(`Errore nella sintesi vocale per "${text}":`, event.error);
+      this.playNextAudio();
+    };
+    window.speechSynthesis.speak(utterance);
+  }
+
+  private renderTimers(timers: TimersMessage) {
+    const set = (id: string, value: string) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.textContent = value;
+      }
+    };
+    const countdown = (target: number | null, alive: boolean) => {
+      if (alive) {
+        return 'Alive';
+      }
+      if (target === null) {
+        return '-';
+      }
+      const remaining = target - timers.clock;
+      return remaining > 0 ? `${formatClock(target)} (in ${formatClock(remaining)})` : formatClock(target);
+    };
+
+    set('timerClock', formatClock(timers.clock));
+    set('timerTeam', timers.team === 'ORDER' ? 'Blue side' : timers.team === 'CHAOS' ? 'Red side' : '-');
+    set('timerDragonLabel', timers.nextDragonIsElder ? 'Elder Dragon' : 'Dragon');
+    set('timerDragon', countdown(timers.nextDragon, timers.dragonAlive));
+    set('timerBaron', countdown(timers.nextBaron, timers.baronAlive));
+    set('timerCannon', countdown(timers.nextCannon, false));
+    set('timerGold', timers.gold === null ? '-' : String(Math.floor(timers.gold)));
+    set('timerMuted', timers.muted ? 'Muted' : 'On');
+  }
+
+  public run() {
     overwolf.windows.onMessageReceived.addListener((event) => {
       if (event.id === "play_audio") {
-        const audioMessage = event.content as { filename: string };
-        if (audioMessage && audioMessage.filename) {
-          console.log(`Messaggio ricevuto per riprodurre audio: ${audioMessage.filename}`);
-          this.enqueueAudio(audioMessage.filename);
+        const audioMessage = event.content as AudioMessage;
+        if (audioMessage && (audioMessage.filename || audioMessage.text)) {
+          this.enqueueAudio(audioMessage);
         }
-      } else {
-        console.log(`Messaggio non gestito: ${event.id}`);
+      } else if (event.id === "timers_update") {
+        this.renderTimers(event.content as TimersMessage);
       }
     });
-  }
 
-  // Funzione per caricare le impostazioni dagli switch usando SettingsManager
-  private loadSettings() {
-    const settingsManager = SettingsManager.instance();
-    settingsManager.loadSettings((parsedSettings) => {
-      this.toggleRedBuff.checked = parsedSettings.redBuff;
-      this.toggleBlueBuff.checked = parsedSettings.blueBuff;
-      this.toggleScuttleBot.checked = parsedSettings.scuttleBot;
-      this.toggleScuttleTop.checked = parsedSettings.scuttleTop;
-      this.toggleCannonWave.checked = parsedSettings.cannonWave;
-      this.volumeSlider.value = parsedSettings.volume;
-      this.volumeValue.textContent = parsedSettings.volume;
-
-      // Dispatch change events per assicurare che eventuali listener siano triggerati
-      const changeEvent = new Event('change');
-      this.toggleRedBuff.dispatchEvent(changeEvent);
-      this.toggleBlueBuff.dispatchEvent(changeEvent);
-      this.toggleScuttleBot.dispatchEvent(changeEvent);
-      this.toggleScuttleTop.dispatchEvent(changeEvent);
-      this.toggleCannonWave.dispatchEvent(changeEvent);
-      this.volumeSlider.dispatchEvent(changeEvent);
-
-      console.log("Impostazioni caricate correttamente.");
-    });
-  }
-
-  private saveSettings() {
-    const settingsManager = SettingsManager.instance();
-    const settings = {
-      redBuff: this.toggleRedBuff.checked,
-      blueBuff: this.toggleBlueBuff.checked,
-      scuttleBot: this.toggleScuttleBot.checked,
-      scuttleTop: this.toggleScuttleTop.checked,
-      cannonWave: this.toggleCannonWave.checked,
-      volume: this.volumeSlider.value,
-    };
-    settingsManager.saveSettings(settings);
-  }
-
-  private sendToggleMessage(id: string, enabled: boolean) {
-    overwolf.windows.sendMessage(
-      "background", // Nome della finestra di destinazione
-      id,           // messageId
-      { enabled: enabled }, // messageContent
-      (result) => {         // callback
-        if (result.success) {
-          console.log(`Messaggio ${id} inviato con successo`);
-        } else {
-          console.error(`Errore nell'invio del messaggio ${id}:`, result.error);
-        }
-      }
-    );
-  }
-
-  private addListeners() {
-    // Aggiungi event listener per ogni switch
-    this.toggleRedBuff.addEventListener("change", () => {
-      this.sendToggleMessage("toggle_red_buff", this.toggleRedBuff.checked);
-      this.saveSettings();
-    });
-
-    this.toggleBlueBuff.addEventListener("change", () => {
-      this.sendToggleMessage("toggle_blue_buff", this.toggleBlueBuff.checked);
-      this.saveSettings();
-    });
-
-    this.toggleScuttleBot.addEventListener("change", () => {
-      this.sendToggleMessage("toggle_scuttle_bot", this.toggleScuttleBot.checked);
-      this.saveSettings();
-    });
-
-    this.toggleScuttleTop.addEventListener("change", () => {
-      this.sendToggleMessage("toggle_scuttle_top", this.toggleScuttleTop.checked);
-      this.saveSettings();
-    });
-
-    this.toggleCannonWave.addEventListener("change", () => {
-      this.sendToggleMessage("toggle_cannon_wave", this.toggleCannonWave.checked);
-      this.saveSettings();
-    });
-
-    this.volumeSlider.addEventListener('input', () => {
-      const volume = this.volumeSlider.value;
-      this.volumeValue.textContent = volume; // Update the display next to the slider
-
-      // set the value in-app
-      audioVolume = parseInt(volume) / 100;
-      this.saveSettings();
-    });
-
-    document.getElementById('testAudioButton').addEventListener('click', () => {
-      const audio = new Audio('assets/window-loaded.mp3');
-
-      const volume = this.volumeSlider.value;
-      this.volumeValue.textContent = volume; // Update the display next to the slider
-
-      // set the value in-app
-      audioVolume = parseInt(volume) / 100;
-      audio.volume = audioVolume;
-      console.log(`testing with volume: ${audioVolume}`);
-      audio.play();
-    });
+    overwolf.windows.sendMessage('background', 'request_timers', {}, () => {});
   }
 }
 

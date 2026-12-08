@@ -7,15 +7,20 @@ import {
 } from '@overwolf/overwolf-api-ts';
 
 import { kWindowNames, kGameClassIds } from '../utils/consts';
-import { playAudio } from '../utils/speech';
+import { playAudio, kAlerts, setMuted, isMuted } from '../utils/speech';
 import { getTeamByRiotId, delay } from '../utils/utils';
 import { GameEventHandlers } from './GameEventHandlers';
+import { LauncherController } from '../../launcher/launcher';
+import { SettingsManager, SparkSettings, kDefaultSettings, kSettingsChangedMessage } from '../../utils/SettingsManager';
 
 import RunningGameInfo = overwolf.games.RunningGameInfo;
 import AppLaunchTriggeredEvent = overwolf.extensions.AppLaunchTriggeredEvent;
 
 interface ExtendedInfoUpdate2 extends overwolf.games.events.InfoUpdates2Event {
   jungle_camps?: {
+    [key: string]: any;
+  };
+  game_info?: {
     [key: string]: any;
   };
   live_client_data?: {
@@ -31,29 +36,16 @@ export class BackgroundController {
   private _windows: Record<string, OWWindow> = {};
   private _gameListener: OWGameListener;
 
-  // Variabili di stato
-  public isDragonSpawned = false;
-
-  // Variabili per il timer del Drago
-  public nextDragonSpawnTime: number = 300; // Il Drago spawna inizialmente a 5 minuti
-  public lastDragonKillTime: number | null = null;
-  public alertSentForNextDragon: boolean = false;
   public lastMatchClockTime: number = 0;
 
   public team: string | null = null;
   public riotId: string | null = null;
   public players: any[] = [];
 
-  // Stato degli alert (di default tutti abilitati)
-  public alertsEnabled = {
-    redBuff: true,
-    blueBuff: true,
-    scuttleBot: true,
-    scuttleTop: true,
-    cannonWave: true,
-  };
+  public settings: SparkSettings = { ...kDefaultSettings };
 
   private gameEventHandlers: GameEventHandlers;
+  private launcherController: LauncherController = LauncherController.instance();
 
   private constructor() {
     this._windows[kWindowNames.desktop] = new OWWindow(kWindowNames.desktop);
@@ -70,6 +62,8 @@ export class BackgroundController {
 
     // Aggiungi il listener per i messaggi dalla finestra in-game
     overwolf.windows.onMessageReceived.addListener(this.onMessageReceived.bind(this));
+
+    overwolf.settings.hotkeys.onPressed.addListener(this.onHotkeyPressed.bind(this));
   }
 
   public static instance(): BackgroundController {
@@ -84,6 +78,9 @@ export class BackgroundController {
     // Inizializza GameEventHandlers e passa il riferimento a this
     this.gameEventHandlers = new GameEventHandlers(BackgroundController.instance());
     this._gameListener.start();
+
+    await this.loadSettings();
+    this.launcherController.run();
 
     const currWindowName = (await this.isSupportedGameRunning())
       ? kWindowNames.inGame
@@ -126,10 +123,42 @@ export class BackgroundController {
 
     if (currWindowName === kWindowNames.inGame) {
       setTimeout(() => {
-        playAudio("window-loaded.mp3");
+        playAudio(kAlerts.windowLoaded);
         console.log("Messaggio di avvio applicazione inviato.");
       }, 1000);
     }
+  }
+
+  private loadSettings(): Promise<void> {
+    return new Promise(resolve => {
+      SettingsManager.instance().loadSettings(settings => {
+        this.applySettings(settings);
+        resolve();
+      });
+    });
+  }
+
+  private applySettings(settings: SparkSettings) {
+    this.settings = SettingsManager.normalize(settings);
+    this.launcherController.setAutoAccept(this.settings.autoAccept, this.settings.autoAcceptDelay);
+    console.log('Impostazioni applicate:', this.settings);
+  }
+
+  private onHotkeyPressed(event: overwolf.settings.hotkeys.OnPressedEvent) {
+    if (event.name !== 'spark_mute') {
+      return;
+    }
+    setMuted(!isMuted());
+    console.log(`Avvisi ${isMuted() ? 'silenziati' : 'riattivati'}`);
+    playAudio({ text: isMuted() ? 'Spark muted' : 'Spark unmuted' }, true);
+    this.sendTimers();
+  }
+
+  private sendTimers() {
+    if (!this.gameEventHandlers) {
+      return;
+    }
+    overwolf.windows.sendMessage('in_game', 'timers_update', this.gameEventHandlers.getTimers(isMuted()), () => {});
   }
 
   private async setRequiredFeaturesWithRetry(requiredFeatures: string[], delayMs: number = 5000): Promise<void> {
@@ -174,8 +203,8 @@ export class BackgroundController {
           this.resetMatchState();
         }
         this.lastMatchClockTime = clock;
-        this.gameEventHandlers.checkDragonRespawnTimer(this.lastMatchClockTime);
-        this.gameEventHandlers.handleCannonWaveTimings(this.lastMatchClockTime);
+        this.gameEventHandlers.onClockTick(clock);
+        this.sendTimers();
       }
       this.gameEventHandlers.handleGameEvent(event);
     });
@@ -189,6 +218,10 @@ export class BackgroundController {
     // Gestione degli aggiornamenti di jungle_camps
     if (info?.jungle_camps) {
       this.gameEventHandlers.handleJungleCampsInfoUpdate(info.jungle_camps);
+    }
+
+    if (info?.game_info?.gold !== undefined) {
+      this.gameEventHandlers.handleGoldInfoUpdate(info.game_info.gold);
     }
 
     if (info?.live_client_data?.active_player) {
@@ -228,10 +261,6 @@ export class BackgroundController {
   }
 
   public resetMatchState() {
-    this.isDragonSpawned = false;
-    this.nextDragonSpawnTime = 300;
-    this.lastDragonKillTime = null;
-    this.alertSentForNextDragon = false;
     this.lastMatchClockTime = 0;
     this.team = null;
     this.riotId = null;
@@ -281,21 +310,10 @@ export class BackgroundController {
 
   // Listener per i messaggi ricevuti dalla finestra in-game
   private onMessageReceived(message: overwolf.windows.MessageReceivedEvent) {
-    if (message.id === "toggle_red_buff") {
-      this.alertsEnabled.redBuff = message.content.enabled;
-      console.log(`Red Buff alert enabled: ${this.alertsEnabled.redBuff}`);
-    } else if (message.id === "toggle_blue_buff") {
-      this.alertsEnabled.blueBuff = message.content.enabled;
-      console.log(`Blue Buff alert enabled: ${this.alertsEnabled.blueBuff}`);
-    } else if (message.id === "toggle_scuttle_bot") {
-      this.alertsEnabled.scuttleBot = message.content.enabled;
-      console.log(`Scuttle Bot alert enabled: ${this.alertsEnabled.scuttleBot}`);
-    } else if (message.id === "toggle_scuttle_top") {
-      this.alertsEnabled.scuttleTop = message.content.enabled;
-      console.log(`Scuttle Top alert enabled: ${this.alertsEnabled.scuttleTop}`);
-    } else if (message.id === "toggle_cannon_wave") {
-      this.alertsEnabled.cannonWave = message.content.enabled;
-      console.log(`Cannon Wave alert enabled: ${this.alertsEnabled.cannonWave}`);
+    if (message.id === kSettingsChangedMessage) {
+      this.applySettings(message.content as SparkSettings);
+    } else if (message.id === 'request_timers') {
+      this.sendTimers();
     } else {
       console.log(`Messaggio non gestito: ${message.id}`);
     }

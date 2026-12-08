@@ -27,6 +27,11 @@
         "title": "Show/Hide In-Game Window",
         "action-type": "toggle",
         "default": "Ctrl+F"
+      },
+      "spark_mute": {
+        "title": "Mute/Unmute All Alerts",
+        "action-type": "custom",
+        "default": "Ctrl+Shift+M"
       }
     },
     "protocol_override_domains": {
@@ -119,11 +124,14 @@
       "assets/enemy-blue-spawn.mp3",
       "assets/scuttle-bot-spawn.mp3",
       "assets/scuttle-top-spawn.mp3",
-      "assets/red-spwan.mp3",
-      "assets/enemy-red-spwan.mp3",
       "assets/one-min-drake.mp3",
       "assets/dragon-slain.mp3",
-      "assets/window-loaded.mp3"
+      "assets/window-loaded.mp3",
+      "assets/red-spawn.mp3",
+      "assets/enemy-red-spawn.mp3",
+      "assets/gold.mp3",
+      "assets/nashor-slain.mp3",
+      "assets/one-min-nashor.mp3"
     ]
   }
 }
