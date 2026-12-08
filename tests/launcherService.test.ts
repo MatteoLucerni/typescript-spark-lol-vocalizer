@@ -120,6 +120,22 @@ describe('champ select flow', () => {
     expect(lcuCalls()).toContain('PATCH /lol-champ-select/v1/session/actions/0 {"championId":154}');
   });
 
+  it('hovers the ban favorite when the client answers the bannable list with [-1]', async () => {
+    const previous = bannable;
+    bannable = [-1];
+    const svc = new LauncherService();
+    svc.configure({ ...kDefaultSettings, champSelectHover: true, banFavorites: [154, 33, 11] });
+    svc.start();
+    infoListener({ info: { game_flow: { phase: 'ChampSelect' } } });
+    infoListener(session(
+      [[{ id: 0, actorCellId: 2, type: 'ban', isInProgress: true, completed: false, championId: 0 }], [{ id: 10, actorCellId: 2, type: 'pick', isInProgress: false, completed: false, championId: 203 }]],
+      { timer: { phase: 'BAN_PICK' }, isCustomGame: true, hasSimultaneousBans: true, bans: { myTeamBans: [], theirTeamBans: [], numBans: 0 } },
+    ));
+    await flush(); await flush();
+    bannable = previous;
+    expect(lcuCalls()).toContain('PATCH /lol-champ-select/v1/session/actions/0 {"championId":154}');
+  });
+
   it('does not override a champion the player hovered while favorites were loading', async () => {
     const svc = new LauncherService();
     svc.configure({ ...kDefaultSettings, champSelectHover: true, pickFavorites: [10] });

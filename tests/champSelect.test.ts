@@ -189,6 +189,7 @@ describe('parseChampionIdList', () => {
 
   it('returns null for empty or invalid lists', () => {
     expect(parseChampionIdList('[]')).toBeNull();
+    expect(parseChampionIdList('[-1]')).toBeNull();
     expect(parseChampionIdList('')).toBeNull();
     expect(parseChampionIdList('{"a": 1}')).toBeNull();
   });
