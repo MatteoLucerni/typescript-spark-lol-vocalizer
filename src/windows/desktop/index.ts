@@ -10,6 +10,7 @@ import { HotkeyEditor } from '../common/HotkeyEditor';
 import { clearNoticePositions, hasCustomNoticePosition } from '../common/noticePosition';
 import { isAlertKey, kPreviewAlert } from '../common/previews';
 import { SettingsForm } from '../common/SettingsForm';
+import { PresetManager } from './PresetManager';
 
 type Section = 'home' | 'callouts' | 'output' | 'help';
 
@@ -22,13 +23,18 @@ const kHotkeyList = [
 
 class DesktopWindow extends AppWindow {
   private readonly player = new AudioPlayer();
-  private readonly form = new SettingsForm(kWindowNames.desktop, settings => this.player.setVolume(settings.volume));
+  private readonly form = new SettingsForm(kWindowNames.desktop, settings => {
+    this.player.setVolume(settings.volume);
+    this.presets.onSettings(settings);
+  });
+  private readonly presets = new PresetManager(settings => this.form.update(settings));
 
   constructor() {
     super(kWindowNames.desktop);
   }
 
   public start(): void {
+    this.presets.start();
     this.form.init();
     this.bindNavigation();
     this.bindPreviews();

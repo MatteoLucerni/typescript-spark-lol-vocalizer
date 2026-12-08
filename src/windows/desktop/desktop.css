@@ -336,3 +336,133 @@ label.panel-label {
     padding: var(--space-5);
   }
 }
+
+.preset-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5);
+}
+
+.preset-title {
+  font-size: var(--font-size-title);
+  font-weight: 600;
+}
+
+.preset-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.preset-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.preset-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.preset-pill {
+  height: 36px;
+  max-width: 100%;
+  padding: 0 var(--space-4);
+  overflow: hidden;
+  font-weight: 600;
+  color: var(--color-text-high);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+}
+
+.preset-pill:hover {
+  background: var(--color-surface-2);
+}
+
+.preset-pill.is-custom {
+  border-style: dashed;
+  border-color: var(--color-control);
+}
+
+.preset-pill[aria-checked='true'] {
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+}
+
+.preset-new {
+  height: 36px;
+  border-radius: var(--radius-pill);
+}
+
+.preset-new:disabled {
+  opacity: 0.38;
+}
+
+.preset-footer {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-line);
+}
+
+.preset-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  background: var(--color-surface-2);
+  border-radius: var(--radius-large);
+}
+
+.preset-form label {
+  white-space: nowrap;
+}
+
+.preset-hint {
+  flex-basis: 100%;
+}
+
+.preset-hint.is-error {
+  color: var(--color-warning);
+}
+
+.text-input {
+  flex: 1;
+  min-width: 160px;
+  height: var(--size-target);
+  padding: 0 var(--space-2);
+  color: var(--color-text-high);
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-medium);
+}
+
+.btn-compact {
+  min-height: var(--size-target);
+  padding: 0 var(--space-3);
+}
+
+.preset-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.preset-note {
+  flex: 1;
+  min-width: 220px;
+  color: var(--color-text-medium);
+}
+
+.btn.is-accent {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}

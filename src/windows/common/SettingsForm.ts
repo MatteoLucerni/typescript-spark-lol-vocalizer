@@ -1,4 +1,4 @@
-import { applyPreset, countEnabled, detectPreset, isPresetId, kCalloutGroups, kCalloutKeys, resetCallouts, toggleGroup } from '../../shared/callouts';
+import { countEnabled, kCalloutGroups, kCalloutKeys, resetCallouts, toggleGroup } from '../../shared/callouts';
 import type { WindowName } from '../../shared/constants';
 import { kWindowNames } from '../../shared/constants';
 import { onMessage, sendMessage } from '../../shared/messages';
@@ -7,7 +7,6 @@ import { SparkSettings, clampSetting, isSettingKey, kDefaultSettings, normalizeS
 export type OutputMode = 'voice' | 'visual' | 'both';
 
 const kSavedVisibleMs = 1600;
-const kPresetNames: Record<string, string> = { minimal: 'Minimal', standard: 'Standard', everything: 'Everything', custom: 'Custom' };
 
 export function outputModeOf(settings: SparkSettings): OutputMode {
   if (settings.notices && settings.voiceOutput) {
@@ -73,14 +72,6 @@ export class SettingsForm {
         const group = kCalloutGroups.find(g => g.id === input.dataset.group);
         if (this.settings && group) {
           this.update(toggleGroup(this.settings, group));
-        }
-      });
-    }
-    for (const button of this.all<HTMLButtonElement>('[data-preset]')) {
-      button.addEventListener('click', () => {
-        const preset = button.dataset.preset ?? '';
-        if (this.settings && isPresetId(preset)) {
-          this.update(applyPreset(this.settings, preset));
         }
       });
     }
@@ -206,13 +197,6 @@ export class SettingsForm {
       for (const label of this.all(`[data-group-count="${group.id}"]`)) {
         label.textContent = group.keys.length > 1 ? `${enabled} of ${group.keys.length}` : '';
       }
-    }
-    const preset = detectPreset(settings);
-    for (const button of this.all('[data-preset]')) {
-      button.setAttribute('aria-checked', String(button.dataset.preset === preset));
-    }
-    for (const element of this.all('[data-preset-name]')) {
-      element.textContent = kPresetNames[preset];
     }
     for (const element of this.all('[data-enabled-count]')) {
       element.textContent = `${countEnabled(settings)} of ${kCalloutKeys.length}`;

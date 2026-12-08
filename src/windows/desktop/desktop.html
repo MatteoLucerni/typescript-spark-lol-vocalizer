@@ -82,10 +82,36 @@
           </div>
           <button class="btn" type="button" data-reset="callouts">Reset to defaults</button>
         </div>
-        <div class="segmented" role="radiogroup" aria-label="Preset">
-          <button class="segment" type="button" role="radio" data-preset="minimal">Minimal<small>Dragon and Baron</small></button>
-          <button class="segment" type="button" role="radio" data-preset="standard">Standard<small>Recommended</small></button>
-          <button class="segment" type="button" role="radio" data-preset="everything">Everything<small>All callouts</small></button>
+        <section class="card preset-card" aria-labelledby="presets-title">
+          <h2 id="presets-title" class="preset-title">Presets</h2>
+          <div class="preset-groups" role="radiogroup" aria-labelledby="presets-title">
+            <div class="preset-group">
+              <span class="overline" id="builtin-presets-label">Built-in</span>
+              <div class="segmented" id="builtInPresets" aria-describedby="builtin-presets-label"></div>
+            </div>
+            <div class="preset-group">
+              <span class="overline" id="user-presets-label">Your presets</span>
+              <div class="preset-pills" id="userPresets" aria-describedby="user-presets-label">
+                <button class="btn-link preset-new" type="button" id="newPresetButton">+ New preset</button>
+              </div>
+            </div>
+          </div>
+          <div class="preset-footer">
+            <form class="preset-form" id="presetForm" novalidate hidden>
+              <label for="presetNameInput" id="presetNameLabel">Preset name</label>
+              <input class="text-input" id="presetNameInput" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="For example Ranked solo" aria-describedby="presetNameHint">
+              <button class="btn btn-primary btn-compact" type="submit" id="presetSaveButton">Save</button>
+              <button class="btn btn-compact" type="button" id="presetCancelButton">Cancel</button>
+              <span class="caption preset-hint" id="presetNameHint" role="status"></span>
+            </form>
+            <div class="preset-actions" id="presetActions">
+              <span class="preset-note" id="presetNote"></span>
+            </div>
+          </div>
+        </section>
+        <div class="toast-inline" role="status" id="presetToast" hidden>
+          <span id="presetToastText"></span>
+          <button class="btn-link" type="button" id="presetUndoButton">Undo</button>
         </div>
         <div class="toast-inline" role="status" data-undo-toast hidden>
           <span>Defaults restored.</span>
