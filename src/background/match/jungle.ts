@@ -25,9 +25,21 @@ export function parseCamp(raw: unknown): CampState | null {
 
 export class JungleTracker {
   private alive = new Map<string, boolean>();
+  private deaths: string[] = [];
 
   public reset(): void {
     this.alive.clear();
+    this.deaths = [];
+  }
+
+  public isKnownDead(name: string): boolean {
+    return this.alive.get(name) === false;
+  }
+
+  public takeDeaths(): string[] {
+    const deaths = this.deaths;
+    this.deaths = [];
+    return deaths;
   }
 
   public isAlive(name: string): boolean {
@@ -43,6 +55,9 @@ export class JungleTracker {
       }
       const previous = this.alive.get(camp.name);
       this.alive.set(camp.name, camp.alive);
+      if (!camp.alive && previous === true) {
+        this.deaths.push(camp.name);
+      }
       if (!camp.alive || previous === true) {
         continue;
       }

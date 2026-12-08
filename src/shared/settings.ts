@@ -29,6 +29,13 @@ export interface SparkSettings {
   noticeDuration: number;
   noticeMaxVisible: number;
   noticeObjectivesOnly: boolean;
+  acknowledgeMode: boolean;
+  remindBuffs: number;
+  remindScuttle: number;
+  remindDragon: number;
+  remindBaron: number;
+  remindHerald: number;
+  remindVoidgrubs: number;
   voiceLanguage: VoiceLanguage;
 }
 
@@ -58,10 +65,17 @@ export const kDefaultSettings: Readonly<SparkSettings> = {
   voiceOutput: true,
   uiLanguage: 'auto',
   teamfightHold: true,
-  notices: false,
+  notices: true,
   noticeDuration: 3,
   noticeMaxVisible: 3,
   noticeObjectivesOnly: false,
+  acknowledgeMode: false,
+  remindBuffs: 60,
+  remindScuttle: 90,
+  remindDragon: 45,
+  remindBaron: 45,
+  remindHerald: 60,
+  remindVoidgrubs: 60,
   voiceLanguage: kDefaultVoiceLanguage,
 };
 
@@ -72,6 +86,12 @@ export const kNumericRanges: Readonly<Partial<Record<SettingKey, [number, number
   volume: [0, 100],
   noticeDuration: [2, 5],
   noticeMaxVisible: [1, 3],
+  remindBuffs: [0, 300],
+  remindScuttle: [0, 300],
+  remindDragon: [0, 300],
+  remindBaron: [0, 300],
+  remindHerald: [0, 300],
+  remindVoidgrubs: [0, 300],
 };
 
 export const kChoiceSettings: Readonly<Partial<Record<SettingKey, (value: unknown) => boolean>>> = {

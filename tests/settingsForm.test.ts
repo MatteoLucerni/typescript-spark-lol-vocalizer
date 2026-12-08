@@ -4,8 +4,8 @@ import { formatBinding } from '../src/windows/common/HotkeyEditor';
 import { kDefaultSettings, normalizeSettings } from '../src/shared/settings';
 
 describe('output mode', () => {
-  it('defaults to voice only', () => {
-    expect(outputModeOf(kDefaultSettings)).toBe('voice');
+  it('defaults to voice and notices', () => {
+    expect(outputModeOf(kDefaultSettings)).toBe('both');
   });
 
   it('maps each mode to voice and notice flags', () => {
@@ -22,9 +22,17 @@ describe('output mode', () => {
 });
 
 describe('notice settings', () => {
-  it('keeps notices off by default', () => {
-    expect(kDefaultSettings.notices).toBe(false);
+  it('turns voice and notices on by default', () => {
+    expect(kDefaultSettings.notices).toBe(true);
     expect(kDefaultSettings.voiceOutput).toBe(true);
+  });
+
+  it('keeps acknowledge mode opt-in with clamped reminder intervals', () => {
+    expect(kDefaultSettings.acknowledgeMode).toBe(false);
+    const settings = normalizeSettings({ remindDragon: 900, remindBuffs: -5, remindScuttle: 0 });
+    expect(settings.remindDragon).toBe(300);
+    expect(settings.remindBuffs).toBe(0);
+    expect(settings.remindScuttle).toBe(0);
   });
 
   it('clamps notice duration and visible count', () => {

@@ -27,6 +27,11 @@ export interface CalloutMessage {
   clock: number;
 }
 
+export interface PendingNotice {
+  id: number;
+  alert: AlertKey;
+}
+
 export interface ClientStatus {
   leagueClient: boolean;
 }
@@ -35,6 +40,10 @@ export interface MessageMap {
   callout: CalloutMessage;
   show_notice: CalloutNotice;
   mute_state: { muted: boolean };
+  pending_notices: { items: PendingNotice[] };
+  pending_request: { from: WindowName };
+  notice_remind: { id: number };
+  notice_acknowledge: { from: WindowName; id: number };
   notice_preview: { from: WindowName };
   mute_toggle: { from: WindowName };
   client_status: ClientStatus;

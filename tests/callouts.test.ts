@@ -40,7 +40,7 @@ describe('callout notices', () => {
   });
 
   it('returns no notice when notices are off', () => {
-    expect(noticeFor('dragonSpawn', defaults())).toBeNull();
+    expect(noticeFor('dragonSpawn', { ...defaults(), notices: false })).toBeNull();
   });
 
   it('returns the notice when notices are on', () => {

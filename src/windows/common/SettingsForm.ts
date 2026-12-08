@@ -195,7 +195,11 @@ export class SettingsForm {
       const key = element.dataset.settingValue ?? '';
       if (isSettingKey(key)) {
         const value = settings[key];
-        element.textContent = typeof value === 'number' ? formatNumber(value) : String(value);
+        if (element.dataset.valueFormat === 'secondsOrOff' && typeof value === 'number') {
+          element.textContent = value > 0 ? t('unit.seconds', { value }) : t('ack.off');
+        } else {
+          element.textContent = typeof value === 'number' ? formatNumber(value) : String(value);
+        }
       }
     }
     for (const button of this.all<HTMLButtonElement>('[data-step-setting]')) {
