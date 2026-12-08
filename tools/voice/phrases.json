@@ -52,7 +52,15 @@
       "banTurn": "Your turn to ban.",
       "pickTurn": "Your turn to pick.",
       "muted": "Callouts muted.",
-      "unmuted": "Callouts on."
+      "unmuted": "Callouts on.",
+      "redStillUp": "Reminder: your red buff is still up.",
+      "blueStillUp": "Reminder: your blue buff is still up.",
+      "scuttleBotStillUp": "Reminder: bot scuttle is still up.",
+      "scuttleTopStillUp": "Reminder: top scuttle is still up.",
+      "dragonStillUp": "Reminder: dragon is still up.",
+      "baronStillUp": "Reminder: Baron is still up.",
+      "riftHeraldStillUp": "Reminder: Herald is still up.",
+      "voidgrubsStillUp": "Reminder: grubs are still up."
     },
     "it": {
       "appReady": "Spark è pronto.",
@@ -75,7 +83,15 @@
       "banTurn": "Tocca a te bannare.",
       "pickTurn": "Tocca a te pickare.",
       "muted": "Avvisi disattivati.",
-      "unmuted": "Avvisi attivati."
+      "unmuted": "Avvisi attivati.",
+      "redStillUp": "Promemoria: il nostro red è ancora su.",
+      "blueStillUp": "Promemoria: il nostro blue è ancora su.",
+      "scuttleBotStillUp": "Promemoria: il granchio bot è ancora su.",
+      "scuttleTopStillUp": "Promemoria: il granchio top è ancora su.",
+      "dragonStillUp": "Promemoria: il drago è ancora su.",
+      "baronStillUp": "Promemoria: il Baron è ancora su.",
+      "riftHeraldStillUp": "Promemoria: l'Herald è ancora su.",
+      "voidgrubsStillUp": "Promemoria: le larve sono ancora su."
     },
     "es": {
       "appReady": "Spark está listo.",
@@ -98,7 +114,15 @@
       "banTurn": "Te toca banear.",
       "pickTurn": "Te toca pickear.",
       "muted": "Avisos desactivados.",
-      "unmuted": "Avisos activados."
+      "unmuted": "Avisos activados.",
+      "redStillUp": "Recordatorio: tu rojo sigue vivo.",
+      "blueStillUp": "Recordatorio: tu azul sigue vivo.",
+      "scuttleBotStillUp": "Recordatorio: el cangrejo de bot sigue vivo.",
+      "scuttleTopStillUp": "Recordatorio: el cangrejo de top sigue vivo.",
+      "dragonStillUp": "Recordatorio: el dragón sigue vivo.",
+      "baronStillUp": "Recordatorio: el Barón sigue vivo.",
+      "riftHeraldStillUp": "Recordatorio: el Heraldo sigue vivo.",
+      "voidgrubsStillUp": "Recordatorio: las larvas siguen vivas."
     },
     "fr": {
       "appReady": "Spark est prêt.",
@@ -121,7 +145,15 @@
       "banTurn": "C'est à toi de ban.",
       "pickTurn": "C'est à toi de pick.",
       "muted": "Alertes coupées.",
-      "unmuted": "Alertes activées."
+      "unmuted": "Alertes activées.",
+      "redStillUp": "Rappel : ton buff rouge est toujours là.",
+      "blueStillUp": "Rappel : ton buff bleu est toujours là.",
+      "scuttleBotStillUp": "Rappel : le crabe du bas est toujours là.",
+      "scuttleTopStillUp": "Rappel : le crabe du haut est toujours là.",
+      "dragonStillUp": "Rappel : le drake est toujours là.",
+      "baronStillUp": "Rappel : le Nashor est toujours là.",
+      "riftHeraldStillUp": "Rappel : le Héraut est toujours là.",
+      "voidgrubsStillUp": "Rappel : les larves sont toujours là."
     },
     "de": {
       "appReady": "Spark ist bereit.",
@@ -144,7 +176,15 @@
       "banTurn": "Dein Ban ist dran.",
       "pickTurn": "Dein Pick ist dran.",
       "muted": "Ansagen aus.",
-      "unmuted": "Ansagen an."
+      "unmuted": "Ansagen an.",
+      "redStillUp": "Erinnerung: Dein Red Buff ist noch da.",
+      "blueStillUp": "Erinnerung: Dein Blue Buff ist noch da.",
+      "scuttleBotStillUp": "Erinnerung: Der Bot-Scuttle ist noch da.",
+      "scuttleTopStillUp": "Erinnerung: Der Top-Scuttle ist noch da.",
+      "dragonStillUp": "Erinnerung: Der Drache ist noch da.",
+      "baronStillUp": "Erinnerung: Der Baron ist noch da.",
+      "riftHeraldStillUp": "Erinnerung: Der Herald ist noch da.",
+      "voidgrubsStillUp": "Erinnerung: Die Grubs sind noch da."
     },
     "pt-BR": {
       "appReady": "O Spark está pronto.",
@@ -167,7 +207,15 @@
       "banTurn": "Sua vez de banir.",
       "pickTurn": "Sua vez de pickar.",
       "muted": "Alertas desativados.",
-      "unmuted": "Alertas ativados."
+      "unmuted": "Alertas ativados.",
+      "redStillUp": "Lembrete: seu red ainda está vivo.",
+      "blueStillUp": "Lembrete: seu blue ainda está vivo.",
+      "scuttleBotStillUp": "Lembrete: o aronga do bot ainda está vivo.",
+      "scuttleTopStillUp": "Lembrete: o aronga do top ainda está vivo.",
+      "dragonStillUp": "Lembrete: o drag ainda está vivo.",
+      "baronStillUp": "Lembrete: o Barão ainda está vivo.",
+      "riftHeraldStillUp": "Lembrete: o Arauto ainda está vivo.",
+      "voidgrubsStillUp": "Lembrete: as larvas ainda estão vivas."
     },
     "ko": {
       "appReady": "스파크 준비 완료.",
@@ -190,7 +238,15 @@
       "banTurn": "밴 차례입니다.",
       "pickTurn": "픽 차례입니다.",
       "muted": "알림 꺼짐.",
-      "unmuted": "알림 켜짐."
+      "unmuted": "알림 켜짐.",
+      "redStillUp": "알림: 아군 레드가 아직 있습니다.",
+      "blueStillUp": "알림: 아군 블루가 아직 있습니다.",
+      "scuttleBotStillUp": "알림: 바텀 바위게가 아직 있습니다.",
+      "scuttleTopStillUp": "알림: 탑 바위게가 아직 있습니다.",
+      "dragonStillUp": "알림: 용이 아직 있습니다.",
+      "baronStillUp": "알림: 바론이 아직 있습니다.",
+      "riftHeraldStillUp": "알림: 전령이 아직 있습니다.",
+      "voidgrubsStillUp": "알림: 유충이 아직 있습니다."
     }
   },
   "lexicon": {
@@ -206,7 +262,8 @@
       "Baron": "bˈɛron",
       "Spark": "spˈark",
       "l'Herald": "lˈɛrald",
-      "pickare": "pikkˈare"
+      "pickare": "pikkˈare",
+      "su": "sˈu"
     },
     "en": {},
     "es": {
