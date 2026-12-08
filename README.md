@@ -1,132 +1,121 @@
-# Spark LoL Voice Assistant
+<p align="center">
+  <img src="brand/spark-mark.svg" alt="Spark logo" width="96">
+</p>
 
-## Description
+<h1 align="center">Spark</h1>
 
-**Spark LoL Voice Assistant** is a real-time voice notification system designed to enhance your **League of Legends** gaming experience. By providing instant audio alerts for critical in-game events such as dragon spawns, objective captures, turret destructions, and more, Spark ensures you stay informed without diverting your attention from the action on screen. Whether you're tracking important objectives or coordinating with your team, Spark keeps you one step ahead with timely and customizable voice notifications.
+<p align="center">Voice callouts for League of Legends, so you never miss what happens off screen.</p>
+
+Spark is an [Overwolf](https://www.overwolf.com/) app that listens to League of Legends game events and speaks short, prioritized callouts: objective spawns, jungle camp respawns, cannon waves, gold thresholds and more. It keeps you aware of the match context without taking your eyes off the lane.
 
 ## Features
 
-- **Real-Time Voice Alerts**: Receive instant audio notifications for key in-game events.
-- **Comprehensive Event Monitoring**: Tracks a wide range of events including dragon spawns, Baron Nashor kills, turret destructions, and player deaths.
-- **Customizable Notifications**: Choose which events to monitor and personalize the vocal messages to suit your preferences.
-- **Intuitive User Interface**: Easily configure settings and manage notifications through a user-friendly interface.
-- **Low Resource Usage**: Optimized to run seamlessly in the background without impacting game performance.
-- **Multilingual Support**: Supports multiple languages for vocal alerts to cater to a diverse user base.
-- **Extensible Architecture**: Modular design allows for easy addition of new features and event types.
+- **Voice callouts** for:
+  - Objectives: Dragon, Voidgrubs, Rift Herald and Baron Nashor spawns, plus 60-second warnings and kill callouts for Dragon and Baron.
+  - Jungle camps: your Red and Blue Buff, and optionally the enemy buffs.
+  - Scuttle Crabs: top and bottom river.
+  - Cannon waves, up to a configurable minute.
+  - Gold: an alert when you reach a configurable amount of gold (off by default).
+- **Presets**: Lane, Jungle and Everything, plus your own saved presets.
+- **Live Timers** view: during a match the Spark window switches to Dragon, Baron and cannon wave timers with a log of recent callouts. A Live and Settings switch in the header moves between the two.
+- **In-game box**: a small box that shows whether callouts are muted, with a click to mute or unmute. Drag it to move it; its position is remembered.
+- **On-screen notices** (optional): short text notices that mirror the callouts, shown next to the in-game box, with a configurable duration and number of visible notices, and an "objectives only" filter.
+- **Auto-accept** for the League client ready check, with a configurable delay.
+- **Hotkeys**, all rebindable from the app:
 
-## Technologies Used
+  | Action | Default |
+  | --- | --- |
+  | Show or hide the Spark window | `Ctrl+F` |
+  | Mute or unmute all callouts | `Ctrl+Shift+M` |
+  | Turn on-screen notices on or off | `Ctrl+Shift+N` |
 
-- **TypeScript**: Primary programming language for robust and scalable code.
-- **Overwolf API**: Integrates directly with League of Legends to capture real-time game data.
-- **Electron**: Framework for building cross-platform desktop applications.
-- **Node.js**: Runtime environment for executing JavaScript code server-side.
-- **WebSocket**: Enables real-time communication between the game client and the application.
-- **Responsive Design**: Ensures the application interface is accessible and user-friendly across various screen sizes.
+- Volume control and the option to turn voice output off and keep only on-screen notices.
+
+Callouts are currently in English.
+
+## Requirements
+
+- Windows 10 or later
+- [Overwolf](https://www.overwolf.com/) client
+- League of Legends
 
 ## Installation
 
+Spark is not published on the Overwolf Appstore yet and there are no prebuilt releases. To try it, build it from source and load it as an unpacked app (see below). Loading unpacked apps requires an Overwolf account with developer access: see the [Overwolf developer docs](https://dev.overwolf.com/).
+
+## Development
+
 ### Prerequisites
 
-- **Windows 10 or Later**: Spark LoL Voice Assistant is compatible with Windows 10 and newer versions.
-- **League of Legends**: Ensure that League of Legends is installed and updated to the latest version.
+- Node.js 22 (CI runs on 22; `package.json` requires 20 or later)
+- npm
 
-### Steps
+### Setup and build
 
-1. **Download the Installer**
+```bash
+git clone https://github.com/MatteoLucerni/typescript-spark-lol-vocalizer.git
+cd typescript-spark-lol-vocalizer
+npm ci
+npm run build
+```
 
-   Visit the [Spark LoL Voice Assistant Releases](https://github.com/MatteoLucerni/spark-lol-voice-assistant/releases) page and download the latest installer for your system.
+| Script | What it does |
+| --- | --- |
+| `npm run build` | Development build into `dist/` and an `.opk` package in `releases/` |
+| `npm run build:prod` | Production build and `.opk` package |
+| `npm run dev` | Development build in watch mode |
+| `npm run typecheck` | TypeScript type check |
+| `npm test` | Unit tests (Vitest) |
+| `npm run check` | Type check and tests |
 
-2. **Run the Installer**
+### Load the app in Overwolf
 
-   Double-click the downloaded installer file and follow the on-screen instructions to install Spark LoL Voice Assistant on your computer.
+1. Open Overwolf, then **Settings > About > Development options**.
+2. Click **Load unpacked extension** and select the `dist/` folder.
+3. Launch League of Legends: Spark starts with the game. With `npm run dev` running, Overwolf reloads the app when `dist/` changes.
 
-3. **Launch the Application**
+### Project structure
 
-   After installation, launch Spark LoL Voice Assistant from the desktop shortcut or the Start menu.
+```text
+public/                 Static files copied into dist/ (manifest.json, icons, images, voice mp3s)
+src/
+  background/           Background window: game events, match tracking, alerts
+    match/              Pure logic for objectives, jungle camps, cannon waves, gold, players
+    services/           Overwolf game events, League client (LCU), settings, windows, alert dispatch
+  shared/               Code shared by all windows: settings, callouts, presets, messages, notices
+  windows/
+    common/             Shared UI: window chrome, settings form, hotkey editor, audio, styles
+    desktop/            Main window: settings and, during a match, Live Timers
+    desktop/live/       Live Timers view of the main window
+    notices/            Click-through on-screen notices overlay
+tests/                  Vitest unit tests and GEP fixtures
+overwolf.webpack.js     Webpack plugin that packages dist/ as an .opk
+webpack.config.js       One entry per window
+```
 
-4. **Initial Setup**
+### Testing
 
-   - Upon first launch, you'll be prompted to grant necessary permissions for the application to access League of Legends data.
-   - Configure your preferred settings, such as selecting which events to monitor and customizing alert voices.
+```bash
+npm run check
+```
 
-## Usage
-
-1. **Start the Application**
-
-   Ensure Spark LoL Voice Assistant is running before launching League of Legends. The application will automatically detect when the game is active.
-
-2. **Configure Event Alerts**
-
-   - Open the settings panel within Spark.
-   - Select the events you wish to receive voice alerts for, such as dragon spawns, Baron kills, turret destructions, etc.
-   - Customize the voice messages and set the volume levels according to your preference.
-
-3. **In-Game Alerts**
-
-   - As you play, Spark will monitor the game and provide voice notifications for the selected events.
-   - Alerts will play automatically, allowing you to stay informed without interrupting your gameplay.
-
-4. **Manage Notifications**
-
-   - Use the application interface to enable or disable specific alerts on the fly.
-   - Update settings at any time to refine which events you receive notifications for.
-
-5. **Exit the Application**
-
-   - To safely terminate Spark LoL Voice Assistant, click the "Exit" button within the application or close it from the system tray.
+Tests cover the parsers and trackers in `src/background/match`, settings and presets, notice queueing and placement, and timer rows. CI (`.github/workflows/ci.yml`) runs the type check, the tests and a production build on every pull request and on pushes to `development` and `main`.
 
 ## Contributing
 
-Contributions are welcome to help improve and expand **Spark LoL Voice Assistant**! To contribute:
-
-1. **Fork the Repository**
-
-   Click the "Fork" button at the top of the [Spark LoL Voice Assistant GitHub repository](https://github.com/MatteoLucerni/spark-lol-voice-assistant) to create your own copy.
-
-2. **Clone Your Fork**
-
-   ```bash
-   git clone https://github.com/your-username/spark-lol-voice-assistant.git
-   cd spark-lol-voice-assistant
-   ```
-
-3. **Create a New Branch**
-
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
-
-4. **Implement Your Changes**
-
-   Make your desired changes and enhancements to the codebase.
-
-5. **Commit Your Changes**
-
-   ```bash
-   git add .
-   git commit -m "Add a new feature or fix a bug"
-   ```
-
-6. **Push to Your Fork**
-
-   ```bash
-   git push origin feature/your-feature-name
-   ```
-
-7. **Open a Pull Request**
-
-   Navigate to the original repository and open a pull request detailing your changes.
-
-**Please ensure your code follows the project's coding standards and includes appropriate tests.**
+1. Fork the repository and create a branch from `development` using Git Flow names, for example `feature/baron-timer` or `fix/scuttle-callout`.
+2. Use [Conventional Commits](https://www.conventionalcommits.org/) for commit messages, for example `feat: add herald timer`.
+3. Run `npm run check` before opening a pull request.
+4. Open a pull request against `development` with a short summary of the change and how to test it.
 
 ## License
 
-This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for more details.
+Spark is licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for attribution.
 
-## Disclaimer
+The license covers the source code. The Spark name, logo and icons are not covered by it: forks and derivative works must use a different name and branding.
 
-Using third-party software with **League of Legends** may violate the game's Terms of Service. Use Spark LoL Voice Assistant at your own risk. Ensure that you do not compromise your account's integrity or violate game rules.
+## Legal
 
----
+Spark isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
 
-_Stay updated with the latest versions and features by following the repository!_
+Spark is not affiliated with or endorsed by Overwolf.

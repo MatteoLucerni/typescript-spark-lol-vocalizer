@@ -1,0 +1,355 @@
+import '../common/styles/base.css';
+import './notices.css';
+
+import { CalloutCategory, CalloutNotice, kCalloutNotices } from '../../shared/callouts';
+import { kWindowNames } from '../../shared/constants';
+import { t } from '../../shared/i18n';
+import type { LanguageController } from '../../shared/i18n/LanguageController';
+import { PendingNotice, onMessage, sendMessage } from '../../shared/messages';
+import { NoticeQueue } from '../../shared/notices/NoticeQueue';
+import {
+  Point,
+  Size,
+  anchorFromFrame,
+  clampToScreen,
+  fromFraction,
+  kDefaultNoticeAnchor,
+  overlayFrame,
+  overlaySides,
+  parseStoredFraction,
+  placementKey,
+  toFraction,
+} from '../../shared/notices/placement';
+import { kDefaultSettings, SparkSettings } from '../../shared/settings';
+import { startI18n } from '../common/i18n';
+
+const kTickMs = 250;
+const kFadeMs = 150;
+const kFramePadding = 8;
+const kArrowStep = 8;
+const kArrowStepLarge = 32;
+const kRemindPulseMs = 1200;
+const kCheckIcon = 'M5 12l5 5L20 7';
+
+const kCategoryIcons: Record<CalloutCategory, string> = {
+  objective: 'M3 18c5 0 7-4 9-11 2 7 4 11 9 11M8 21h8',
+  jungle: 'M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2-6 6-10z',
+  scuttle: 'M4 14c0-4 4-7 8-7s8 3 8 7M6 14l-2 4M18 14l2 4M10 14l-1 4M14 14l1 4',
+  wave: 'M4 15l11-6 2 4-11 6zM7 20a2 2 0 1 0 0-.01',
+  economy: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM9 12h6',
+  system: 'M4 9v6h4l5 4V5L8 9z',
+};
+
+function svgIcon(path: string): string {
+  return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+}
+
+class NoticesWindow {
+  private settings: SparkSettings = { ...kDefaultSettings };
+  private readonly queue = new NoticeQueue({ maxVisible: kDefaultSettings.noticeMaxVisible, durationMs: kDefaultSettings.noticeDuration * 1000 });
+  private readonly categories = new Map<number, CalloutCategory>();
+  private readonly elements = new Map<number, HTMLElement>();
+  private timer: number | undefined;
+  private windowId = '';
+  private screen: Size = { width: window.screen.width, height: window.screen.height };
+  private anchor: Point = { x: 0, y: 0 };
+  private above = false;
+  private right = false;
+  private dragging = false;
+  private muted = false;
+  private language: LanguageController | null = null;
+  private pendingItems: PendingNotice[] = [];
+  private readonly pendingElements = new Map<number, HTMLElement>();
+
+  private readonly overlay = document.getElementById('overlay') as HTMLElement;
+  private readonly box = document.getElementById('statusBox') as HTMLElement;
+  private readonly stack = document.getElementById('stack') as HTMLElement;
+  private readonly pendingList = document.getElementById('pending') as HTMLElement;
+  private readonly handle = document.getElementById('moveHandle') as HTMLButtonElement;
+  private readonly muteButton = document.getElementById('muteButton') as HTMLButtonElement;
+  private readonly muteLabel = document.getElementById('muteLabel') as HTMLElement;
+
+  public start(): void {
+    this.language = startI18n(controller => {
+      this.language = controller;
+      this.renderMute(this.muted);
+      this.relocalizePending();
+    });
+    overwolf.windows.getCurrentWindow(result => {
+      this.windowId = result.window.id;
+      this.readScreen(() => {
+        this.loadAnchor();
+        sendMessage(kWindowNames.background, 'settings_request', { from: kWindowNames.notices });
+        sendMessage(kWindowNames.background, 'pending_request', { from: kWindowNames.notices });
+      });
+    });
+    overwolf.games.onGameInfoUpdated.addListener(event => {
+      if (event?.resolutionChanged) {
+        this.readScreen(() => this.loadAnchor());
+      }
+    });
+    onMessage(message => {
+      if (message.id === 'settings_state') {
+        this.applySettings(message.content);
+      } else if (message.id === 'show_notice') {
+        this.show(message.content);
+      } else if (message.id === 'mute_state') {
+        this.renderMute(message.content.muted);
+      } else if (message.id === 'pending_notices') {
+        this.renderPending(message.content.items);
+      } else if (message.id === 'notice_remind') {
+        this.pulse(message.content.id);
+      }
+    });
+    window.addEventListener('storage', event => {
+      if (event.key === null || event.key === placementKey(this.screen)) {
+        this.loadAnchor();
+      }
+    });
+    this.muteButton.addEventListener('click', () => sendMessage(kWindowNames.background, 'mute_toggle', { from: kWindowNames.notices }));
+    this.bindMove();
+  }
+
+  private readScreen(done: () => void): void {
+    overwolf.games.getRunningGameInfo(info => {
+      if (info?.isRunning) {
+        this.screen = { width: info.logicalWidth || info.width, height: info.logicalHeight || info.height };
+      }
+      done();
+    });
+  }
+
+  private get boxSize(): Size {
+    return { width: this.box.offsetWidth, height: this.box.offsetHeight };
+  }
+
+  private get contentSize(): Size {
+    return { width: this.overlay.offsetWidth, height: this.overlay.offsetHeight };
+  }
+
+  private applySettings(settings: SparkSettings): void {
+    this.settings = settings;
+    this.language?.setPreference(settings.uiLanguage);
+    this.queue.configure({ maxVisible: settings.noticeMaxVisible, durationMs: settings.noticeDuration * 1000 });
+    if (!settings.notices) {
+      this.queue.clear();
+      this.render();
+    }
+  }
+
+  private renderMute(muted: boolean): void {
+    this.muted = muted;
+    this.box.dataset.muted = String(muted);
+    this.muteButton.setAttribute('aria-pressed', String(muted));
+    this.muteLabel.textContent = muted ? t('ingame.muted') : t('notices.voiceOn');
+    this.muteButton.title = muted ? t('notices.unmute') : t('ingame.muteCallouts');
+    this.layout();
+  }
+
+  private loadAnchor(): void {
+    const stored = parseStoredFraction(localStorage.getItem(placementKey(this.screen)));
+    this.anchor = clampToScreen(fromFraction(stored ?? kDefaultNoticeAnchor, this.screen), this.boxSize, this.screen);
+    this.layout();
+  }
+
+  private saveAnchor(): void {
+    localStorage.setItem(placementKey(this.screen), JSON.stringify(toFraction(this.anchor, this.screen)));
+  }
+
+  private layout(): void {
+    if (!this.windowId || this.dragging) {
+      return;
+    }
+    const box = this.boxSize;
+    const sides = overlaySides(this.anchor, box, this.screen);
+    if (sides.above !== this.above) {
+      this.above = sides.above;
+      this.overlay.classList.toggle('is-above', this.above);
+    }
+    if (sides.right !== this.right) {
+      this.right = sides.right;
+      this.overlay.classList.toggle('is-right', this.right);
+    }
+    const content = this.contentSize;
+    const frame = overlayFrame(this.anchor, box, content, this.screen);
+    const pad = kFramePadding;
+    overwolf.windows.changeSize(this.windowId, content.width + pad * 2, content.height + pad * 2);
+    overwolf.windows.changePosition(this.windowId, frame.x - pad, frame.y - pad);
+  }
+
+  private bindMove(): void {
+    this.handle.addEventListener('mousedown', event => {
+      if (event.button !== 0 || !this.windowId) {
+        return;
+      }
+      this.dragging = true;
+      overwolf.windows.dragMove(this.windowId, () => {
+        overwolf.windows.getCurrentWindow(result => {
+          this.dragging = false;
+          const frame = { x: result.window.left + kFramePadding, y: result.window.top + kFramePadding };
+          this.anchor = clampToScreen(anchorFromFrame(frame, { x: this.box.offsetLeft, y: this.box.offsetTop }), this.boxSize, this.screen);
+          this.saveAnchor();
+          this.layout();
+        });
+      });
+    });
+    this.handle.addEventListener('keydown', event => {
+      const step = event.shiftKey ? kArrowStepLarge : kArrowStep;
+      const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+      const move = moves[event.key];
+      if (!move) {
+        return;
+      }
+      event.preventDefault();
+      this.anchor = clampToScreen({ x: this.anchor.x + move[0], y: this.anchor.y + move[1] }, this.boxSize, this.screen);
+      this.saveAnchor();
+      this.layout();
+    });
+  }
+
+  private show(notice: CalloutNotice): void {
+    if (!this.settings.notices) {
+      return;
+    }
+    const before = new Set(this.queue.visible.map(item => item.id));
+    this.queue.push(notice, Date.now());
+    for (const item of this.queue.visible) {
+      if (!before.has(item.id) && !this.categories.has(item.id)) {
+        this.categories.set(item.id, notice.category);
+      }
+    }
+    this.render();
+    this.ensureTicking();
+  }
+
+  private renderPending(items: PendingNotice[]): void {
+    this.pendingItems = items;
+    const ids = new Set(items.map(item => item.id));
+    let changed = false;
+    for (const [id, element] of this.pendingElements) {
+      if (!ids.has(id)) {
+        this.pendingElements.delete(id);
+        this.leave(element);
+      }
+    }
+    for (const item of items) {
+      if (this.pendingElements.has(item.id)) {
+        continue;
+      }
+      const spec = kCalloutNotices[item.alert];
+      const element = document.createElement('div');
+      element.className = 'notice notice-pending is-entering';
+      element.setAttribute('role', 'listitem');
+      element.innerHTML = `<span class="notice-icon">${svgIcon(kCategoryIcons[spec?.category ?? 'objective'])}</span><span class="notice-text"></span><button class="ack-button" type="button">${svgIcon(kCheckIcon)}<span class="ack-label"></span></button>`;
+      const button = element.querySelector('.ack-button') as HTMLButtonElement;
+      button.addEventListener('click', () => this.acknowledge(item.id));
+      this.pendingList.append(element);
+      this.pendingElements.set(item.id, element);
+      requestAnimationFrame(() => element.classList.remove('is-entering'));
+      changed = true;
+    }
+    this.relocalizePending();
+    if (changed) {
+      this.layout();
+    }
+  }
+
+  private relocalizePending(): void {
+    for (const item of this.pendingItems) {
+      const element = this.pendingElements.get(item.id);
+      const spec = kCalloutNotices[item.alert];
+      if (!element || !spec) {
+        continue;
+      }
+      const name = t(spec.textKey);
+      (element.querySelector('.notice-text') as HTMLElement).textContent = name;
+      (element.querySelector('.ack-label') as HTMLElement).textContent = t('ack.button');
+      element.querySelector('.ack-button')?.setAttribute('aria-label', t('ack.acknowledgeFor', { name }));
+    }
+    this.pendingList.setAttribute('aria-label', t('ack.listLabel'));
+  }
+
+  private acknowledge(id: number): void {
+    const element = this.pendingElements.get(id);
+    if (element) {
+      this.pendingElements.delete(id);
+      this.leave(element);
+    }
+    this.pendingItems = this.pendingItems.filter(item => item.id !== id);
+    sendMessage(kWindowNames.background, 'notice_acknowledge', { from: kWindowNames.notices, id });
+  }
+
+  private pulse(id: number): void {
+    const element = this.pendingElements.get(id);
+    if (!element) {
+      return;
+    }
+    element.classList.remove('is-reminding');
+    void element.offsetWidth;
+    element.classList.add('is-reminding');
+    window.setTimeout(() => element.classList.remove('is-reminding'), kRemindPulseMs);
+  }
+
+  private leave(element: HTMLElement): void {
+    element.classList.add('is-leaving');
+    window.setTimeout(() => {
+      element.remove();
+      this.layout();
+    }, kFadeMs);
+  }
+
+  private ensureTicking(): void {
+    if (this.timer !== undefined) {
+      return;
+    }
+    this.timer = window.setInterval(() => {
+      if (this.queue.tick(Date.now())) {
+        this.render();
+      }
+      if (this.queue.visible.length === 0 && this.queue.pending === 0) {
+        window.clearInterval(this.timer);
+        this.timer = undefined;
+      }
+    }, kTickMs);
+  }
+
+  private render(): void {
+    const visibleIds = new Set(this.queue.visible.map(item => item.id));
+    for (const [id, element] of this.elements) {
+      if (!visibleIds.has(id) && !element.classList.contains('is-leaving')) {
+        element.classList.add('is-leaving');
+        window.setTimeout(() => {
+          element.remove();
+          this.elements.delete(id);
+          this.categories.delete(id);
+          this.layout();
+        }, kFadeMs);
+      }
+    }
+    let added = false;
+    for (const item of this.queue.visible) {
+      let element = this.elements.get(item.id);
+      if (!element) {
+        element = document.createElement('div');
+        element.className = 'notice is-entering';
+        const category = this.categories.get(item.id) ?? 'objective';
+        element.innerHTML = `<span class="notice-icon">${svgIcon(kCategoryIcons[category])}</span><span class="notice-text"></span>`;
+        this.stack.append(element);
+        this.elements.set(item.id, element);
+        const entering = element;
+        requestAnimationFrame(() => entering.classList.remove('is-entering'));
+        added = true;
+      }
+      const text = element.querySelector('.notice-text');
+      if (text && text.textContent !== item.text) {
+        text.textContent = item.text;
+        added = true;
+      }
+    }
+    if (added) {
+      this.layout();
+    }
+  }
+}
+
+new NoticesWindow().start();

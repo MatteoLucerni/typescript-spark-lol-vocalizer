@@ -1,0 +1,93 @@
+import './live.css';
+
+import { kAlerts } from '../../../shared/alerts';
+import { kCalloutNotices } from '../../../shared/callouts';
+import { kWindowNames } from '../../../shared/constants';
+import { t } from '../../../shared/i18n';
+import { IncomingMessage, sendMessage } from '../../../shared/messages';
+import type { TimersSnapshot } from '../../../shared/messages';
+import type { SparkSettings } from '../../../shared/settings';
+import type { AudioPlayer } from '../../common/AudioPlayer';
+import { kPreviewAlert } from '../../common/previews';
+import { CalloutLog } from './CalloutLog';
+import { renderTimers } from './TimersView';
+
+const kTimersPollMs = 5000;
+
+function bindDisclosure(buttonId: string, labelId: string, onToggle: (open: boolean) => void): void {
+  const button = document.getElementById(buttonId);
+  const label = document.getElementById(labelId);
+  button?.addEventListener('click', () => {
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    button.setAttribute('aria-expanded', String(open));
+    if (label) {
+      label.textContent = open ? t('common.hide') : t('common.show');
+    }
+    onToggle(open);
+  });
+}
+
+export class LiveView {
+  private lastSnapshot: TimersSnapshot | null = null;
+  private settings: SparkSettings | null = null;
+  private readonly log = new CalloutLog(document.getElementById('calloutLog'));
+
+  constructor(private readonly player: AudioPlayer) {}
+
+  public start(): void {
+    bindDisclosure('drawerToggle', 'drawerToggleText', open => document.getElementById('drawer')?.classList.toggle('is-closed', !open));
+    bindDisclosure('eachToggle', 'eachToggleText', open => {
+      const list = document.getElementById('eachList');
+      if (list) {
+        list.hidden = !open;
+      }
+    });
+    document.getElementById('livePreviewButton')?.addEventListener('click', () => this.player.enqueue(kAlerts[kPreviewAlert]));
+    document.getElementById('muteButton')?.addEventListener('click', () => sendMessage(kWindowNames.background, 'mute_toggle', { from: kWindowNames.desktop }));
+    const requestTimers = () => sendMessage(kWindowNames.background, 'timers_request', { from: kWindowNames.desktop });
+    requestTimers();
+    window.setInterval(requestTimers, kTimersPollMs);
+  }
+
+  public onMessage(message: IncomingMessage): void {
+    if (message.id === 'callout') {
+      const { sound, voice, clock, key } = message.content;
+      const textKey = kCalloutNotices[key]?.textKey;
+      if (textKey) {
+        this.log.add({ clock, textKey });
+      }
+      if (voice) {
+        this.player.enqueue(sound);
+      }
+    } else if (message.id === 'timers_update') {
+      this.lastSnapshot = message.content;
+      renderTimers(message.content);
+    }
+  }
+
+  public onSettings(settings: SparkSettings): void {
+    this.settings = settings;
+    this.renderGoldDetail();
+  }
+
+  public relocalize(): void {
+    for (const [buttonId, labelId] of [['drawerToggle', 'drawerToggleText'], ['eachToggle', 'eachToggleText']]) {
+      const label = document.getElementById(labelId);
+      if (label) {
+        label.textContent = document.getElementById(buttonId)?.getAttribute('aria-expanded') === 'true' ? t('common.hide') : t('common.show');
+      }
+    }
+    this.log.render();
+    this.renderGoldDetail();
+    if (this.lastSnapshot) {
+      renderTimers(this.lastSnapshot);
+    }
+  }
+
+  private renderGoldDetail(): void {
+    const goldDetail = document.getElementById('goldDetail');
+    if (goldDetail && this.settings) {
+      goldDetail.textContent = this.settings.gold ? t('ingame.goldCalloutAt', { value: this.settings.goldThreshold }) : t('ingame.goldCalloutOff');
+    }
+  }
+}

@@ -1,0 +1,61 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap');
+
+:root {
+  --color-bg: #121212;
+  --color-surface-1: #1b1b1e;
+  --color-surface-2: #242428;
+  --color-surface-3: #2e2e33;
+  --color-line: #303036;
+  --color-control: #8a8a94;
+  --color-text-high: rgba(255, 255, 255, 0.87);
+  --color-text-medium: rgba(255, 255, 255, 0.62);
+  --color-text-disabled: rgba(255, 255, 255, 0.38);
+  --color-text-strong: #f2f2f2;
+  --color-accent: #ff7a59;
+  --color-accent-ink: #1a0a05;
+  --color-accent-soft: #3a1e16;
+  --color-warning: #ffc266;
+  --color-warning-soft: #3a2a12;
+  --color-warning-line: #6a4a18;
+  --color-success: #7fd99a;
+  --color-ally: #8ab4ff;
+  --color-ally-soft: #17233a;
+  --color-enemy: #ff9c7a;
+  --color-enemy-soft: #3a1e16;
+  --color-gold: #f2c46b;
+  --color-focus: #ffb199;
+  --color-scrollbar: #3a3a41;
+
+  --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+  --font-size-caption: 12px;
+  --font-size-small: 13px;
+  --line-height-body: 1.5;
+  --line-height-tight: 1.25;
+  --font-size-body: 14px;
+  --font-size-title: 16px;
+  --font-size-heading: 22px;
+  --font-size-timer: 28px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --radius-small: 6px;
+  --radius-medium: 8px;
+  --radius-large: 12px;
+  --radius-pill: 999px;
+
+  --size-target: 32px;
+  --size-header: 44px;
+
+  --duration-fast: 150ms;
+}
+
+:root:lang(ko) {
+  --font-body: 'Inter', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Segoe UI', system-ui, sans-serif;
+}
