@@ -177,6 +177,7 @@ export const ko: Messages = {
   'help.intro': '문제가 있나요? 여기서 시작하세요.',
   'help.faq': '자주 묻는 질문 및 문제 해결',
   'help.feedback': '피드백 보내기 또는 버그 신고',
+  'help.legal': 'Spark isn\'t endorsed by Riot Games and doesn\'t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.',
 
   'view.switch': '창 보기',
   'view.settings': '설정',

@@ -177,6 +177,7 @@ export const ptBR: Messages = {
   'help.intro': 'Algo não está funcionando? Comece por aqui.',
   'help.faq': 'Perguntas frequentes e solução de problemas',
   'help.feedback': 'Enviar feedback ou relatar um bug',
+  'help.legal': 'Spark isn\'t endorsed by Riot Games and doesn\'t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.',
 
   'view.switch': 'Visualização da janela',
   'view.settings': 'Configurações',

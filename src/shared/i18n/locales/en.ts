@@ -175,6 +175,7 @@ export const en = {
   'help.intro': 'Something not working? Start here.',
   'help.faq': 'FAQ and troubleshooting',
   'help.feedback': 'Send feedback or report a bug',
+  'help.legal': 'Spark isn\'t endorsed by Riot Games and doesn\'t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.',
 
   'view.switch': 'Window view',
   'view.settings': 'Settings',
