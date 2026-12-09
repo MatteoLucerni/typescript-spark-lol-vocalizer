@@ -1,15 +1,36 @@
 import { execFile } from 'child_process';
+import https from 'https';
 import type { ProcessState } from '../shared/bridge';
 import { kClientProcess, kGameProcess, parseTasklist } from './processList';
 
 const kPollMs = 2000;
 const kCommandTimeoutMs = 5000;
+const kLiveClientTimeoutMs = 1500;
 
 function run(command: string, args: string[]): Promise<string | null> {
   return new Promise(resolve => {
     execFile(command, args, { windowsHide: true, timeout: kCommandTimeoutMs, maxBuffer: 4 * 1024 * 1024 }, (error, stdout) => {
       resolve(error ? null : stdout);
     });
+  });
+}
+
+function liveClientListening(): Promise<boolean> {
+  return new Promise(resolve => {
+    const request = https.request({
+      host: '127.0.0.1',
+      port: 2999,
+      path: '/liveclientdata/gamestats',
+      method: 'GET',
+      rejectUnauthorized: false,
+      timeout: kLiveClientTimeoutMs,
+    }, response => {
+      response.resume();
+      resolve(true);
+    });
+    request.on('timeout', () => request.destroy(new Error('timeout')));
+    request.on('error', () => resolve(false));
+    request.end();
   });
 }
 
@@ -51,12 +72,13 @@ export class ProcessMonitor {
     }
     this.polling = true;
     const output = await run('tasklist.exe', ['/FO', 'CSV', '/NH']);
+    const names = output === null ? null : parseTasklist(output);
+    const gameRunning = names?.has(kGameProcess) === true && await liveClientListening();
     this.polling = false;
-    if (output === null) {
+    if (names === null) {
       return;
     }
-    const names = parseTasklist(output);
-    const next = { clientRunning: names.has(kClientProcess), gameRunning: names.has(kGameProcess) };
+    const next = { clientRunning: names.has(kClientProcess), gameRunning };
     if (next.clientRunning !== this.state.clientRunning || next.gameRunning !== this.state.gameRunning) {
       this.state = next;
       this.onChange(next);
