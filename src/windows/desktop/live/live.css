@@ -342,9 +342,16 @@ body.is-live .layout {
   min-width: 0;
 }
 
+.volume-row label {
+  flex: none;
+  white-space: nowrap;
+}
+
 .volume-value {
-  width: 40px;
+  flex: none;
+  min-width: 5ch;
   text-align: right;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
