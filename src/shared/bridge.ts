@@ -10,6 +10,10 @@ export interface Bounds extends Size {
   y: number;
 }
 
+export interface OverlayArea extends Size {
+  scale: number;
+}
+
 export interface BridgeMessage {
   id: string;
   content: unknown;
@@ -85,8 +89,8 @@ export interface SparkBridge {
   onGameflowPhase(listener: (phase: string) => void): void;
   onChampSelectSession(listener: (raw: string) => void): void;
   lcuRequest(method: LcuMethod, path: string, body: string | null): Promise<LcuResponse>;
-  overlayArea(): Promise<Size | null>;
-  onOverlayArea(listener: (area: Size) => void): void;
+  overlayArea(): Promise<OverlayArea | null>;
+  onOverlayArea(listener: (area: OverlayArea) => void): void;
   hotkeys(): Promise<HotkeysSnapshot>;
   assignHotkey(name: string, keys: HotkeyKeys): Promise<HotkeyResult>;
   unassignHotkey(name: string): Promise<boolean>;

@@ -1,5 +1,6 @@
+import { screen } from 'electron';
 import type { BrowserWindow } from 'electron';
-import type { Bounds, Size } from '../shared/bridge';
+import type { Bounds, OverlayArea, Size } from '../shared/bridge';
 import { kLeagueClassId, kWindowNames } from '../shared/constants';
 
 type OverlayPackage = overwolf.packages.OverwolfPackageManager['overlay'];
@@ -23,7 +24,7 @@ export class OverlayService {
     private readonly preload: string,
     private readonly url: string,
     private readonly onWindow: (window: BrowserWindow | null) => void,
-    private readonly onArea: (area: Size) => void,
+    private readonly onArea: (area: OverlayArea) => void,
   ) {}
 
   public attach(overlay: OverlayPackage): void {
@@ -68,7 +69,7 @@ export class OverlayService {
     void this.sync();
   }
 
-  public area(): Size | null {
+  public area(): OverlayArea | null {
     return this.toArea(this.overlay?.getActiveGameInfo()?.gameWindowInfo);
   }
 
@@ -116,12 +117,12 @@ export class OverlayService {
     }, kDragPollMs);
   }
 
-  private toArea(windowInfo: GameWindow | undefined): Size | null {
+  private toArea(windowInfo: GameWindow | undefined): OverlayArea | null {
     if (!windowInfo?.size) {
       return null;
     }
-    const scale = this.notices?.scaleFactor || 1;
-    return { width: Math.round(windowInfo.size.width / scale), height: Math.round(windowInfo.size.height / scale) };
+    const scale = windowInfo.screen?.scaleFactor || screen.getPrimaryDisplay().scaleFactor || 1;
+    return { width: Math.round(windowInfo.size.width), height: Math.round(windowInfo.size.height), scale };
   }
 
   private async sync(): Promise<void> {
@@ -145,7 +146,7 @@ export class OverlayService {
         transparent: true,
         resizable: false,
         skipTaskbar: true,
-        dpiAware: true,
+        dpiAware: false,
         passthrough: 'noPassThrough',
         zOrder: 'topMost',
         strictToGameWindow: true,
@@ -164,8 +165,9 @@ export class OverlayService {
         }
       });
       this.onWindow(notices.window);
+      const gameWindow = overlay.getActiveGameInfo()?.gameWindowInfo;
+      console.log(`Notice box created: game window ${JSON.stringify(gameWindow?.size)} at ${JSON.stringify(gameWindow?.bounds)}, display scale ${gameWindow?.screen?.scaleFactor}, overlay scale ${notices.scaleFactor}`);
       await notices.window.loadURL(this.url);
-      console.log(`Notice box created in a ${JSON.stringify(this.area())} game area (scale ${notices.scaleFactor})`);
     } catch (error) {
       console.error('Could not create the overlay window', error);
     } finally {
