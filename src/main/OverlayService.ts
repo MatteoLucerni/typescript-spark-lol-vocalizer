@@ -7,6 +7,9 @@ type OverlayWindow = Awaited<ReturnType<OverlayPackage['createWindow']>>;
 type GameWindow = NonNullable<ReturnType<OverlayPackage['getActiveGameInfo']>>['gameWindowInfo'];
 
 const kInitialSize: Size = { width: 200, height: 48 };
+const kDragPollMs = 100;
+const kDragSettleMs = 500;
+const kDragIdleMs = 4000;
 
 export class OverlayService {
   private overlay: OverlayPackage | null = null;
@@ -14,6 +17,7 @@ export class OverlayService {
   private wanted = false;
   private creating = false;
   private notices: OverlayWindow | null = null;
+  private dragTimer: ReturnType<typeof setInterval> | undefined;
 
   constructor(
     private readonly preload: string,
@@ -81,6 +85,37 @@ export class OverlayService {
     });
   }
 
+  public startNoticeDrag(onEnd: (bounds: Bounds) => void): void {
+    const notices = this.notices;
+    if (!notices || notices.window.isDestroyed()) {
+      return;
+    }
+    clearInterval(this.dragTimer);
+    notices.startDragging();
+    const started = Date.now();
+    let last = notices.window.getBounds();
+    let lastChange = 0;
+    this.dragTimer = setInterval(() => {
+      if (notices.window.isDestroyed()) {
+        clearInterval(this.dragTimer);
+        return;
+      }
+      const bounds = notices.window.getBounds();
+      const now = Date.now();
+      if (bounds.x !== last.x || bounds.y !== last.y) {
+        last = bounds;
+        lastChange = now;
+        return;
+      }
+      const settled = lastChange > 0 && now - lastChange >= kDragSettleMs;
+      if (settled || (lastChange === 0 && now - started >= kDragIdleMs)) {
+        clearInterval(this.dragTimer);
+        console.log(`Notice box moved to ${bounds.x},${bounds.y} in a ${JSON.stringify(this.area())} game area (scale ${notices.scaleFactor})`);
+        onEnd(bounds);
+      }
+    }, kDragPollMs);
+  }
+
   private toArea(windowInfo: GameWindow | undefined): Size | null {
     if (!windowInfo?.size) {
       return null;
@@ -130,6 +165,7 @@ export class OverlayService {
       });
       this.onWindow(notices.window);
       await notices.window.loadURL(this.url);
+      console.log(`Notice box created in a ${JSON.stringify(this.area())} game area (scale ${notices.scaleFactor})`);
     } catch (error) {
       console.error('Could not create the overlay window', error);
     } finally {

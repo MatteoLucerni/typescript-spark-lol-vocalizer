@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acceleratorKey, kDefaultHotkeys, normalizeStoredHotkeys, toAccelerator } from '../src/shared/hotkeys';
+import { acceleratorKey, kDefaultHotkeys, normalizeStoredHotkeys, parseAccelerator, toAccelerator } from '../src/shared/hotkeys';
 
 describe('acceleratorKey', () => {
   it('maps physical key codes to accelerator keys', () => {
@@ -44,5 +44,25 @@ describe('normalizeStoredHotkeys', () => {
       spark_notices: null,
       spark_acknowledge: 'Ctrl+Shift+A',
     });
+  });
+});
+
+describe('parseAccelerator', () => {
+  it('reads back every accelerator toAccelerator builds', () => {
+    for (const code of ['KeyM', 'Digit5', 'Numpad3', 'F12', 'ArrowUp', 'Backquote', 'Minus', 'Space']) {
+      const keys = { code, ctrl: true, alt: false, shift: true };
+      expect(parseAccelerator(toAccelerator(keys) as string)).toEqual(keys);
+    }
+  });
+
+  it('reads the default hotkeys', () => {
+    expect(parseAccelerator('Ctrl+F')).toEqual({ code: 'KeyF', ctrl: true, alt: false, shift: false });
+    expect(parseAccelerator('Ctrl+Shift+M')).toEqual({ code: 'KeyM', ctrl: true, alt: false, shift: true });
+  });
+
+  it('rejects accelerators Spark never stores', () => {
+    expect(parseAccelerator('Super+M')).toBeNull();
+    expect(parseAccelerator('M')).toBeNull();
+    expect(parseAccelerator('Shift+Ctrl+M')).toBeNull();
   });
 });

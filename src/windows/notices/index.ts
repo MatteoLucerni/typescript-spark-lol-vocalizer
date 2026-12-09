@@ -11,6 +11,7 @@ import { NoticeQueue } from '../../shared/notices/NoticeQueue';
 import {
   Point,
   Size,
+  anchorFromFrame,
   clampToScreen,
   fromFraction,
   kDefaultNoticeAnchor,
@@ -51,7 +52,7 @@ class NoticesWindow {
   private readonly elements = new Map<number, HTMLElement>();
   private timer: number | undefined;
   private ready = false;
-  private dragOrigin: { pointer: Point; anchor: Point } | null = null;
+  private dragging = false;
   private screen: Size = { width: window.screen.width, height: window.screen.height };
   private anchor: Point = { x: 0, y: 0 };
   private above = false;
@@ -154,7 +155,7 @@ class NoticesWindow {
   }
 
   private layout(): void {
-    if (!this.ready) {
+    if (!this.ready || this.dragging) {
       return;
     }
     const box = this.boxSize;
@@ -174,32 +175,20 @@ class NoticesWindow {
   }
 
   private bindMove(): void {
-    this.handle.addEventListener('pointerdown', event => {
-      if (event.button !== 0 || !this.ready) {
+    this.handle.addEventListener('mousedown', event => {
+      if (event.button !== 0 || !this.ready || this.dragging) {
         return;
       }
-      event.preventDefault();
-      this.handle.setPointerCapture(event.pointerId);
-      this.dragOrigin = { pointer: { x: event.screenX, y: event.screenY }, anchor: { ...this.anchor } };
+      this.dragging = true;
+      bridge().startWindowDrag();
     });
-    this.handle.addEventListener('pointermove', event => {
-      if (!this.dragOrigin) {
-        return;
-      }
-      const { pointer, anchor } = this.dragOrigin;
-      this.anchor = clampToScreen({ x: anchor.x + event.screenX - pointer.x, y: anchor.y + event.screenY - pointer.y }, this.boxSize, this.screen);
-      this.layout();
-    });
-    const endDrag = (): void => {
-      if (!this.dragOrigin) {
-        return;
-      }
-      this.dragOrigin = null;
+    bridge().onWindowDragEnd(bounds => {
+      this.dragging = false;
+      const frame = { x: bounds.x + kFramePadding, y: bounds.y + kFramePadding };
+      this.anchor = clampToScreen(anchorFromFrame(frame, { x: this.box.offsetLeft, y: this.box.offsetTop }), this.boxSize, this.screen);
       this.saveAnchor();
       this.layout();
-    };
-    this.handle.addEventListener('pointerup', endDrag);
-    this.handle.addEventListener('pointercancel', endDrag);
+    });
     this.handle.addEventListener('keydown', event => {
       const step = event.shiftKey ? kArrowStepLarge : kArrowStep;
       const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };

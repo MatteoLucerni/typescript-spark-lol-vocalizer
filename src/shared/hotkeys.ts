@@ -90,3 +90,29 @@ export function normalizeStoredHotkeys(raw: unknown): StoredHotkeys {
   }
   return { enabled: value?.enabled !== false, bindings };
 }
+
+export function parseAccelerator(accelerator: string): HotkeyKeys | null {
+  const parts = accelerator.split('+');
+  const key = parts.pop() ?? '';
+  const modifiers = new Set(parts);
+  if ([...modifiers].some(part => part !== 'Ctrl' && part !== 'Alt' && part !== 'Shift')) {
+    return null;
+  }
+  let code: string | null = null;
+  if (/^[A-Z]$/.test(key)) {
+    code = `Key${key}`;
+  } else if (/^\d$/.test(key)) {
+    code = `Digit${key}`;
+  } else if (/^num\d$/.test(key)) {
+    code = `Numpad${key.slice(3)}`;
+  } else if (/^F([1-9]|1\d|2[0-4])$/.test(key)) {
+    code = key;
+  } else {
+    code = Object.entries(kNamedKeys).find(([, value]) => value === key)?.[0] ?? null;
+  }
+  if (!code) {
+    return null;
+  }
+  const keys = { code, ctrl: modifiers.has('Ctrl'), alt: modifiers.has('Alt'), shift: modifiers.has('Shift') };
+  return toAccelerator(keys) === accelerator ? keys : null;
+}

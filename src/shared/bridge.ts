@@ -71,6 +71,8 @@ export interface SparkBridge {
   minimizeWindow(): void;
   toggleMaximizeWindow(): void;
   setWindowBounds(bounds: Bounds): void;
+  startWindowDrag(): void;
+  onWindowDragEnd(listener: (bounds: Bounds) => void): void;
   showWindows(inGame: boolean): void;
   toggleDesktop(): void;
   readSettings(): Promise<string | null>;

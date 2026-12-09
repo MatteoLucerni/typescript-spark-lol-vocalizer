@@ -174,6 +174,7 @@ function attachPackages(): void {
       gep.attach(packages.gep);
     } else if (name === 'overlay') {
       overlay.attach(packages.overlay);
+      hotkeys.attachOverlay(packages.overlay.hotkeys);
     }
   });
   packages.on('failed-to-initialize', (_event, name) => {
@@ -183,6 +184,7 @@ function attachPackages(): void {
     console.error(`Overwolf packages crashed${canRecover ? ', restarting' : ''}`);
     gep.detach();
     overlay.detach();
+    hotkeys.attachOverlay(null);
   });
 }
 
@@ -219,6 +221,11 @@ function registerIpc(): void {
   ipcMain.on(kIpc.setWindowBounds, (event, bounds: Bounds) => {
     if (windows.notices && event.sender === windows.notices.webContents) {
       overlay.setNoticeBounds(bounds);
+    }
+  });
+  ipcMain.on(kIpc.startWindowDrag, event => {
+    if (windows.notices && event.sender === windows.notices.webContents) {
+      overlay.startNoticeDrag(bounds => send(kWindowNames.notices, kIpc.windowDragEnd, bounds));
     }
   });
   ipcMain.on(kIpc.showWindows, (_event, inGame: unknown) => {
