@@ -176,6 +176,7 @@ export const ko: Messages = {
   'hotkeys.failed': '{binding}을(를) 설정할 수 없습니다. 다른 앱이 이미 쓰고 있을 수 있습니다. 다른 조합을 시도하세요.',
 
   'help.intro': '문제가 있나요? 여기서 시작하세요.',
+  'help.website': 'Spark 웹사이트와 가이드',
   'help.faq': '자주 묻는 질문 및 문제 해결',
   'help.feedback': '피드백 보내기 또는 버그 신고',
 

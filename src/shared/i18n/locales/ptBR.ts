@@ -176,6 +176,7 @@ export const ptBR: Messages = {
   'hotkeys.failed': 'Não foi possível definir {binding}. Talvez outro app já use. Tente outra combinação.',
 
   'help.intro': 'Algo não está funcionando? Comece por aqui.',
+  'help.website': 'Site do Spark e guias',
   'help.faq': 'Perguntas frequentes e solução de problemas',
   'help.feedback': 'Enviar feedback ou relatar um bug',
 
