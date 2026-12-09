@@ -1,0 +1,87 @@
+import { execFile } from 'child_process';
+import https from 'https';
+import type { ProcessState } from '../shared/bridge';
+import { kClientProcess, kGameProcess, parseTasklist } from './processList';
+
+const kPollMs = 2000;
+const kCommandTimeoutMs = 5000;
+const kLiveClientTimeoutMs = 1500;
+
+function run(command: string, args: string[]): Promise<string | null> {
+  return new Promise(resolve => {
+    execFile(command, args, { windowsHide: true, timeout: kCommandTimeoutMs, maxBuffer: 4 * 1024 * 1024 }, (error, stdout) => {
+      resolve(error ? null : stdout);
+    });
+  });
+}
+
+function liveClientListening(): Promise<boolean> {
+  return new Promise(resolve => {
+    const request = https.request({
+      host: '127.0.0.1',
+      port: 2999,
+      path: '/liveclientdata/gamestats',
+      method: 'GET',
+      rejectUnauthorized: false,
+      timeout: kLiveClientTimeoutMs,
+    }, response => {
+      response.resume();
+      resolve(true);
+    });
+    request.on('timeout', () => request.destroy(new Error('timeout')));
+    request.on('error', () => resolve(false));
+    request.end();
+  });
+}
+
+export function clientCommandLine(): Promise<string | null> {
+  if (process.platform !== 'win32') {
+    return Promise.resolve(null);
+  }
+  return run('powershell.exe', [
+    '-NoProfile',
+    '-NonInteractive',
+    '-Command',
+    '(Get-CimInstance Win32_Process -Filter "Name=\'LeagueClientUx.exe\'" | Select-Object -First 1).CommandLine',
+  ]).then(output => output?.trim() || null);
+}
+
+export class ProcessMonitor {
+  private state: ProcessState = { clientRunning: false, gameRunning: false };
+  private timer: ReturnType<typeof setInterval> | undefined;
+  private polling = false;
+
+  constructor(private readonly onChange: (state: ProcessState) => void) {}
+
+  public get current(): ProcessState {
+    return this.state;
+  }
+
+  public start(): void {
+    void this.poll();
+    this.timer = setInterval(() => void this.poll(), kPollMs);
+  }
+
+  public stop(): void {
+    clearInterval(this.timer);
+  }
+
+  private async poll(): Promise<void> {
+    if (this.polling || process.platform !== 'win32') {
+      return;
+    }
+    this.polling = true;
+    const output = await run('tasklist.exe', ['/FO', 'CSV', '/NH']);
+    const names = output === null ? null : parseTasklist(output);
+    const gameRunning = names?.has(kGameProcess) === true && await liveClientListening();
+    this.polling = false;
+    if (names === null) {
+      return;
+    }
+    const next = { clientRunning: names.has(kClientProcess), gameRunning };
+    if (next.clientRunning !== this.state.clientRunning || next.gameRunning !== this.state.gameRunning) {
+      this.state = next;
+      this.onChange(next);
+    }
+  }
+}

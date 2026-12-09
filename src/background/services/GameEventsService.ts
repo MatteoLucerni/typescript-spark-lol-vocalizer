@@ -1,3 +1,4 @@
+import { GameEvent, GameInfoUpdate, bridge } from '../../shared/bridge';
 import { delay } from '../../shared/time';
 
 const kRequiredFeatures = ['gep_internal', 'match_info', 'live_client_data', 'counters', 'gold', 'jungle_camps', 'damage', 'kill', 'assist'];
@@ -20,16 +21,6 @@ export interface GameEventsHandlers {
   onCombat(): void;
 }
 
-interface LeagueInfo {
-  jungle_camps?: Record<string, unknown>;
-  game_info?: { gold?: unknown };
-  live_client_data?: {
-    events?: unknown;
-    active_player?: unknown;
-    all_players?: unknown;
-  };
-}
-
 export class GameEventsService {
   private registered = false;
   private registering = false;
@@ -41,8 +32,8 @@ export class GameEventsService {
   constructor(private readonly handlers: GameEventsHandlers) {}
 
   public start(): void {
-    overwolf.games.events.onNewEvents.addListener(events => this.onNewEvents(events));
-    overwolf.games.events.onInfoUpdates2.addListener(update => this.onInfoUpdate(update));
+    bridge().onGameEvent(event => this.onGameEvent(event));
+    bridge().onGameInfo(update => this.onInfoUpdate(update));
   }
 
   public async registerFeatures(): Promise<void> {
@@ -61,44 +52,36 @@ export class GameEventsService {
     this.registered = false;
   }
 
-  private trySetFeatures(): Promise<boolean> {
-    return new Promise(resolve => {
-      overwolf.games.events.setRequiredFeatures(kRequiredFeatures, result => {
-        if (result.success) {
-          const missing = kRequiredFeatures.filter(f => !result.supportedFeatures?.includes(f));
-          console.log('Game features registered', missing.length ? `missing: ${missing.join(', ')}` : '');
-        }
-        resolve(result.success);
-      });
-    });
+  private async trySetFeatures(): Promise<boolean> {
+    const result = await bridge().setRequiredFeatures(kRequiredFeatures);
+    if (result.success) {
+      const missing = kRequiredFeatures.filter(f => !result.supported.includes(f));
+      console.log('Game features registered', missing.length ? `missing: ${missing.join(', ')}` : '');
+    }
+    return result.success;
   }
 
-  private onNewEvents(payload: overwolf.games.events.NewGameEvents): void {
-    for (const event of payload.events) {
-      if (event.name === 'match_clock') {
-        this.handlers.onClock(parseFloat(event.data));
-      } else if (kCombatEvents.has(event.name)) {
-        this.handlers.onCombat();
+  private onGameEvent(event: GameEvent): void {
+    if (event.key === 'match_clock') {
+      this.handlers.onClock(parseFloat(String(event.value)));
+    } else if (kCombatEvents.has(event.key)) {
+      this.handlers.onCombat();
+    }
+  }
+
+  private onInfoUpdate(update: GameInfoUpdate): void {
+    if (update.category === 'live_client_data') {
+      if (update.key === 'active_player') {
+        this.handlers.onActivePlayer(update.value);
+      } else if (update.key === 'all_players') {
+        this.handlers.onAllPlayers(update.value);
+      } else if (update.key === 'events') {
+        this.handlers.onLiveEvents(update.value);
       }
-    }
-  }
-
-  private onInfoUpdate(update: overwolf.games.events.InfoUpdates2Event): void {
-    const info = update.info as LeagueInfo;
-    if (info.live_client_data?.active_player !== undefined) {
-      this.handlers.onActivePlayer(info.live_client_data.active_player);
-    }
-    if (info.live_client_data?.all_players !== undefined) {
-      this.handlers.onAllPlayers(info.live_client_data.all_players);
-    }
-    if (info.jungle_camps) {
-      this.handlers.onJungleCamps(info.jungle_camps);
-    }
-    if (info.live_client_data?.events !== undefined) {
-      this.handlers.onLiveEvents(info.live_client_data.events);
-    }
-    if (info.game_info?.gold !== undefined) {
-      this.handlers.onGold(info.game_info.gold);
+    } else if (update.category === 'jungle_camps') {
+      this.handlers.onJungleCamps({ [update.key]: update.value });
+    } else if (update.category === 'game_info' && update.key === 'gold') {
+      this.handlers.onGold(update.value);
     }
   }
 }

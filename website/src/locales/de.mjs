@@ -4,7 +4,7 @@ export default {
   ogAlt: 'Spark: Sprachansagen für League of Legends',
   meta: {
     title: 'Spark: Sprachansagen und Objective-Timer für League of Legends',
-    description: 'Spark ist eine Overwolf-App, die Drache, Baron, Grubs, deine Buffs, Kanonenwellen und deinen Zug in der Championauswahl in League of Legends laut ansagt.',
+    description: 'Spark ist eine Desktop-App, die Drache, Baron, Grubs, deine Buffs, Kanonenwellen und deinen Zug in der Championauswahl in League of Legends laut ansagt.',
   },
   nav: {
     skip: 'Zum Inhalt springen',
@@ -19,7 +19,7 @@ export default {
     language: 'Sprache',
   },
   cta: {
-    store: 'Spark auf Overwolf holen',
+    store: 'Spark herunterladen',
     storeShort: 'Holen',
     soon: 'Bald verfügbar: auf GitHub folgen',
     soonShort: 'Folgen',
@@ -31,7 +31,7 @@ export default {
     lead: 'Spark sagt dir in einem kurzen Satz, wann Drache, Baron, Grubs, deine Buffs und Kanonenwellen kommen. Deine Augen bleiben auf der Lane. Deine Ohren behalten die Karte im Blick.',
     play: 'Ansage anhören',
     playing: 'Wird abgespielt',
-    works: 'Windows 10 und 11 · Läuft mit Overwolf · 6 Sprachen für Ansagen',
+    works: 'Windows 10 und 11 · Eigenständige App · 6 Sprachen für Ansagen',
   },
   mock: {
     window: 'Live Timers',
@@ -66,7 +66,7 @@ export default {
       { key: 'objectives', title: 'Objectives', text: 'Drache, Elder, Leerenlarven, Herold und Baron Nashor. Eine Minute Vorwarnung für Drache und Baron, eine Ansage beim Spawn und eine, wenn ein Team sie holt.', callout: 'Der Drache spawnt in einer Minute.' },
       { key: 'jungle', title: 'Jungle-Camps und Scuttle', text: 'Dein Red Buff, dein Blue Buff und beide Scuttle Crabs. Spark wartet, bis das Spiel das Camp als lebendig meldet, damit die Ansage zum echten Spawn passt.', callout: 'Dein Blue Buff ist gespawnt.' },
       { key: 'waves', title: 'Kanonenwellen', text: 'Ein Hinweis für jede Welle mit Kanonenvasall, nach den aktuellen Regeln getaktet. Du bestimmst, ab welcher Minute sie aufhören.', callout: 'Die Kanonenwelle kommt.' },
-      { key: 'gold', title: 'Gold zum Recallen', text: 'Lege einen Goldbetrag fest und Spark sagt dir, wann du ihn erreichst, damit du mit fertigem Item zurückgehst. Standardmäßig aus.', callout: 'Du hast Gold zum Ausgeben.' },
+      { key: 'gold', title: 'Goldschwelle erreicht', text: 'Lege einen Goldbetrag fest und Spark sagt dir, wann du ihn erreichst. Standardmäßig aus.', callout: 'Du hast Gold zum Ausgeben.' },
       { key: 'champ', title: 'Dein Zug in der Championauswahl', text: 'In einem anderen Fenster, während die Lobby voll wird? Spark sagt dir, wann dein Ban oder Pick beginnt. Es kann auch deinen Lieblingschampion anwählen, festlegen tust du selbst.', callout: 'Dein Pick ist dran.' },
       { key: 'notices', title: 'Bildschirmhinweise', text: 'Lieber lesen? Kurze, durchklickbare Hinweise zeigen jede Ansage an der Stelle, die du wählst, weg vom Spiel-HUD. Stimme, Hinweise oder beides.', callout: 'Drache in 60' },
     ],
@@ -117,7 +117,7 @@ export default {
     eyebrow: 'Loslegen',
     title: 'Drei Schritte, dann vergisst du es',
     steps: [
-      { title: 'Installieren', text: 'Hol dir Overwolf und füge Spark hinzu. Es startet von selbst mit League of Legends.' },
+      { title: 'Installieren', text: 'Installiere Spark und öffne es vor dem Spielen. Es erkennt, wann ein Spiel beginnt, und wechselt zu den Live-Timern.' },
       { title: 'Preset wählen', text: 'Starte mit Standard, hör dir die Vorschau an und stell die Lautstärke ein. Jede Änderung wird sofort gespeichert.' },
       { title: 'Spielen', text: 'Ab in die Queue. Spark spricht, wenn etwas passiert, und bleibt sonst still.' },
     ],
@@ -144,10 +144,10 @@ export default {
     eyebrow: 'FAQ',
     title: 'Häufige Fragen',
     items: [
-      { q: 'Was ist Spark?', a: 'Spark ist eine Begleit-App für League of Legends, die mit Overwolf läuft. Sie hört auf Spielereignisse und spielt kurze Sprachansagen für Objectives, Jungle-Camps, Kanonenwellen, Gold und die Championauswahl, damit du die Karte im Blick behältst, ohne von deiner Lane wegzuschauen.' },
+      { q: 'Was ist Spark?', a: 'Spark ist eine Begleit-App für League of Legends, die auf den Spielereignissen von Overwolf aufbaut. Sie hört auf Spielereignisse und spielt kurze Sprachansagen für Objectives, Jungle-Camps, Kanonenwellen, Gold und die Championauswahl, damit du die Karte im Blick behältst, ohne von deiner Lane wegzuschauen.' },
       { q: 'Erlaubt Riot Spark?', a: 'Spark ist so gebaut, dass es Riots Richtlinie für Drittanbieter-Apps einhält, wie sie auf Overwolf gilt: keine gegnerischen Abklingzeiten, keine Anweisungen, nur Daten, die das Spiel bereitstellt. Kein Drittanbieter-Tool kann etwas im Namen von Riot versprechen, und Spark wird nicht von Riot Games unterstützt.' },
       { q: 'In welchen Sprachen spricht Spark?', a: 'Sprachansagen gibt es auf Englisch, Italienisch, Spanisch, Französisch, Deutsch und brasilianischem Portugiesisch. Die Oberfläche gibt es auch auf Koreanisch.' },
-      { q: 'Läuft Spark auf dem Mac?', a: 'Nein. Spark braucht Overwolf, und Overwolf läuft unter Windows 10 und Windows 11.' },
+      { q: 'Läuft Spark auf dem Mac?', a: 'Nein. Spark läuft nur unter Windows 10 und Windows 11.' },
       { q: 'Kann ich auswählen, welche Ansagen ich höre?', a: 'Ja. Starte mit dem Preset Minimal, Standard oder Everything und schalte dann jede Ansage einzeln ein oder aus. Änderungen gelten sofort, auch im Spiel.' },
       { q: 'Brauche ich ein Mikrofon oder Voice-Chat?', a: 'Nein. Spark spielt Audio nur für dich ab. Nichts wird an dein Team gesendet.' },
       { q: 'Ist Spark kostenlos?', a: 'Ja. Spark ist kostenlos herunterzuladen und zu nutzen.' },
@@ -156,8 +156,8 @@ export default {
   },
   final: {
     title: 'Schau nicht mehr auf den Timer. Hör ihn.',
-    lead: 'Spark kommt bald in den Overwolf-Store. Folge dem Projekt auf GitHub, um zu erfahren, wann es erscheint.',
-    leadLive: 'Installiere Spark aus dem Overwolf-Store und hör deine erste Ansage im nächsten Spiel.',
+    lead: 'Spark kommt bald. Folge dem Projekt auf GitHub, um zu erfahren, wann es erscheint.',
+    leadLive: 'Installiere Spark und hör deine erste Ansage im nächsten Spiel.',
   },
   footer: {
     tagline: 'Sprachansagen für League of Legends, damit du nichts verpasst, was außerhalb deines Bildschirms passiert.',

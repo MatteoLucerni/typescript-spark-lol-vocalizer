@@ -66,7 +66,11 @@ function setText(id: string, value: string): void {
 }
 
 export function renderTimers(snapshot: TimersSnapshot): void {
-  setText('gameClock', formatClock(snapshot.clock));
+  setText('gameClock', snapshot.synced ? formatClock(snapshot.clock) : '--:--');
+  const syncNote = document.getElementById('syncNote');
+  if (syncNote) {
+    syncNote.hidden = snapshot.synced;
+  }
   document.getElementById('timerList')?.replaceChildren(...buildTimerRows(snapshot).map(renderRow));
   setText('goldValue', snapshot.gold === null ? '-' : formatNumber(Math.floor(snapshot.gold)));
 
@@ -80,10 +84,11 @@ export function renderTimers(snapshot: TimersSnapshot): void {
   setText('sideText', side ?? '');
 
   const eventsChip = document.getElementById('eventsChip');
+  const syncing = snapshot.eventsAvailable && !snapshot.synced;
   if (eventsChip) {
-    eventsChip.dataset.state = snapshot.eventsAvailable ? 'ok' : 'warning';
+    eventsChip.dataset.state = syncing ? 'pending' : snapshot.eventsAvailable ? 'ok' : 'warning';
   }
-  setText('eventsText', snapshot.eventsAvailable ? t('ingame.live') : t('ingame.noEvents'));
+  setText('eventsText', syncing ? t('ingame.syncing') : snapshot.eventsAvailable ? t('ingame.live') : t('ingame.noEvents'));
   const banner = document.getElementById('eventsBanner');
   if (snapshot.eventsAvailable) {
     unavailableSince = null;

@@ -7,7 +7,6 @@ export const kWindowNames = {
 export type WindowName = typeof kWindowNames[keyof typeof kWindowNames];
 
 export const kLeagueClassId = 5426;
-export const kLeagueLauncherClassId = 10902;
 
 export const kHotkeys = {
   mute: 'spark_mute',
@@ -15,5 +14,7 @@ export const kHotkeys = {
   notices: 'spark_notices',
   acknowledge: 'spark_acknowledge',
 } as const;
+
+export const kWebsiteUrl = 'https://sparklol.com/';
 
 export const kSupportUrl = 'https://github.com/MatteoLucerni/typescript-spark-lol-vocalizer/issues';

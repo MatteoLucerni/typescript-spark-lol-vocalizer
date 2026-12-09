@@ -1,10 +1,11 @@
-import { OWGameListener } from '@overwolf/overwolf-api-ts';
 import { AlertKey, kAlerts } from '../shared/alerts';
 import { kCalloutNotices, localizeNotice } from '../shared/callouts';
-import { kHotkeys, kLeagueClassId, kWindowNames, WindowName } from '../shared/constants';
+import { ProcessState, bridge } from '../shared/bridge';
+import { kHotkeys, kWindowNames, WindowName } from '../shared/constants';
 import { IncomingMessage, onMessage, sendMessage } from '../shared/messages';
 import { LanguageController } from '../shared/i18n/LanguageController';
 import type { SparkSettings } from '../shared/settings';
+import { kQuietedLateSubjects, isQuietedLate } from './match/lateGame';
 import { MatchTracker } from './match/MatchTracker';
 import { ReminderTracker, acknowledgeActive, kReminderSpecs, reminderVoice } from './match/reminders';
 import { TeamfightGate } from './match/teamfight';
@@ -33,10 +34,11 @@ export class BackgroundApp {
   private readonly launcher = new LauncherService();
   private readonly champSelectPlayer = new AudioPlayer();
   private inMatch = false;
+  private gameRunning = false;
   private readonly gameEvents = new GameEventsService({
     onClock: clock => {
       const alerts = this.match.onClock(clock);
-      this.alerts.play(this.teamfight.release(this.match.currentClock, this.settingsStore.settings.teamfightHold));
+      this.alerts.play(this.withoutQuieted(this.teamfight.release(this.match.currentClock, this.settingsStore.settings.teamfightHold)));
       this.play(alerts);
       this.remind(clock);
       this.broadcastTimers();
@@ -51,12 +53,11 @@ export class BackgroundApp {
     },
     onActivePlayer: raw => this.match.onActivePlayer(raw),
     onAllPlayers: raw => this.match.onAllPlayers(raw),
-    onGold: raw => this.play(this.match.onGold(raw)),
+    onGold: raw => {
+      this.play(this.match.onGold(raw));
+      this.resolveGone();
+    },
     onCombat: () => this.teamfight.markCombat(this.match.currentClock),
-  });
-  private readonly gameListener = new OWGameListener({
-    onGameStarted: info => this.onGameStateChanged(info),
-    onGameEnded: info => this.onGameStateChanged(info),
   });
 
   public async start(): Promise<void> {
@@ -65,16 +66,16 @@ export class BackgroundApp {
     this.applySettings(settings);
 
     onMessage(message => this.onMessage(message));
-    overwolf.settings.hotkeys.onPressed.addListener(event => this.onHotkey(event));
-    overwolf.extensions.onAppLaunchTriggered.addListener(event => this.onAppLaunchTriggered(event));
+    bridge().onHotkeyPressed(name => this.onHotkey(name));
+    bridge().onProcessState(state => this.onProcessState(state));
 
     this.launcher.onChampSelectTurn(turn => this.onChampSelectTurn(turn));
     this.launcher.onClientStatus(running => sendMessage(kWindowNames.desktop, 'client_status', { leagueClient: running }));
     this.gameEvents.start();
     this.launcher.start();
-    this.gameListener.start();
 
     const inGame = await this.windows.showForCurrentState();
+    this.gameRunning = inGame;
     this.setInMatch(inGame);
     if (inGame) {
       setTimeout(() => this.play(['appReady']), 1000);
@@ -83,7 +84,11 @@ export class BackgroundApp {
   }
 
   private play(alerts: AlertKey[]): void {
-    this.alerts.play(this.teamfight.filter(alerts, this.match.currentClock, this.settingsStore.settings.teamfightHold));
+    this.alerts.play(this.teamfight.filter(this.withoutQuieted(alerts), this.match.currentClock, this.settingsStore.settings.teamfightHold));
+  }
+
+  private withoutQuieted(alerts: AlertKey[]): AlertKey[] {
+    return this.match.isQuietPhase() ? alerts.filter(alert => !isQuietedLate(alert)) : alerts;
   }
 
   private keepUntilAcknowledged(alert: AlertKey, priority: number): boolean {
@@ -99,6 +104,9 @@ export class BackgroundApp {
   }
 
   private remind(clock: number): void {
+    if (this.match.isQuietPhase() && this.reminders.resolve(kQuietedLateSubjects)) {
+      this.sendPending();
+    }
     const settings = this.settingsStore.settings;
     const before = this.reminders.pending.length;
     if (before === 0 || this.alerts.muted || this.teamfight.isHolding(clock, settings.teamfightHold)) {
@@ -211,26 +219,27 @@ export class BackgroundApp {
     }
   }
 
-  private onHotkey(event: overwolf.settings.hotkeys.OnPressedEvent): void {
-    if (event.name === kHotkeys.mute) {
+  private onHotkey(name: string): void {
+    if (name === kHotkeys.mute) {
       this.toggleMute();
-    } else if (event.name === kHotkeys.showHide) {
-      void this.windows.toggleDesktop();
-    } else if (event.name === kHotkeys.notices) {
+    } else if (name === kHotkeys.showHide) {
+      this.windows.toggleDesktop();
+    } else if (name === kHotkeys.notices) {
       const current = this.settingsStore.settings;
       this.saveSettings({ ...current, notices: !current.notices }, null);
-    } else if (event.name === kHotkeys.acknowledge) {
+    } else if (name === kHotkeys.acknowledge) {
       if (this.reminders.acknowledgeOldest()) {
         this.sendPending();
       }
     }
   }
 
-  private onGameStateChanged(info: overwolf.games.RunningGameInfo): void {
-    if (info?.classId !== kLeagueClassId) {
+  private onProcessState(state: ProcessState): void {
+    if (state.gameRunning === this.gameRunning) {
       return;
     }
-    if (!info.isRunning) {
+    this.gameRunning = state.gameRunning;
+    if (!state.gameRunning) {
       this.match.reset();
       this.teamfight.reset();
       this.clearPending();
@@ -238,19 +247,12 @@ export class BackgroundApp {
     } else {
       this.gameEvents.registerFeatures();
     }
-    this.windows.show(info.isRunning);
-    this.setInMatch(info.isRunning);
+    this.windows.show(state.gameRunning);
+    this.setInMatch(state.gameRunning);
   }
 
   private setInMatch(inMatch: boolean): void {
     this.inMatch = inMatch;
     sendMessage(kWindowNames.desktop, 'match_state', { inMatch });
-  }
-
-  private async onAppLaunchTriggered(event: overwolf.extensions.AppLaunchTriggeredEvent): Promise<void> {
-    if (!event || event.origin.includes('gamelaunchevent')) {
-      return;
-    }
-    await this.windows.showForCurrentState();
   }
 }

@@ -3,7 +3,11 @@
     "target": "es2020",
     "module": "es2020",
     "moduleResolution": "bundler",
-    "lib": ["es2021", "dom", "dom.iterable"],
+    "lib": [
+      "es2021",
+      "dom",
+      "dom.iterable"
+    ],
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
@@ -12,7 +16,14 @@
     "skipLibCheck": true,
     "sourceMap": true,
     "removeComments": true,
-    "types": ["@overwolf/types"]
+    "types": [
+      "node",
+      "@overwolf/ow-electron",
+      "@overwolf/ow-electron-packages-types"
+    ]
   },
-  "include": ["src", "tests"]
+  "include": [
+    "src",
+    "tests"
+  ]
 }

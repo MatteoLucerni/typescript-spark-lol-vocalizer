@@ -166,8 +166,8 @@ ${table(['Phase', 'Game time', 'Cannon minion', 'Cannon waves'], cannonByPhase.m
 <h2>Set it up</h2>
 <ol>
   <li>Open Spark and go to Home.</li>
-  <li>Find <strong>Toilet Mode: auto-accept match</strong>. It is on by default.</li>
-  <li>Pick the delay, or switch it off if you prefer to accept yourself.</li>
+  <li>Find <strong>Toilet Mode: auto-accept match</strong> and switch it on. It is off by default.</li>
+  <li>Pick the delay. Switch it off again whenever you prefer to accept yourself.</li>
 </ol>
 <h2>Good to know</h2>
 <ul>
@@ -176,7 +176,7 @@ ${table(['Phase', 'Game time', 'Cannon minion', 'Cannon waves'], cannonByPhase.m
   <li>Combine it with the <a href="${url('lol-champ-select-alert/')}">champ select turn alert</a> so you hear when your pick starts.</li>
 </ul>`,
     faq: [
-      { q: 'Is auto-accept on by default?', a: 'Yes. It is the Toilet Mode switch on the Home page of Spark, and you can turn it off there.' },
+      { q: 'Is auto-accept on by default?', a: 'No. It is the Toilet Mode switch on the Home page of Spark, and you can turn it on there.' },
     ],
   },
   {
@@ -188,7 +188,7 @@ ${table(['Phase', 'Game time', 'Cannon minion', 'Cannon waves'], cannonByPhase.m
     lead: 'Spark is built to give you awareness of what is already visible in your game, not to play for you. Here is exactly where the line is.',
     body: () => `
 <h2>How Spark gets its information</h2>
-<p>Spark runs on Overwolf and uses the game events Overwolf provides for League of Legends: the game clock, objective kills, jungle camp states, your gold and your own champion's combat. It does not read game memory, does not inject anything into the game, and does not change game files.</p>
+<p>Spark uses the game events Overwolf provides for League of Legends: the game clock, objective kills, jungle camp states, your gold and your own champion's combat. It does not read game memory and does not change game files. The only thing it shows inside the game is the small Spark box with its notices, drawn through Overwolf's official overlay.</p>
 <h2>What Riot does not allow, and Spark does not do</h2>
 <ul>
   <li><strong>Enemy cooldown tracking</strong>: Spark never tracks enemy ability, ultimate or summoner spell cooldowns.</li>
@@ -197,7 +197,7 @@ ${table(['Phase', 'Game time', 'Cannon minion', 'Cannon waves'], cannonByPhase.m
   <li><strong>Automation of gameplay</strong>: Spark never moves, casts or buys for you.</li>
 </ul>
 <h2>Features that touch the League client</h2>
-<p>Two optional features talk to the League client on your own PC: <a href="${url('lol-auto-accept/')}">auto-accept</a> and the favorite champion hover in <a href="${url('lol-champ-select-alert/')}">champ select</a>. The hover only highlights a champion and leaves the lock-in to you, and it is off by default. Auto-accept is on by default and can be switched off on the Home page. Riot does not officially support that client interface, so both can be turned off at any time.</p>
+<p>Two optional features talk to the League client on your own PC: <a href="${url('lol-auto-accept/')}">auto-accept</a> and the favorite champion hover in <a href="${url('lol-champ-select-alert/')}">champ select</a>. The hover only highlights a champion and leaves the lock-in to you. Both are off by default. Riot does not officially support that client interface, so both can be turned off at any time.</p>
 <h2>An honest answer</h2>
 <p>No third-party app can promise anything on Riot's behalf, and Spark is not endorsed by Riot Games. What Spark can promise is to stay inside the published rules, follow them when they change, and keep its source code public so anyone can check what it does.</p>
 <p class="meta-line">Source code: <a href="${config.repoUrl}" rel="noopener">github.com/MatteoLucerni/typescript-spark-lol-vocalizer</a></p>`,
@@ -217,7 +217,7 @@ function aside(g) {
     <p>Free voice callouts for League of Legends. Keep your eyes on your lane and your map awareness.</p>
     ${sample}
     ${config.storeUrl
-      ? `<a class="btn btn-primary" href="${esc(config.storeUrl)}" rel="noopener">${icon('download')}<span>Get Spark on Overwolf</span></a>`
+      ? `<a class="btn btn-primary" href="${esc(config.storeUrl)}" rel="noopener">${icon('download')}<span>Download Spark</span></a>`
       : `<a class="btn btn-primary" href="${config.repoUrl}" rel="noopener">${icon('github')}<span>Follow on GitHub</span></a>`}
   </div>
   <nav class="related" aria-label="More guides"><h2>More guides</h2><ul>${related}</ul></nav>

@@ -3,10 +3,10 @@ import type { Team, TimersSnapshot } from '../../shared/messages';
 import type { SparkSettings } from '../../shared/settings';
 import { CannonWaveTracker } from './cannonWaves';
 import { GoldTracker, parseGold } from './gold';
-import { JungleTracker, campSpawnAlert } from './jungle';
+import { JungleTracker, campSpawnAlert, isFirstBuffSpawn } from './jungle';
 import { LiveEventDeduper, LiveEvent, parseLiveEvents } from './liveEvents';
 import { DragonTracker, RespawnTimer, kBaronFirstSpawn, kBaronRespawn } from './objectives';
-import { PlayerInfo, findTeam, parseActivePlayerId, parsePlayers } from './players';
+import { PlayerInfo, findTeam, parseActivePlayerId, parseActivePlayerLevel, parsePlayers } from './players';
 import { ReminderSubject, campSubject, killEventSubject, subjectCamp } from './reminders';
 
 const kClockRewindTolerance = 5;
@@ -14,7 +14,9 @@ const kPastEventTolerance = 10;
 
 export class MatchTracker {
   private clock = 0;
+  private clockSeen = false;
   private activePlayerId: string | null = null;
+  private level: number | null = null;
   private players: PlayerInfo[] = [];
   private teamValue: Team | null = null;
   private gone: ReminderSubject[] = [];
@@ -38,7 +40,9 @@ export class MatchTracker {
 
   public reset(): void {
     this.clock = 0;
+    this.clockSeen = false;
     this.activePlayerId = null;
+    this.level = null;
     this.players = [];
     this.teamValue = null;
     this.gone = [];
@@ -58,6 +62,7 @@ export class MatchTracker {
       this.reset();
     }
     this.clock = clock;
+    this.clockSeen = true;
 
     const settings = this.getSettings();
     const alerts: AlertKey[] = [];
@@ -75,6 +80,7 @@ export class MatchTracker {
 
   public onActivePlayer(raw: unknown): void {
     this.activePlayerId = parseActivePlayerId(raw) ?? this.activePlayerId;
+    this.level = parseActivePlayerLevel(raw) ?? this.level;
     this.refreshTeam();
   }
 
@@ -90,7 +96,19 @@ export class MatchTracker {
     this.teamValue = findTeam(this.activePlayerId, this.players) ?? this.teamValue;
   }
 
+  public isQuietPhase(): boolean {
+    const settings = this.getSettings();
+    if (!settings.lateGameQuiet) {
+      return false;
+    }
+    return this.clock >= settings.lateGameMinute * 60 || (this.level !== null && this.level >= settings.lateGameLevel);
+  }
+
   public isGone(subject: ReminderSubject): boolean {
+    if (subject === 'gold') {
+      const gold = this.goldTracker.gold;
+      return gold !== null && gold < this.getSettings().goldThreshold;
+    }
     const camp = subjectCamp(subject, this.teamValue);
     return camp !== null && this.jungle.isKnownDead(camp);
   }
@@ -113,6 +131,9 @@ export class MatchTracker {
     for (const spawn of this.jungle.update(campsRaw, this.clock)) {
       if (spawn.name === 'Rift Herald') {
         this.markGone('voidgrubs');
+      }
+      if (isFirstBuffSpawn(spawn.name, this.clock)) {
+        continue;
       }
       const alert = campSpawnAlert(spawn.name, this.teamValue, settings);
       if (alert) {
@@ -158,7 +179,11 @@ export class MatchTracker {
       return [];
     }
     const settings = this.getSettings();
-    return this.goldTracker.update(gold, settings.goldThreshold) && settings.gold ? ['gold'] : [];
+    const reached = this.goldTracker.update(gold, settings.goldThreshold);
+    if (gold < settings.goldThreshold) {
+      this.markGone('gold');
+    }
+    return reached && settings.gold ? ['gold'] : [];
   }
 
   public snapshot(muted: boolean, eventsAvailable = true): TimersSnapshot {
@@ -177,6 +202,7 @@ export class MatchTracker {
       gold: this.goldTracker.gold,
       muted,
       eventsAvailable,
+      synced: this.clockSeen,
     };
   }
 }

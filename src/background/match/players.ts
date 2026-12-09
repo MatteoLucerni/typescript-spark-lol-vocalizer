@@ -1,6 +1,7 @@
 import type { Team } from '../../shared/messages';
 
 export interface PlayerInfo {
+  level?: number;
   riotId?: string;
   riotIdGameName?: string;
   summonerName?: string;
@@ -21,6 +22,11 @@ export function parseJson<T>(raw: unknown): T | null {
 export function parseActivePlayerId(raw: unknown): string | null {
   const player = parseJson<PlayerInfo>(raw);
   return player?.riotId ?? player?.summonerName ?? null;
+}
+
+export function parseActivePlayerLevel(raw: unknown): number | null {
+  const level = Number(parseJson<{ level?: unknown }>(raw)?.level);
+  return Number.isInteger(level) && level > 0 ? level : null;
 }
 
 export function parsePlayers(raw: unknown): PlayerInfo[] {

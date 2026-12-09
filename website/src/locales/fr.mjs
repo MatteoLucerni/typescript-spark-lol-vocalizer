@@ -4,7 +4,7 @@ export default {
   ogAlt: 'Spark : annonces vocales pour League of Legends',
   meta: {
     title: 'Spark : annonces vocales et timers d\'objectifs pour League of Legends',
-    description: 'Spark est une app Overwolf qui annonce le drake, le Nashor, les larves, tes buffs, les vagues canon et ton tour en sélection dans League of Legends.',
+    description: 'Spark est une app de bureau qui annonce le drake, le Nashor, les larves, tes buffs, les vagues canon et ton tour en sélection dans League of Legends.',
   },
   nav: {
     skip: 'Aller au contenu',
@@ -19,7 +19,7 @@ export default {
     language: 'Langue',
   },
   cta: {
-    store: 'Installer Spark sur Overwolf',
+    store: 'Télécharger Spark',
     storeShort: 'Installer',
     soon: 'Bientôt disponible : suivre sur GitHub',
     soonShort: 'Suivre',
@@ -31,7 +31,7 @@ export default {
     lead: 'Spark te dit quand arrivent le drake, le Nashor, les larves, tes buffs et les vagues canon, en une phrase courte. Tes yeux restent sur ta lane. Tes oreilles couvrent la carte.',
     play: 'Écouter une annonce',
     playing: 'Lecture',
-    works: 'Windows 10 et 11 · Fonctionne avec Overwolf · 6 langues de voix',
+    works: 'Windows 10 et 11 · App autonome · 6 langues de voix',
   },
   mock: {
     window: 'Live Timers',
@@ -66,7 +66,7 @@ export default {
       { key: 'objectives', title: 'Objectifs', text: 'Drakes, Elder, larves du Néant, Héraut et Baron Nashor. Alerte une minute avant le drake et le Nashor, annonce au pop et quand une équipe les prend.', callout: 'Le drake pop dans une minute.' },
       { key: 'jungle', title: 'Camps de la jungle et Carapateur', text: 'Ton buff rouge, ton buff bleu et les deux Carapateurs. Spark attend que le jeu indique le camp comme vivant, pour que l\'annonce colle au vrai pop.', callout: 'Ton buff bleu est pop.' },
       { key: 'waves', title: 'Vagues canon', text: 'Une alerte pour chaque vague avec un sbire canon, calée sur les règles actuelles. Choisis la minute où elles s\'arrêtent.', callout: 'La vague canon arrive.' },
-      { key: 'gold', title: 'Or pour back', text: 'Fixe un montant d\'or et Spark te prévient quand tu l\'atteins, pour back avec ton objet prêt. Désactivé par défaut.', callout: 'Tu as de l\'or à dépenser.' },
+      { key: 'gold', title: 'Seuil d\'or atteint', text: 'Fixe un montant d\'or et Spark te prévient quand tu l\'atteins. Désactivé par défaut.', callout: 'Tu as de l\'or à dépenser.' },
       { key: 'champ', title: 'Ton tour en sélection', text: 'Sur une autre fenêtre pendant que le lobby se remplit ? Spark te dit quand ton ban ou ton pick commence. Il peut aussi survoler ton champion favori, et c\'est toi qui verrouilles.', callout: 'C\'est à toi de pick.' },
       { key: 'notices', title: 'Notifications à l\'écran', text: 'Tu préfères lire ? De courtes notifications qui laissent passer les clics reprennent chaque annonce, à l\'endroit choisi, loin de l\'interface du jeu. Voix, texte ou les deux.', callout: 'Drake dans 60' },
     ],
@@ -117,7 +117,7 @@ export default {
     eyebrow: 'Démarrer',
     title: 'Trois étapes, puis tu l\'oublies',
     steps: [
-      { title: 'Installe', text: 'Installe Overwolf et ajoute Spark. Il démarre tout seul avec League of Legends.' },
+      { title: 'Installe', text: 'Installe Spark et ouvre-le avant de jouer. Il détecte le début d\'une partie et passe aux timers en direct.' },
       { title: 'Choisis un preset', text: 'Commence par Standard, écoute l\'aperçu et règle le volume. Chaque changement est enregistré tout de suite.' },
       { title: 'Joue', text: 'Lance une file. Spark parle quand il se passe quelque chose et se tait le reste du temps.' },
     ],
@@ -144,10 +144,10 @@ export default {
     eyebrow: 'FAQ',
     title: 'Questions fréquentes',
     items: [
-      { q: 'Qu\'est-ce que Spark ?', a: 'Spark est une application compagnon pour League of Legends qui fonctionne avec Overwolf. Il écoute les événements de la partie et joue de courtes annonces vocales pour les objectifs, les camps de la jungle, les vagues canon, l\'or et la sélection des champions, pour suivre la carte sans quitter ta lane des yeux.' },
+      { q: 'Qu\'est-ce que Spark ?', a: 'Spark est une application compagnon pour League of Legends basée sur les événements de jeu d\'Overwolf. Il écoute les événements de la partie et joue de courtes annonces vocales pour les objectifs, les camps de la jungle, les vagues canon, l\'or et la sélection des champions, pour suivre la carte sans quitter ta lane des yeux.' },
       { q: 'Spark est-il autorisé par Riot ?', a: 'Spark est conçu pour respecter la politique de Riot sur les applications tierces telle qu\'appliquée sur Overwolf : il ne suit pas les temps de recharge ennemis, ne te dit pas quoi faire et n\'utilise que des données mises à disposition par le jeu. Aucun outil tiers ne peut rien garantir au nom de Riot, et Spark n\'est pas approuvé par Riot Games.' },
       { q: 'Dans quelles langues Spark parle-t-il ?', a: 'Les annonces vocales existent en anglais, italien, espagnol, français, allemand et portugais du Brésil. L\'interface existe aussi en coréen.' },
-      { q: 'Spark fonctionne-t-il sur Mac ?', a: 'Non. Spark a besoin d\'Overwolf, qui fonctionne sous Windows 10 et Windows 11.' },
+      { q: 'Spark fonctionne-t-il sur Mac ?', a: 'Non. Spark fonctionne uniquement sous Windows 10 et Windows 11.' },
       { q: 'Puis-je choisir les annonces que j\'entends ?', a: 'Oui. Pars du preset Minimal, Standard ou Everything, puis active ou désactive chaque annonce. Les changements s\'appliquent tout de suite, même en partie.' },
       { q: 'Faut-il un micro ou un chat vocal ?', a: 'Non. Spark joue l\'audio pour toi uniquement. Rien n\'est envoyé à ton équipe.' },
       { q: 'Spark est-il gratuit ?', a: 'Oui. Spark est gratuit à télécharger et à utiliser.' },
@@ -156,8 +156,8 @@ export default {
   },
   final: {
     title: 'Arrête de regarder le timer. Écoute-le.',
-    lead: 'Spark arrive bientôt sur le store Overwolf. Suis le projet sur GitHub pour savoir quand il sort.',
-    leadLive: 'Installe Spark depuis le store Overwolf et entends ta première annonce dès ta prochaine partie.',
+    lead: 'Spark arrive bientôt. Suis le projet sur GitHub pour savoir quand il sort.',
+    leadLive: 'Installe Spark et entends ta première annonce dès ta prochaine partie.',
   },
   footer: {
     tagline: 'Des annonces vocales pour League of Legends, pour ne rien rater de ce qui se passe hors écran.',

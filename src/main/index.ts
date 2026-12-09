@@ -1,0 +1,290 @@
+import { BrowserWindow, IpcMainEvent, Menu, Tray, app, ipcMain, shell } from 'electron';
+import path from 'path';
+import type { Bounds, HotkeyKeys, ProcessState } from '../shared/bridge';
+import { WindowName, kWindowNames } from '../shared/constants';
+import { kIpc } from '../shared/ipc';
+import { GepService } from './GepService';
+import { HotkeyService } from './HotkeyService';
+import { LcuService } from './LcuService';
+import { isAllowedLcuRequest } from './lcuAllowlist';
+import { OverlayService } from './OverlayService';
+import { ProcessMonitor } from './ProcessMonitor';
+import { appUrl, handleAppProtocol, isAppUrl, registerSchemePrivileges } from './protocol';
+import { SettingsFile } from './settingsFile';
+
+const kRoot = __dirname;
+const kPreload = path.join(kRoot, 'preload.js');
+const kIcon = path.join(kRoot, 'icons', 'spark.ico');
+const kBackgroundColor = '#121212';
+
+const windows: Record<WindowName, BrowserWindow | null> = {
+  background: null,
+  desktop: null,
+  notices: null,
+};
+let tray: Tray | null = null;
+let quitting = false;
+
+function send(target: WindowName, channel: string, ...args: unknown[]): void {
+  const window = windows[target];
+  if (window && !window.isDestroyed()) {
+    window.webContents.send(channel, ...args);
+  }
+}
+
+function sendAll(channel: string, ...args: unknown[]): void {
+  for (const name of Object.values(kWindowNames)) {
+    send(name, channel, ...args);
+  }
+}
+
+const settingsFile = new SettingsFile(path.join(app.getPath('userData'), 'settings.json'));
+const gep = new GepService(
+  event => send(kWindowNames.background, kIpc.gameEvent, event),
+  update => send(kWindowNames.background, kIpc.gameInfo, update),
+);
+const overlay = new OverlayService(
+  kPreload,
+  appUrl('notices.html'),
+  window => {
+    windows.notices = window;
+  },
+  area => send(kWindowNames.notices, kIpc.overlayAreaChanged, area),
+);
+const lcu = new LcuService(
+  phase => send(kWindowNames.background, kIpc.gameflowPhase, phase),
+  raw => send(kWindowNames.background, kIpc.champSelectSession, raw),
+);
+const processes = new ProcessMonitor((state: ProcessState) => {
+  console.log(`League client ${state.clientRunning ? 'running' : 'closed'}, game ${state.gameRunning ? 'running' : 'closed'}`);
+  lcu.setClientRunning(state.clientRunning);
+  send(kWindowNames.background, kIpc.processStateChanged, state);
+});
+const hotkeys = new HotkeyService(
+  path.join(app.getPath('userData'), 'hotkeys.json'),
+  name => send(kWindowNames.background, kIpc.hotkeyPressed, name),
+  snapshot => sendAll(kIpc.hotkeysChanged, snapshot),
+);
+
+function secure(window: BrowserWindow): BrowserWindow {
+  window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  window.webContents.on('will-navigate', (event, url) => {
+    if (!isAppUrl(url)) {
+      event.preventDefault();
+    }
+  });
+  return window;
+}
+
+function webPreferences(): Electron.WebPreferences {
+  return { preload: kPreload, contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false };
+}
+
+function createBackground(): void {
+  const window = secure(new BrowserWindow({ show: false, webPreferences: webPreferences() }));
+  windows.background = window;
+  window.on('closed', () => {
+    windows.background = null;
+  });
+  void window.loadURL(appUrl('background.html'));
+}
+
+function createDesktop(): void {
+  const window = secure(new BrowserWindow({
+    width: 1100,
+    height: 700,
+    minWidth: 720,
+    minHeight: 560,
+    show: false,
+    frame: false,
+    title: 'Spark',
+    icon: kIcon,
+    backgroundColor: kBackgroundColor,
+    webPreferences: webPreferences(),
+  }));
+  windows.desktop = window;
+  window.once('ready-to-show', () => window.show());
+  window.on('close', event => {
+    if (!quitting) {
+      event.preventDefault();
+      app.quit();
+    }
+  });
+  window.on('closed', () => {
+    windows.desktop = null;
+  });
+  void window.loadURL(appUrl('desktop.html'));
+}
+
+function showDesktop(): void {
+  const window = windows.desktop;
+  if (!window || window.isDestroyed()) {
+    return;
+  }
+  if (window.isMinimized()) {
+    window.restore();
+  }
+  window.show();
+  window.focus();
+}
+
+function revealDesktop(): void {
+  const window = windows.desktop;
+  if (!window || window.isDestroyed()) {
+    return;
+  }
+  if (window.isMinimized()) {
+    window.restore();
+  } else if (!window.isVisible()) {
+    window.showInactive();
+  }
+}
+
+function toggleDesktop(): void {
+  const window = windows.desktop;
+  if (!window || window.isDestroyed()) {
+    return;
+  }
+  if (window.isVisible() && !window.isMinimized()) {
+    window.minimize();
+  } else {
+    showDesktop();
+  }
+}
+
+function createTray(): void {
+  tray = new Tray(kIcon);
+  tray.setToolTip('Spark');
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: 'Show Spark', click: showDesktop },
+    { type: 'separator' },
+    { label: 'Quit Spark', click: () => app.quit() },
+  ]));
+  tray.on('click', showDesktop);
+}
+
+function attachPackages(): void {
+  const packages = app.overwolf?.packages;
+  if (!packages) {
+    console.error('Overwolf packages are not available: start Spark with ow-electron');
+    return;
+  }
+  packages.on('ready', (_event, name) => {
+    if (name === 'gep') {
+      gep.attach(packages.gep);
+    } else if (name === 'overlay') {
+      overlay.attach(packages.overlay);
+      hotkeys.attachOverlay(packages.overlay.hotkeys);
+    }
+  });
+  packages.on('failed-to-initialize', (_event, name) => {
+    console.error(`Overwolf package ${name} failed to load. Check OW_CLI_EMAIL and OW_CLI_API_KEY.`);
+  });
+  packages.on('crashed', (_event, canRecover) => {
+    console.error(`Overwolf packages crashed${canRecover ? ', restarting' : ''}`);
+    gep.detach();
+    overlay.detach();
+    hotkeys.attachOverlay(null);
+  });
+}
+
+function senderWindow(event: IpcMainEvent): BrowserWindow | null {
+  return BrowserWindow.fromWebContents(event.sender);
+}
+
+function isWindowName(value: unknown): value is WindowName {
+  return Object.values(kWindowNames).includes(value as WindowName);
+}
+
+function registerIpc(): void {
+  ipcMain.on(kIpc.sendMessage, (_event, target: unknown, id: unknown, content: unknown) => {
+    if (isWindowName(target) && typeof id === 'string') {
+      send(target, kIpc.message, { id, content });
+    }
+  });
+  ipcMain.handle(kIpc.appVersion, () => app.getVersion());
+  ipcMain.on(kIpc.openExternal, (_event, url: unknown) => {
+    if (typeof url === 'string' && url.startsWith('https://')) {
+      void shell.openExternal(url);
+    }
+  });
+  ipcMain.on(kIpc.quit, () => app.quit());
+  ipcMain.on(kIpc.minimizeWindow, event => senderWindow(event)?.minimize());
+  ipcMain.on(kIpc.toggleMaximizeWindow, event => {
+    const window = senderWindow(event);
+    if (window?.isMaximized()) {
+      window.unmaximize();
+    } else {
+      window?.maximize();
+    }
+  });
+  ipcMain.on(kIpc.setWindowBounds, (event, bounds: Bounds) => {
+    if (windows.notices && event.sender === windows.notices.webContents) {
+      overlay.setNoticeBounds(bounds);
+    }
+  });
+  ipcMain.on(kIpc.startWindowDrag, event => {
+    if (windows.notices && event.sender === windows.notices.webContents) {
+      overlay.startNoticeDrag(bounds => send(kWindowNames.notices, kIpc.windowDragEnd, bounds));
+    }
+  });
+  ipcMain.on(kIpc.releaseFocus, event => {
+    if (windows.notices && event.sender === windows.notices.webContents) {
+      overlay.releaseFocus();
+    }
+  });
+  ipcMain.on(kIpc.showWindows, (_event, inGame: unknown) => {
+    if (inGame !== true) {
+      revealDesktop();
+    }
+    overlay.setNoticesWanted(inGame === true);
+  });
+  ipcMain.on(kIpc.toggleDesktop, () => toggleDesktop());
+  ipcMain.handle(kIpc.readSettings, () => settingsFile.read());
+  ipcMain.handle(kIpc.writeSettings, (_event, content: unknown) => typeof content === 'string' ? settingsFile.write(content) : false);
+  ipcMain.handle(kIpc.processState, () => processes.current);
+  ipcMain.handle(kIpc.setRequiredFeatures, (_event, features: unknown) => (
+    Array.isArray(features) ? gep.setRequiredFeatures(features.filter((f): f is string => typeof f === 'string')) : { success: false, supported: [] }
+  ));
+  ipcMain.handle(kIpc.lcuRequest, (_event, method: unknown, requestPath: unknown, body: unknown) => {
+    if (!isAllowedLcuRequest(method, requestPath)) {
+      return { ok: false, data: '' };
+    }
+    return lcu.request(method, requestPath as string, typeof body === 'string' ? body : null);
+  });
+  ipcMain.handle(kIpc.overlayArea, () => overlay.area());
+  ipcMain.handle(kIpc.hotkeys, () => hotkeys.snapshot());
+  ipcMain.handle(kIpc.assignHotkey, (_event, name: unknown, keys: HotkeyKeys) => (typeof name === 'string' ? hotkeys.assign(name, keys) : 'invalid'));
+  ipcMain.handle(kIpc.unassignHotkey, (_event, name: unknown) => typeof name === 'string' && hotkeys.unassign(name));
+  ipcMain.handle(kIpc.setHotkeysEnabled, (_event, enabled: unknown) => hotkeys.setEnabled(enabled === true));
+  ipcMain.handle(kIpc.resetHotkeys, () => hotkeys.reset());
+}
+
+registerSchemePrivileges();
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', showDesktop);
+  app.on('before-quit', () => {
+    quitting = true;
+  });
+  app.on('will-quit', () => {
+    hotkeys.dispose();
+    tray?.destroy();
+    processes.stop();
+    lcu.setClientRunning(false);
+  });
+  app.on('window-all-closed', () => app.quit());
+  attachPackages();
+  void app.whenReady().then(async () => {
+    handleAppProtocol(kRoot);
+    registerIpc();
+    await hotkeys.load();
+    createBackground();
+    createDesktop();
+    createTray();
+    processes.start();
+  });
+}
