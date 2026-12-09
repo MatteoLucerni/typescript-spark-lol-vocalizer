@@ -49,8 +49,6 @@ describe('MatchTracker full match', () => {
     }).filter(line => !line.endsWith('cannonWave'));
 
     expect(log).toEqual([
-      '0:55 redSpawn',
-      '0:55 enemyRedSpawn',
       '2:55 scuttleTopSpawn',
       '4:00 dragonOneMinute',
       '5:00 dragonSpawn',
@@ -63,6 +61,44 @@ describe('MatchTracker full match', () => {
       '20:00 baronSpawn',
       '21:40 baronSlain',
     ]);
+  });
+
+  it('skips the first buff spawn on both sides but keeps scuttles and respawns', () => {
+    const log = simulate({ ...kDefaultSettings, cannonWave: false }, 900, {
+      5: [t => t.onActivePlayer(kActivePlayerRaw), t => t.onAllPlayers(kAllPlayersRaw)],
+      10: [camp('Red West', false), camp('Blue East', false), camp('Scuttle Crab River Bot side', false)],
+      90: [camp('Red West', true), camp('Blue East', true)],
+      210: [camp('Scuttle Crab River Bot side', true)],
+      300: [camp('Red West', false), camp('Blue East', false)],
+      600: [camp('Red West', true), camp('Blue East', true)],
+    }).filter(line => !line.includes('dragon'));
+    expect(log).toEqual(['3:30 scuttleBotSpawn', '10:00 redSpawn', '10:00 enemyBlueSpawn']);
+  });
+
+  it('knows the late game phase from the minute or the player level, whichever comes first', () => {
+    const settings = { ...kDefaultSettings, lateGameQuiet: true, lateGameMinute: 20, lateGameLevel: 11 };
+    const tracker = new MatchTracker(() => settings);
+    tracker.onClock(600);
+    expect(tracker.isQuietPhase()).toBe(false);
+    tracker.onActivePlayer(JSON.stringify({ riotId: 'TeoHcs#EUW', level: 11 }));
+    expect(tracker.isQuietPhase()).toBe(true);
+    tracker.reset();
+    tracker.onClock(1199);
+    expect(tracker.isQuietPhase()).toBe(false);
+    tracker.onClock(1200);
+    expect(tracker.isQuietPhase()).toBe(true);
+    settings.lateGameQuiet = false;
+    expect(tracker.isQuietPhase()).toBe(false);
+  });
+
+  it('marks gold gone once it drops below the threshold', () => {
+    const tracker = new MatchTracker(() => kDefaultSettings);
+    expect(tracker.onGold('3200')).toEqual(['gold']);
+    expect(tracker.isGone('gold')).toBe(false);
+    expect(tracker.takeGone()).toEqual([]);
+    tracker.onGold('900');
+    expect(tracker.isGone('gold')).toBe(true);
+    expect(tracker.takeGone()).toEqual(['gold']);
   });
 
   it('stops cannon alerts at the configured minute', () => {

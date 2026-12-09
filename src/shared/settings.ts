@@ -15,6 +15,9 @@ export interface SparkSettings {
   cannonStopMinute: number;
   gold: boolean;
   goldThreshold: number;
+  lateGameQuiet: boolean;
+  lateGameMinute: number;
+  lateGameLevel: number;
   autoAccept: boolean;
   champSelectTurn: boolean;
   champSelectHover: boolean;
@@ -36,6 +39,7 @@ export interface SparkSettings {
   remindBaron: number;
   remindHerald: number;
   remindVoidgrubs: number;
+  remindGold: number;
   voiceLanguage: VoiceLanguage;
 }
 
@@ -55,6 +59,9 @@ export const kDefaultSettings: Readonly<SparkSettings> = {
   cannonStopMinute: 20,
   gold: true,
   goldThreshold: 3000,
+  lateGameQuiet: false,
+  lateGameMinute: 20,
+  lateGameLevel: 13,
   autoAccept: false,
   champSelectTurn: true,
   champSelectHover: false,
@@ -76,12 +83,15 @@ export const kDefaultSettings: Readonly<SparkSettings> = {
   remindBaron: 45,
   remindHerald: 60,
   remindVoidgrubs: 60,
+  remindGold: 60,
   voiceLanguage: kDefaultVoiceLanguage,
 };
 
 export const kNumericRanges: Readonly<Partial<Record<SettingKey, [number, number]>>> = {
   cannonStopMinute: [1, 60],
   goldThreshold: [100, 10000],
+  lateGameMinute: [5, 60],
+  lateGameLevel: [2, 18],
   autoAcceptDelay: [0, 10],
   volume: [0, 100],
   noticeDuration: [2, 5],
@@ -92,6 +102,7 @@ export const kNumericRanges: Readonly<Partial<Record<SettingKey, [number, number
   remindBaron: [0, 300],
   remindHerald: [0, 300],
   remindVoidgrubs: [0, 300],
+  remindGold: [0, 300],
 };
 
 export const kChoiceSettings: Readonly<Partial<Record<SettingKey, (value: unknown) => boolean>>> = {

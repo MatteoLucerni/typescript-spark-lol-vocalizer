@@ -7,14 +7,14 @@
 <body class="desktop">
   <header id="header" class="app-header">
     <div class="brand"><%= require('../common/partials/brand.html?raw') %>Spark</div>
-    <div id="viewSwitch" class="view-switch" role="radiogroup" aria-label="Window view" data-i18n-label="view.switch" hidden>
-      <button class="view-option" type="button" role="radio" aria-checked="false" data-view="live">
-        <span class="view-dot" aria-hidden="true"></span><span data-i18n="ingame.live">Live</span>
-      </button>
-      <button class="view-option" type="button" role="radio" aria-checked="true" data-view="settings">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span data-i18n="view.settings">Settings</span>
-      </button>
-    </div>
+    <button id="viewToggle" class="btn view-toggle" type="button" hidden>
+      <span class="view-toggle-label live-only">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span data-i18n="view.goToSettings">Go to settings</span>
+      </span>
+      <span class="view-toggle-label settings-only">
+        <span class="view-dot" aria-hidden="true"></span><span data-i18n="view.backToLive">Back to live</span>
+      </span>
+    </button>
     <span id="gameClock" class="game-clock live-only" aria-label="Game time" data-i18n-label="ingame.gameTime">0:00</span>
     <span id="sideChip" class="chip chip-ally live-only" hidden>
       <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="1" y="1" width="8" height="8" fill="currentColor"/></svg><span id="sideText"></span>
@@ -289,6 +289,31 @@
         <div class="grid-2 callouts-grid">
           <%= require('../common/partials/callouts.html?raw') %>
         </div>
+        <section class="card panel" aria-labelledby="late-game-title">
+          <div class="panel-row">
+            <label for="setting-lateGameQuiet" class="panel-label">
+              <span id="late-game-title" class="title" data-i18n="lateGame.title">Quiet late game</span>
+              <span class="caption" data-i18n="lateGame.caption">From the minute or the level below, whichever comes first, only objectives keep playing: Dragon, Elder, Baron, Herald and Voidgrubs. Camps, scuttles, waves and gold stop, reminders included.</span>
+            </label>
+            <input id="setting-lateGameQuiet" class="switch" type="checkbox" role="switch" data-setting="lateGameQuiet">
+          </div>
+          <div class="panel-row panel-divider" data-requires="lateGameQuiet">
+            <span id="label-lateGameMinute" class="panel-label"><span data-i18n="lateGame.minute">From minute</span> <span class="caption" data-i18n="lateGame.minuteRange">(5 to 60)</span></span>
+            <div class="stepper" role="group" aria-labelledby="label-lateGameMinute">
+              <button class="icon-btn" type="button" data-step-setting="lateGameMinute" data-step="-1" aria-label="Earlier minute" data-i18n-label="lateGame.minuteLess">-</button>
+              <span class="stepper-value" aria-live="polite" data-i18n="unit.minutes"><span data-i18n-slot="value" data-setting-value="lateGameMinute"></span> min</span>
+              <button class="icon-btn" type="button" data-step-setting="lateGameMinute" data-step="1" aria-label="Later minute" data-i18n-label="lateGame.minuteMore">+</button>
+            </div>
+          </div>
+          <div class="panel-row" data-requires="lateGameQuiet">
+            <span id="label-lateGameLevel" class="panel-label"><span data-i18n="lateGame.level">From your level</span> <span class="caption" data-i18n="lateGame.levelRange">(2 to 18)</span></span>
+            <div class="stepper" role="group" aria-labelledby="label-lateGameLevel">
+              <button class="icon-btn" type="button" data-step-setting="lateGameLevel" data-step="-1" aria-label="Lower level" data-i18n-label="lateGame.levelLess">-</button>
+              <span class="stepper-value" aria-live="polite" data-i18n="unit.level">Level <span data-i18n-slot="value" data-setting-value="lateGameLevel"></span></span>
+              <button class="icon-btn" type="button" data-step-setting="lateGameLevel" data-step="1" aria-label="Higher level" data-i18n-label="lateGame.levelMore">+</button>
+            </div>
+          </div>
+        </section>
       </section>
 
       <section class="page" data-page="output" aria-labelledby="output-title" hidden>
@@ -395,6 +420,16 @@
                 <button class="icon-btn" type="button" data-step-setting="remindVoidgrubs" data-step="15" aria-label="Longer interval for Voidgrubs" data-i18n-label="ack.moreFor" data-i18n-name="callout.voidgrubs">+</button>
               </div>
             </div>
+            <div class="panel-row">
+              <span id="label-remindGold" class="panel-label"><span data-i18n="ack.gold">Gold to spend</span>
+                <span class="caption" data-i18n="ack.goldCaption">Clears when your gold drops below the threshold.</span>
+              </span>
+              <div class="stepper" role="group" aria-labelledby="label-remindGold">
+                <button class="icon-btn" type="button" data-step-setting="remindGold" data-step="-15" aria-label="Shorter interval for Gold to spend" data-i18n-label="ack.lessFor" data-i18n-name="ack.gold">-</button>
+                <span class="stepper-value" aria-live="polite" data-setting-value="remindGold" data-value-format="secondsOrOff"></span>
+                <button class="icon-btn" type="button" data-step-setting="remindGold" data-step="15" aria-label="Longer interval for Gold to spend" data-i18n-label="ack.moreFor" data-i18n-name="ack.gold">+</button>
+              </div>
+            </div>
           </div>
         </section>
         <section class="card panel">
@@ -478,9 +513,11 @@
           <p data-i18n="help.intro">Something not working? Start here.</p>
         </div>
         <section class="card link-list">
+          <button class="link-row" type="button" data-open-url="website"><span data-i18n="help.website">Spark website and guides</span><span data-i18n="common.open">Open</span></button>
           <button class="link-row" type="button" data-open-url="support"><span data-i18n="help.faq">FAQ and troubleshooting</span><span data-i18n="common.open">Open</span></button>
           <button class="link-row" type="button" data-open-url="support"><span data-i18n="help.feedback">Send feedback or report a bug</span><span data-i18n="common.open">Open</span></button>
         </section>
+        <p class="caption legal-note" data-i18n="help.legal">Spark isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
       </section>
     </main>
   </div>

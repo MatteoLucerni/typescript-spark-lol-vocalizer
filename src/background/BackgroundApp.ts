@@ -5,6 +5,7 @@ import { kHotkeys, kLeagueClassId, kWindowNames, WindowName } from '../shared/co
 import { IncomingMessage, onMessage, sendMessage } from '../shared/messages';
 import { LanguageController } from '../shared/i18n/LanguageController';
 import type { SparkSettings } from '../shared/settings';
+import { kQuietedLateSubjects, isQuietedLate } from './match/lateGame';
 import { MatchTracker } from './match/MatchTracker';
 import { ReminderTracker, acknowledgeActive, kReminderSpecs, reminderVoice } from './match/reminders';
 import { TeamfightGate } from './match/teamfight';
@@ -36,7 +37,7 @@ export class BackgroundApp {
   private readonly gameEvents = new GameEventsService({
     onClock: clock => {
       const alerts = this.match.onClock(clock);
-      this.alerts.play(this.teamfight.release(this.match.currentClock, this.settingsStore.settings.teamfightHold));
+      this.alerts.play(this.withoutQuieted(this.teamfight.release(this.match.currentClock, this.settingsStore.settings.teamfightHold)));
       this.play(alerts);
       this.remind(clock);
       this.broadcastTimers();
@@ -51,7 +52,10 @@ export class BackgroundApp {
     },
     onActivePlayer: raw => this.match.onActivePlayer(raw),
     onAllPlayers: raw => this.match.onAllPlayers(raw),
-    onGold: raw => this.play(this.match.onGold(raw)),
+    onGold: raw => {
+      this.play(this.match.onGold(raw));
+      this.resolveGone();
+    },
     onCombat: () => this.teamfight.markCombat(this.match.currentClock),
   });
   private readonly gameListener = new OWGameListener({
@@ -83,7 +87,11 @@ export class BackgroundApp {
   }
 
   private play(alerts: AlertKey[]): void {
-    this.alerts.play(this.teamfight.filter(alerts, this.match.currentClock, this.settingsStore.settings.teamfightHold));
+    this.alerts.play(this.teamfight.filter(this.withoutQuieted(alerts), this.match.currentClock, this.settingsStore.settings.teamfightHold));
+  }
+
+  private withoutQuieted(alerts: AlertKey[]): AlertKey[] {
+    return this.match.isQuietPhase() ? alerts.filter(alert => !isQuietedLate(alert)) : alerts;
   }
 
   private keepUntilAcknowledged(alert: AlertKey, priority: number): boolean {
@@ -99,6 +107,9 @@ export class BackgroundApp {
   }
 
   private remind(clock: number): void {
+    if (this.match.isQuietPhase() && this.reminders.resolve(kQuietedLateSubjects)) {
+      this.sendPending();
+    }
     const settings = this.settingsStore.settings;
     const before = this.reminders.pending.length;
     if (before === 0 || this.alerts.muted || this.teamfight.isHolding(clock, settings.teamfightHold)) {
