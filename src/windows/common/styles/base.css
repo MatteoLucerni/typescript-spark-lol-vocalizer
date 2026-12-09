@@ -184,6 +184,20 @@ button:disabled {
   color: var(--color-warning);
 }
 
+.chip[data-state='pending'] {
+  color: var(--color-text-medium);
+}
+
+.chip[data-state='pending'] .chip-dot {
+  animation: chip-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes chip-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
 .chip[data-state='muted'] {
   color: var(--color-enemy);
   background: var(--color-accent-soft);

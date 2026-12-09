@@ -183,6 +183,8 @@ export const de: Messages = {
   'ingame.gameTime': 'Spielzeit',
   'ingame.live': 'Live',
   'ingame.noEvents': 'Keine Events',
+  'ingame.syncing': "Synchronisiere",
+  'ingame.syncingNote': "Warte auf die Spielzeit von League. Die Timer starten, sobald sie ankommt.",
   'ingame.mute': 'Stumm',
   'ingame.muted': 'Stumm an',
   'ingame.muteCallouts': 'Ansagen stummschalten',

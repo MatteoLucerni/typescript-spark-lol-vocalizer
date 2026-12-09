@@ -183,6 +183,8 @@ export const ptBR: Messages = {
   'ingame.gameTime': 'Tempo de jogo',
   'ingame.live': 'Ao vivo',
   'ingame.noEvents': 'Sem eventos',
+  'ingame.syncing': "Sincronizando",
+  'ingame.syncingNote': "Aguardando o tempo da partida do League. Os timers começam assim que ele chegar.",
   'ingame.mute': 'Silenciar',
   'ingame.muted': 'Silenciado',
   'ingame.muteCallouts': 'Silenciar alertas',

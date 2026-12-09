@@ -183,6 +183,8 @@ export const es: Messages = {
   'ingame.gameTime': 'Tiempo de partida',
   'ingame.live': 'En vivo',
   'ingame.noEvents': 'Sin eventos',
+  'ingame.syncing': "Sincronizando",
+  'ingame.syncingNote': "Esperando el tiempo de partida de League. Los temporizadores empiezan en cuanto llega.",
   'ingame.mute': 'Silenciar',
   'ingame.muted': 'Silenciado',
   'ingame.muteCallouts': 'Silenciar avisos',

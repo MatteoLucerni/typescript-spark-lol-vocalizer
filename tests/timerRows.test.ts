@@ -15,9 +15,16 @@ const base: TimersSnapshot = {
   gold: 1500,
   muted: false,
   eventsAvailable: true,
+  synced: true,
 };
 
 describe('buildTimerRows', () => {
+  it('shows no countdown until the match clock arrives', () => {
+    const rows = buildTimerRows({ ...base, clock: 0, synced: false });
+    expect(rows.map(row => row.state)).toEqual(['unknown', 'unknown', 'unknown']);
+    expect(rows.map(row => row.value)).toEqual(['-', '-', '-']);
+  });
+
   it('orders timers soonest first', () => {
     expect(buildTimerRows(base).map(row => row.id)).toEqual(['dragon', 'cannon', 'baron']);
   });

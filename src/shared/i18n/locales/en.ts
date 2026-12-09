@@ -181,6 +181,8 @@ export const en = {
   'ingame.gameTime': 'Game time',
   'ingame.live': 'Live',
   'ingame.noEvents': 'No events',
+  'ingame.syncing': "Syncing",
+  'ingame.syncingNote': "Waiting for the match clock from League. Timers start as soon as it arrives.",
   'ingame.mute': 'Mute',
   'ingame.muted': 'Muted',
   'ingame.muteCallouts': 'Mute callouts',

@@ -183,6 +183,8 @@ export const ko: Messages = {
   'ingame.gameTime': '게임 시간',
   'ingame.live': '실시간',
   'ingame.noEvents': '이벤트 없음',
+  'ingame.syncing': "동기화 중",
+  'ingame.syncingNote': "리그에서 게임 시간을 기다리는 중입니다. 시간이 도착하면 타이머가 시작됩니다.",
   'ingame.mute': '음소거',
   'ingame.muted': '음소거됨',
   'ingame.muteCallouts': '알림 음소거',

@@ -183,6 +183,8 @@ export const fr: Messages = {
   'ingame.gameTime': 'Temps de jeu',
   'ingame.live': 'En direct',
   'ingame.noEvents': 'Aucun événement',
+  'ingame.syncing': "Synchronisation",
+  'ingame.syncingNote': "En attente du chrono de la partie depuis League. Les minuteurs démarrent dès qu’il arrive.",
   'ingame.mute': 'Couper',
   'ingame.muted': 'Coupé',
   'ingame.muteCallouts': 'Couper les alertes',

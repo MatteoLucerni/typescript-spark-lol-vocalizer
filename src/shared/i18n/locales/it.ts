@@ -183,6 +183,8 @@ export const it: Messages = {
   'ingame.gameTime': 'Tempo di gioco',
   'ingame.live': 'Live',
   'ingame.noEvents': 'Nessun evento',
+  'ingame.syncing': "Sincronizzazione",
+  'ingame.syncingNote': "In attesa del tempo di gioco da League. I timer partono appena arriva.",
   'ingame.mute': 'Silenzia',
   'ingame.muted': 'Silenziato',
   'ingame.muteCallouts': 'Silenzia avvisi',

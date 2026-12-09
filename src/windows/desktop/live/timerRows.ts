@@ -37,7 +37,14 @@ function row(id: TimerId, label: string, target: number | null, alive: boolean, 
   };
 }
 
+function syncingRow(id: TimerId, label: string): TimerRow {
+  return { id, label, state: 'unknown', value: '-', detail: t('timer.waiting'), remaining: Number.POSITIVE_INFINITY };
+}
+
 export function buildTimerRows(snapshot: TimersSnapshot): TimerRow[] {
+  if (!snapshot.synced) {
+    return [syncingRow('dragon', t('timer.dragon')), syncingRow('baron', t('timer.baron')), syncingRow('cannon', t('timer.cannon'))];
+  }
   const rows = [
     row('dragon', t(snapshot.nextDragonIsElder ? 'timer.elder' : 'timer.dragon'), snapshot.nextDragon, snapshot.dragonAlive, snapshot.clock, 'timer.spawnsAt'),
     row('baron', t('timer.baron'), snapshot.nextBaron, snapshot.baronAlive, snapshot.clock, 'timer.spawnsAt'),

@@ -16,6 +16,7 @@ export interface TimersSnapshot {
   gold: number | null;
   muted: boolean;
   eventsAvailable: boolean;
+  synced: boolean;
 }
 
 export type Team = 'ORDER' | 'CHAOS';

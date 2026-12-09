@@ -14,6 +14,7 @@ const kPastEventTolerance = 10;
 
 export class MatchTracker {
   private clock = 0;
+  private clockSeen = false;
   private activePlayerId: string | null = null;
   private players: PlayerInfo[] = [];
   private teamValue: Team | null = null;
@@ -38,6 +39,7 @@ export class MatchTracker {
 
   public reset(): void {
     this.clock = 0;
+    this.clockSeen = false;
     this.activePlayerId = null;
     this.players = [];
     this.teamValue = null;
@@ -58,6 +60,7 @@ export class MatchTracker {
       this.reset();
     }
     this.clock = clock;
+    this.clockSeen = true;
 
     const settings = this.getSettings();
     const alerts: AlertKey[] = [];
@@ -177,6 +180,7 @@ export class MatchTracker {
       gold: this.goldTracker.gold,
       muted,
       eventsAvailable,
+      synced: this.clockSeen,
     };
   }
 }
