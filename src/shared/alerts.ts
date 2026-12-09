@@ -29,6 +29,7 @@ export const kAlerts = {
   baronStillUp: { text: 'Baron still up' },
   riftHeraldStillUp: { text: 'Rift Herald still up' },
   voidgrubsStillUp: { text: 'Voidgrubs still up' },
+  goldStillUp: { text: 'Gold still unspent' },
   banTurn: { text: 'Your turn to ban' },
   pickTurn: { text: 'Your turn to pick' },
   muted: { text: 'Spark muted' },

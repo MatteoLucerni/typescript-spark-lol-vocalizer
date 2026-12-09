@@ -10,7 +10,8 @@ export type ReminderSubject =
   | 'dragon'
   | 'baron'
   | 'riftHerald'
-  | 'voidgrubs';
+  | 'voidgrubs'
+  | 'gold';
 
 export interface ReminderSpec {
   subject: ReminderSubject;
@@ -27,6 +28,7 @@ export const kReminderSpecs: Readonly<Partial<Record<AlertKey, ReminderSpec>>> =
   baronSpawn: { subject: 'baron', interval: 'remindBaron', voice: 'baronStillUp' },
   riftHeraldSpawn: { subject: 'riftHerald', interval: 'remindHerald', voice: 'riftHeraldStillUp' },
   voidgrubsSpawn: { subject: 'voidgrubs', interval: 'remindVoidgrubs', voice: 'voidgrubsStillUp' },
+  gold: { subject: 'gold', interval: 'remindGold', voice: 'goldStillUp' },
 };
 
 export const kMaxPendingReminders = 4;

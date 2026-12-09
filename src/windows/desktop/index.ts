@@ -3,7 +3,7 @@ import './desktop.css';
 
 import { kAlerts } from '../../shared/alerts';
 import { bridge } from '../../shared/bridge';
-import { kHotkeys, kSupportUrl, kWindowNames } from '../../shared/constants';
+import { kHotkeys, kSupportUrl, kWebsiteUrl, kWindowNames } from '../../shared/constants';
 import { t } from '../../shared/i18n';
 import { kLanguageNames, kLanguages } from '../../shared/i18n/languages';
 import type { LanguageController } from '../../shared/i18n/LanguageController';
@@ -163,13 +163,14 @@ class DesktopWindow extends AppWindow {
 
   private bindHelp(): void {
     document.querySelectorAll<HTMLElement>('[data-open-url]').forEach(button => {
-      button.addEventListener('click', () => bridge().openExternal(kSupportUrl));
+      const url = button.dataset.openUrl === 'website' ? kWebsiteUrl : kSupportUrl;
+      button.addEventListener('click', () => bridge().openExternal(url));
     });
   }
 
   private bindViews(): void {
-    document.querySelectorAll<HTMLElement>('[data-view]').forEach(button => {
-      button.addEventListener('click', () => this.showView(button.dataset.view as View));
+    document.getElementById('viewToggle')?.addEventListener('click', () => {
+      this.showView(document.body.classList.contains('is-live') ? 'settings' : 'live');
     });
   }
 
@@ -177,9 +178,6 @@ class DesktopWindow extends AppWindow {
     const live = view === 'live' && this.inMatch;
     document.body.classList.toggle('is-live', live);
     document.getElementById('liveView')?.toggleAttribute('hidden', !live);
-    document.querySelectorAll<HTMLElement>('[data-view]').forEach(button => {
-      button.setAttribute('aria-checked', String((button.dataset.view === 'live') === live));
-    });
   }
 
   private setInMatch(inMatch: boolean): void {
@@ -187,9 +185,9 @@ class DesktopWindow extends AppWindow {
       return;
     }
     this.inMatch = inMatch;
-    const viewSwitch = document.getElementById('viewSwitch');
-    if (viewSwitch) {
-      viewSwitch.hidden = !inMatch;
+    const viewToggle = document.getElementById('viewToggle');
+    if (viewToggle) {
+      viewToggle.hidden = !inMatch;
     }
     this.showView(inMatch ? 'live' : 'settings');
   }

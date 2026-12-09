@@ -60,7 +60,8 @@
       "dragonStillUp": "Reminder: dragon is still up.",
       "baronStillUp": "Reminder: Baron is still up.",
       "riftHeraldStillUp": "Reminder: Herald is still up.",
-      "voidgrubsStillUp": "Reminder: grubs are still up."
+      "voidgrubsStillUp": "Reminder: grubs are still up.",
+      "goldStillUp": "Reminder: you still have gold to spend."
     },
     "it": {
       "appReady": "Spark è pronto.",
@@ -91,7 +92,8 @@
       "dragonStillUp": "Promemoria: il drago è ancora su.",
       "baronStillUp": "Promemoria: il Baron è ancora su.",
       "riftHeraldStillUp": "Promemoria: l'Herald è ancora su.",
-      "voidgrubsStillUp": "Promemoria: le larve sono ancora su."
+      "voidgrubsStillUp": "Promemoria: le larve sono ancora su.",
+      "goldStillUp": "Promemoria: hai ancora oro da spendere."
     },
     "es": {
       "appReady": "Spark está listo.",
@@ -122,7 +124,8 @@
       "dragonStillUp": "Recordatorio: el dragón sigue vivo.",
       "baronStillUp": "Recordatorio: el Barón sigue vivo.",
       "riftHeraldStillUp": "Recordatorio: el Heraldo sigue vivo.",
-      "voidgrubsStillUp": "Recordatorio: las larvas siguen vivas."
+      "voidgrubsStillUp": "Recordatorio: las larvas siguen vivas.",
+      "goldStillUp": "Recordatorio: todavía tienes oro para gastar."
     },
     "fr": {
       "appReady": "Spark est prêt.",
@@ -153,7 +156,8 @@
       "dragonStillUp": "Rappel : le drake est toujours là.",
       "baronStillUp": "Rappel : le Nashor est toujours là.",
       "riftHeraldStillUp": "Rappel : le Héraut est toujours là.",
-      "voidgrubsStillUp": "Rappel : les larves sont toujours là."
+      "voidgrubsStillUp": "Rappel : les larves sont toujours là.",
+      "goldStillUp": "Rappel : tu as encore de l'or à dépenser."
     },
     "de": {
       "appReady": "Spark ist bereit.",
@@ -184,7 +188,8 @@
       "dragonStillUp": "Erinnerung: Der Drache ist noch da.",
       "baronStillUp": "Erinnerung: Der Baron ist noch da.",
       "riftHeraldStillUp": "Erinnerung: Der Herald ist noch da.",
-      "voidgrubsStillUp": "Erinnerung: Die Grubs sind noch da."
+      "voidgrubsStillUp": "Erinnerung: Die Grubs sind noch da.",
+      "goldStillUp": "Erinnerung: Du hast noch Gold zum Ausgeben."
     },
     "pt-BR": {
       "appReady": "O Spark está pronto.",
@@ -215,7 +220,8 @@
       "dragonStillUp": "Lembrete: o drag ainda está vivo.",
       "baronStillUp": "Lembrete: o Barão ainda está vivo.",
       "riftHeraldStillUp": "Lembrete: o Arauto ainda está vivo.",
-      "voidgrubsStillUp": "Lembrete: as larvas ainda estão vivas."
+      "voidgrubsStillUp": "Lembrete: as larvas ainda estão vivas.",
+      "goldStillUp": "Lembrete: você ainda tem ouro para gastar."
     },
     "ko": {
       "appReady": "스파크 준비 완료.",
@@ -246,7 +252,8 @@
       "dragonStillUp": "알림: 용이 아직 있습니다.",
       "baronStillUp": "알림: 바론이 아직 있습니다.",
       "riftHeraldStillUp": "알림: 전령이 아직 있습니다.",
-      "voidgrubsStillUp": "알림: 유충이 아직 있습니다."
+      "voidgrubsStillUp": "알림: 유충이 아직 있습니다.",
+      "goldStillUp": "알림: 아직 쓸 골드가 있습니다."
     }
   },
   "lexicon": {

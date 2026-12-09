@@ -15,4 +15,6 @@ export const kHotkeys = {
   acknowledge: 'spark_acknowledge',
 } as const;
 
+export const kWebsiteUrl = 'https://sparklol.com/';
+
 export const kSupportUrl = 'https://github.com/MatteoLucerni/typescript-spark-lol-vocalizer/issues';

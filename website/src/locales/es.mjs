@@ -66,7 +66,7 @@ export default {
       { key: 'objectives', title: 'Objetivos', text: 'Dragón, Dragón Ancestral, larvas del Vacío, Heraldo y Barón Nashor. Aviso un minuto antes del Dragón y del Barón, al spawnear y cuando cualquier equipo los consigue.', callout: 'El dragón spawnea en un minuto.' },
       { key: 'jungle', title: 'Campamentos y Scuttle', text: 'Tu buff rojo, tu buff azul y los dos Scuttle. Spark espera a que el juego marque el campamento como vivo, así el aviso coincide con el spawn real.', callout: 'Tu azul ha spawneado.' },
       { key: 'waves', title: 'Oleadas de cañón', text: 'Un aviso por cada oleada con súbdito de asedio, con los tiempos de las reglas actuales. Tú eliges el minuto en el que dejan de sonar.', callout: 'Llega la oleada de cañón.' },
-      { key: 'gold', title: 'Oro para volver a base', text: 'Fija una cantidad de oro y Spark te avisa al llegar, para que vuelvas con el objeto listo. Desactivado por defecto.', callout: 'Tienes oro para gastar.' },
+      { key: 'gold', title: 'Umbral de oro alcanzado', text: 'Fija una cantidad de oro y Spark te avisa al llegar. Desactivado por defecto.', callout: 'Tienes oro para gastar.' },
       { key: 'champ', title: 'Turno en la selección', text: '¿Estás en otra ventana mientras se llena la sala? Spark te dice cuándo empieza tu ban o tu pick. También puede marcar tu campeón favorito, y el bloqueo lo haces tú.', callout: 'Te toca pickear.' },
       { key: 'notices', title: 'Avisos en pantalla', text: '¿Prefieres leer? Avisos breves que dejan pasar los clics repiten cada aviso, donde tú quieras, lejos de la interfaz del juego. Voz, texto o ambos.', callout: 'Dragón en 60' },
     ],
