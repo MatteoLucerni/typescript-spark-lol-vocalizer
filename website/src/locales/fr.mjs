@@ -66,7 +66,7 @@ export default {
       { key: 'objectives', title: 'Objectifs', text: 'Drakes, Elder, larves du Néant, Héraut et Baron Nashor. Alerte une minute avant le drake et le Nashor, annonce au pop et quand une équipe les prend.', callout: 'Le drake pop dans une minute.' },
       { key: 'jungle', title: 'Camps de la jungle et Carapateur', text: 'Ton buff rouge, ton buff bleu et les deux Carapateurs. Spark attend que le jeu indique le camp comme vivant, pour que l\'annonce colle au vrai pop.', callout: 'Ton buff bleu est pop.' },
       { key: 'waves', title: 'Vagues canon', text: 'Une alerte pour chaque vague avec un sbire canon, calée sur les règles actuelles. Choisis la minute où elles s\'arrêtent.', callout: 'La vague canon arrive.' },
-      { key: 'gold', title: 'Or pour back', text: 'Fixe un montant d\'or et Spark te prévient quand tu l\'atteins, pour back avec ton objet prêt. Désactivé par défaut.', callout: 'Tu as de l\'or à dépenser.' },
+      { key: 'gold', title: 'Seuil d\'or atteint', text: 'Fixe un montant d\'or et Spark te prévient quand tu l\'atteins. Désactivé par défaut.', callout: 'Tu as de l\'or à dépenser.' },
       { key: 'champ', title: 'Ton tour en sélection', text: 'Sur une autre fenêtre pendant que le lobby se remplit ? Spark te dit quand ton ban ou ton pick commence. Il peut aussi survoler ton champion favori, et c\'est toi qui verrouilles.', callout: 'C\'est à toi de pick.' },
       { key: 'notices', title: 'Notifications à l\'écran', text: 'Tu préfères lire ? De courtes notifications qui laissent passer les clics reprennent chaque annonce, à l\'endroit choisi, loin de l\'interface du jeu. Voix, texte ou les deux.', callout: 'Drake dans 60' },
     ],

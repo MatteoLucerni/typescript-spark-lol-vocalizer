@@ -62,7 +62,7 @@ export const kDefaultSettings: Readonly<SparkSettings> = {
   lateGameQuiet: false,
   lateGameMinute: 20,
   lateGameLevel: 13,
-  autoAccept: true,
+  autoAccept: false,
   champSelectTurn: true,
   champSelectHover: false,
   banFavorites: [],

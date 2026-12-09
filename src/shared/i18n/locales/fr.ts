@@ -117,7 +117,7 @@ export const fr: Messages = {
   'callout.cannonStopRange': '(de 1 à 60)',
   'callout.cannonStopLess': 'Réduire arrêter après',
   'callout.cannonStopMore': 'Augmenter arrêter après',
-  'callout.gold': 'Or pour back',
+  'callout.gold': 'Seuil d\'or atteint',
   'callout.goldCaption': 'Quand tu atteins le seuil',
   'callout.goldThreshold': 'Seuil',
   'callout.goldThresholdRange': '(de {min} à {max})',

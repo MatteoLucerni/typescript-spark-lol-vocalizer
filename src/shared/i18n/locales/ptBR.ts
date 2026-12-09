@@ -117,7 +117,7 @@ export const ptBR: Messages = {
   'callout.cannonStopRange': '(de 1 a 60)',
   'callout.cannonStopLess': 'Diminuir minuto de parada',
   'callout.cannonStopMore': 'Aumentar minuto de parada',
-  'callout.gold': 'Ouro para dar base',
+  'callout.gold': 'Limite de ouro atingido',
   'callout.goldCaption': 'Quando você atinge o limite',
   'callout.goldThreshold': 'Limite',
   'callout.goldThresholdRange': '(de {min} a {max})',

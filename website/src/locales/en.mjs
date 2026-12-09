@@ -83,8 +83,8 @@ export default {
       },
       {
         key: 'gold',
-        title: 'Gold to back',
-        text: 'Set a gold amount and Spark tells you when you reach it, so you back with your item ready. Off by default.',
+        title: 'Gold threshold reached',
+        text: 'Set a gold amount and Spark tells you when you reach it. Off by default.',
         callout: 'You have gold to spend.',
       },
       {
