@@ -7,7 +7,6 @@ export const kWindowNames = {
 export type WindowName = typeof kWindowNames[keyof typeof kWindowNames];
 
 export const kLeagueClassId = 5426;
-export const kLeagueLauncherClassId = 10902;
 
 export const kHotkeys = {
   mute: 'spark_mute',

@@ -153,7 +153,19 @@ describe('MatchTracker full match', () => {
       gold: 1559,
       muted: true,
       eventsAvailable: true,
+  synced: true,
     });
     expect(tracker.snapshot(false, false).eventsAvailable).toBe(false);
+  });
+});
+
+describe('MatchTracker sync state', () => {
+  it('is not synced until the first match clock, and again after a reset', () => {
+    const tracker = new MatchTracker(() => kDefaultSettings);
+    expect(tracker.snapshot(false).synced).toBe(false);
+    tracker.onClock(12);
+    expect(tracker.snapshot(false).synced).toBe(true);
+    tracker.reset();
+    expect(tracker.snapshot(false).synced).toBe(false);
   });
 });

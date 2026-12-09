@@ -2,6 +2,7 @@ import '../common/styles/base.css';
 import './desktop.css';
 
 import { kAlerts } from '../../shared/alerts';
+import { bridge } from '../../shared/bridge';
 import { kHotkeys, kSupportUrl, kWebsiteUrl, kWindowNames } from '../../shared/constants';
 import { t } from '../../shared/i18n';
 import { kLanguageNames, kLanguages } from '../../shared/i18n/languages';
@@ -76,13 +77,13 @@ class DesktopWindow extends AppWindow {
 
     const list = document.getElementById('hotkeyList');
     if (list) {
-      this.hotkeys = new HotkeyEditor(list, kHotkeyList, document.getElementById('hotkeyError'), document.getElementById('hotkeysEnabled') as HTMLInputElement | null);
+      this.hotkeys = new HotkeyEditor(list, kHotkeyList, document.getElementById('hotkeyError'), document.getElementById('hotkeysEnabled') as HTMLInputElement | null, document.getElementById('hotkeysReset') as HTMLButtonElement | null);
       this.hotkeys.start();
     }
-    overwolf.extensions.current.getManifest(manifest => {
+    void bridge().appVersion().then(appVersion => {
       const version = document.getElementById('appVersion');
-      if (version && manifest?.meta?.version) {
-        version.textContent = manifest.meta.version;
+      if (version && appVersion) {
+        version.textContent = appVersion;
       }
     });
   }
@@ -163,7 +164,7 @@ class DesktopWindow extends AppWindow {
   private bindHelp(): void {
     document.querySelectorAll<HTMLElement>('[data-open-url]').forEach(button => {
       const url = button.dataset.openUrl === 'website' ? kWebsiteUrl : kSupportUrl;
-      button.addEventListener('click', () => overwolf.utils.openUrlInDefaultBrowser(url));
+      button.addEventListener('click', () => bridge().openExternal(url));
     });
   }
 

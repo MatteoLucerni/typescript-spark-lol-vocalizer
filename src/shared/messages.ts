@@ -1,4 +1,5 @@
 import type { AlertKey, AlertSound } from './alerts';
+import { bridge } from './bridge';
 import type { CalloutNotice } from './callouts';
 import type { SparkSettings } from './settings';
 import type { WindowName } from './constants';
@@ -15,6 +16,7 @@ export interface TimersSnapshot {
   gold: number | null;
   muted: boolean;
   eventsAvailable: boolean;
+  synced: boolean;
 }
 
 export type Team = 'ORDER' | 'CHAOS';
@@ -59,13 +61,13 @@ export interface MessageMap {
 export type MessageId = keyof MessageMap;
 
 export function sendMessage<K extends MessageId>(target: WindowName, id: K, content: MessageMap[K]): void {
-  overwolf.windows.sendMessage(target, id, content, () => undefined);
+  bridge().sendMessage(target, id, content);
 }
 
 export type IncomingMessage = { [K in MessageId]: { id: K; content: MessageMap[K] } }[MessageId];
 
 export function onMessage(handler: (message: IncomingMessage) => void): void {
-  overwolf.windows.onMessageReceived.addListener(message => {
+  bridge().onMessage(message => {
     handler({ id: message.id, content: message.content } as IncomingMessage);
   });
 }

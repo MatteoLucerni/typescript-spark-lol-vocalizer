@@ -97,6 +97,15 @@ button:disabled {
   background: var(--color-surface-1);
   border-bottom: 1px solid var(--color-line);
   user-select: none;
+  -webkit-app-region: drag;
+}
+
+.app-header button,
+.app-header a,
+.app-header input,
+.app-header select,
+.app-header [role="radiogroup"] {
+  -webkit-app-region: no-drag;
 }
 
 .app-header > svg {
@@ -173,6 +182,20 @@ button:disabled {
 
 .chip[data-state='warning'] {
   color: var(--color-warning);
+}
+
+.chip[data-state='pending'] {
+  color: var(--color-text-medium);
+}
+
+.chip[data-state='pending'] .chip-dot {
+  animation: chip-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes chip-pulse {
+  50% {
+    opacity: 0.3;
+  }
 }
 
 .chip[data-state='muted'] {

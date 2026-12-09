@@ -9,7 +9,6 @@ function browserLocales(): string[] {
 
 export class LanguageController {
   private preference: LanguagePreference = 'auto';
-  private overwolfLocale: string | null = null;
   private lastState = '';
 
   constructor(private readonly onResolved: () => void = () => undefined) {}
@@ -19,18 +18,7 @@ export class LanguageController {
     if (isLanguageCode(cached)) {
       setLanguage(cached);
     }
-    if (typeof overwolf === 'undefined' || !overwolf.settings?.language) {
-      this.apply();
-      return;
-    }
-    overwolf.settings.language.get(result => {
-      this.overwolfLocale = result?.language ?? null;
-      this.apply();
-    });
-    overwolf.settings.language.onLanguageChanged.addListener(event => {
-      this.overwolfLocale = event?.language ?? null;
-      this.apply();
-    });
+    this.apply();
   }
 
   public setPreference(preference: LanguagePreference): void {
@@ -39,11 +27,11 @@ export class LanguageController {
   }
 
   public get systemLanguage(): LanguageCode {
-    return resolveLanguage('auto', [this.overwolfLocale, ...browserLocales()]);
+    return resolveLanguage('auto', browserLocales());
   }
 
   private apply(): void {
-    const language = resolveLanguage(this.preference, [this.overwolfLocale, ...browserLocales()]);
+    const language = resolveLanguage(this.preference, browserLocales());
     localStorage.setItem(kCacheKey, language);
     setLanguage(language);
     const state = `${language}|${this.systemLanguage}`;
