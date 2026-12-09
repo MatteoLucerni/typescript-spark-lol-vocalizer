@@ -246,6 +246,7 @@ export const en = {
   'hotkeys.removeFor': "Remove hotkey for {name}",
   'hotkeys.removeFailed': "The hotkey for {name} could not be removed. Try again.",
   'hotkeys.restoreFailed': "Could not restore: {names}. Set them again below.",
+  'hotkeys.reset': "Restore default hotkeys",
   'champSelect.turn': "Champ select: announce your turn",
   'champSelect.turnCaption': "Says when it is your turn to ban or pick. Spark never picks for you.",
   'champSelect.hover': "Champ select: preselect favorites",

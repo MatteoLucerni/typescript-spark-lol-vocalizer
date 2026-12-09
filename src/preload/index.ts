@@ -35,6 +35,7 @@ const api: SparkBridge = {
   assignHotkey: (name, keys) => ipcRenderer.invoke(kIpc.assignHotkey, name, keys),
   unassignHotkey: name => ipcRenderer.invoke(kIpc.unassignHotkey, name),
   setHotkeysEnabled: enabled => ipcRenderer.invoke(kIpc.setHotkeysEnabled, enabled),
+  resetHotkeys: () => ipcRenderer.invoke(kIpc.resetHotkeys),
   onHotkeysChanged: listener => listen(kIpc.hotkeysChanged, listener),
   onHotkeyPressed: listener => listen(kIpc.hotkeyPressed, listener),
 };

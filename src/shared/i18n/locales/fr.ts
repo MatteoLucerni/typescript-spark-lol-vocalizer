@@ -248,6 +248,7 @@ export const fr: Messages = {
   'hotkeys.removeFor': "Retirer le raccourci pour {name}",
   'hotkeys.removeFailed': "Impossible de retirer le raccourci pour {name}. Réessaie.",
   'hotkeys.restoreFailed': "Impossible de restaurer : {names}. Redéfinis-les ci-dessous.",
+  'hotkeys.reset': "Rétablir les raccourcis par défaut",
   'champSelect.turn': "Sélection des champions : annoncer ton tour",
   'champSelect.turnCaption': "Annonce quand c’est ton tour de bannir ou de choisir. Spark ne choisit jamais à ta place.",
   'champSelect.hover': "Sélection des champions : présélectionner les favoris",

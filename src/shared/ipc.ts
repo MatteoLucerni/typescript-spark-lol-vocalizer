@@ -27,6 +27,7 @@ export const kIpc = {
   assignHotkey: 'spark:assign-hotkey',
   unassignHotkey: 'spark:unassign-hotkey',
   setHotkeysEnabled: 'spark:set-hotkeys-enabled',
+  resetHotkeys: 'spark:reset-hotkeys',
   hotkeysChanged: 'spark:hotkeys-changed',
   hotkeyPressed: 'spark:hotkey-pressed',
 } as const;

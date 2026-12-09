@@ -77,7 +77,7 @@ class DesktopWindow extends AppWindow {
 
     const list = document.getElementById('hotkeyList');
     if (list) {
-      this.hotkeys = new HotkeyEditor(list, kHotkeyList, document.getElementById('hotkeyError'), document.getElementById('hotkeysEnabled') as HTMLInputElement | null);
+      this.hotkeys = new HotkeyEditor(list, kHotkeyList, document.getElementById('hotkeyError'), document.getElementById('hotkeysEnabled') as HTMLInputElement | null, document.getElementById('hotkeysReset') as HTMLButtonElement | null);
       this.hotkeys.start();
     }
     void bridge().appVersion().then(appVersion => {

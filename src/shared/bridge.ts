@@ -91,6 +91,7 @@ export interface SparkBridge {
   assignHotkey(name: string, keys: HotkeyKeys): Promise<HotkeyResult>;
   unassignHotkey(name: string): Promise<boolean>;
   setHotkeysEnabled(enabled: boolean): Promise<HotkeysSnapshot>;
+  resetHotkeys(): Promise<HotkeysSnapshot>;
   onHotkeysChanged(listener: (snapshot: HotkeysSnapshot) => void): void;
   onHotkeyPressed(listener: (name: string) => void): void;
 }

@@ -252,6 +252,7 @@ function registerIpc(): void {
   ipcMain.handle(kIpc.assignHotkey, (_event, name: unknown, keys: HotkeyKeys) => (typeof name === 'string' ? hotkeys.assign(name, keys) : 'invalid'));
   ipcMain.handle(kIpc.unassignHotkey, (_event, name: unknown) => typeof name === 'string' && hotkeys.unassign(name));
   ipcMain.handle(kIpc.setHotkeysEnabled, (_event, enabled: unknown) => hotkeys.setEnabled(enabled === true));
+  ipcMain.handle(kIpc.resetHotkeys, () => hotkeys.reset());
 }
 
 registerSchemePrivileges();

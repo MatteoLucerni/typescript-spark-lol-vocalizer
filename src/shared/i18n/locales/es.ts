@@ -248,6 +248,7 @@ export const es: Messages = {
   'hotkeys.removeFor': "Quitar atajo para {name}",
   'hotkeys.removeFailed': "No se pudo quitar el atajo de {name}. Inténtalo de nuevo.",
   'hotkeys.restoreFailed': "No se pudo restaurar: {names}. Vuelve a asignarlos abajo.",
+  'hotkeys.reset': "Restaurar atajos predeterminados",
   'champSelect.turn': "Selección de campeones: avisar tu turno",
   'champSelect.turnCaption': "Te avisa cuando te toca banear o elegir. Spark nunca elige por ti.",
   'champSelect.hover': "Selección de campeones: preseleccionar favoritos",

@@ -102,6 +102,14 @@ export class HotkeyService {
     return this.snapshot();
   }
 
+  public reset(): HotkeysSnapshot {
+    globalShortcut.unregisterAll();
+    this.stored = { enabled: true, bindings: { ...kDefaultHotkeys } };
+    this.registerAll();
+    this.commit();
+    return this.snapshot();
+  }
+
   public dispose(): void {
     globalShortcut.unregisterAll();
     this.overlay?.unregisterAll();

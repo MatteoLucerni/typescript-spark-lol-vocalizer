@@ -248,6 +248,7 @@ export const it: Messages = {
   'hotkeys.removeFor': "Rimuovi tasto rapido per {name}",
   'hotkeys.removeFailed': "Impossibile rimuovere il tasto rapido per {name}. Riprova.",
   'hotkeys.restoreFailed': "Impossibile ripristinare: {names}. Reimpostali qui sotto.",
+  'hotkeys.reset': "Ripristina le hotkey predefinite",
   'champSelect.turn': "Selezione campioni: annuncia il tuo turno",
   'champSelect.turnCaption': "Ti avvisa quando tocca a te bannare o pickare. Spark non sceglie mai al posto tuo.",
   'champSelect.hover': "Selezione campioni: preseleziona i preferiti",

@@ -248,6 +248,7 @@ export const ko: Messages = {
   'hotkeys.removeFor': "{name} 단축키 삭제",
   'hotkeys.removeFailed': "{name} 단축키를 삭제할 수 없습니다. 다시 시도하세요.",
   'hotkeys.restoreFailed': "복원 실패: {names}. 아래에서 다시 설정하세요.",
+  'hotkeys.reset': "기본 단축키로 되돌리기",
   'champSelect.turn': "챔피언 선택: 내 차례 알림",
   'champSelect.turnCaption': "밴이나 픽 차례가 되면 알려 줍니다. Spark가 대신 고르지 않습니다.",
   'champSelect.hover': "챔피언 선택: 선호 챔피언 미리 선택",

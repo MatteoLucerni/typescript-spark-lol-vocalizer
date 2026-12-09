@@ -248,6 +248,7 @@ export const de: Messages = {
   'hotkeys.removeFor': "Tastenkürzel für {name} entfernen",
   'hotkeys.removeFailed': "Das Tastenkürzel für {name} konnte nicht entfernt werden. Versuche es erneut.",
   'hotkeys.restoreFailed': "Nicht wiederhergestellt: {names}. Lege sie unten neu fest.",
+  'hotkeys.reset': "Standard-Hotkeys wiederherstellen",
   'champSelect.turn': "Championauswahl: deinen Zug ansagen",
   'champSelect.turnCaption': "Sagt an, wenn du bannen oder picken musst. Spark wählt nie für dich.",
   'champSelect.hover': "Championauswahl: Favoriten vorauswählen",

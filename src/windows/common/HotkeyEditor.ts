@@ -69,6 +69,7 @@ export class HotkeyEditor {
     private readonly definitions: readonly HotkeyDefinition[],
     private readonly errorElement: HTMLElement | null,
     private readonly enabledSwitch: HTMLInputElement | null = null,
+    private readonly resetButton: HTMLButtonElement | null = null,
   ) {}
 
   private get enabled(): boolean {
@@ -82,6 +83,7 @@ export class HotkeyEditor {
   public async start(): Promise<void> {
     this.render();
     this.enabledSwitch?.addEventListener('change', () => this.setEnabled(Boolean(this.enabledSwitch?.checked)));
+    this.resetButton?.addEventListener('click', () => this.reset());
     bridge().onHotkeysChanged(snapshot => this.apply(snapshot));
     await this.refresh();
   }
@@ -118,6 +120,19 @@ export class HotkeyEditor {
     this.apply(snapshot);
   }
 
+  private async reset(): Promise<void> {
+    if (this.busy) {
+      return;
+    }
+    this.busy = true;
+    this.recording = null;
+    this.showError(null);
+    this.render();
+    const snapshot = await bridge().resetHotkeys();
+    this.busy = false;
+    this.apply(snapshot);
+  }
+
   private async remove(name: string): Promise<void> {
     this.recording = null;
     this.showError(null);
@@ -132,6 +147,9 @@ export class HotkeyEditor {
     if (this.enabledSwitch) {
       this.enabledSwitch.checked = enabled;
       this.enabledSwitch.disabled = this.busy;
+    }
+    if (this.resetButton) {
+      this.resetButton.disabled = this.busy;
     }
     this.container.classList.toggle('is-disabled', !enabled);
     this.container.replaceChildren(...this.definitions.map(definition => this.row(definition, enabled)));

@@ -248,6 +248,7 @@ export const ptBR: Messages = {
   'hotkeys.removeFor': "Remover atalho de {name}",
   'hotkeys.removeFailed': "Não foi possível remover o atalho de {name}. Tente de novo.",
   'hotkeys.restoreFailed': "Não foi possível restaurar: {names}. Defina de novo abaixo.",
+  'hotkeys.reset': "Restaurar atalhos padrão",
   'champSelect.turn': "Seleção de campeões: avisar sua vez",
   'champSelect.turnCaption': "Avisa quando é sua vez de banir ou escolher. O Spark nunca escolhe por você.",
   'champSelect.hover': "Seleção de campeões: pré-selecionar favoritos",
