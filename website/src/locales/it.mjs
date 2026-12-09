@@ -4,7 +4,7 @@ export default {
   ogAlt: 'Spark: callout vocali per League of Legends',
   meta: {
     title: 'Spark: callout vocali e timer obiettivi per League of Legends',
-    description: 'Spark è un\'app Overwolf che ti avvisa a voce di Drago, Baron, Larve, buff, wave col cannone e del tuo turno in champ select su League of Legends.',
+    description: 'Spark è un\'app desktop che ti avvisa a voce di Drago, Baron, Larve, buff, wave col cannone e del tuo turno in champ select su League of Legends.',
   },
   nav: {
     skip: 'Vai al contenuto',
@@ -19,7 +19,7 @@ export default {
     language: 'Lingua',
   },
   cta: {
-    store: 'Scarica Spark su Overwolf',
+    store: 'Scarica Spark',
     storeShort: 'Scarica',
     soon: 'In arrivo: seguilo su GitHub',
     soonShort: 'Segui',
@@ -31,7 +31,7 @@ export default {
     lead: 'Spark ti dice quando arrivano Drago, Baron, Larve, i tuoi buff e le wave col cannone, con una frase breve. Gli occhi restano sulla lane, le orecchie coprono la mappa.',
     play: 'Ascolta un callout',
     playing: 'In riproduzione',
-    works: 'Windows 10 e 11 · Funziona su Overwolf · 6 lingue per la voce',
+    works: 'Windows 10 e 11 · App standalone · 6 lingue per la voce',
   },
   mock: {
     window: 'Live Timers',
@@ -117,7 +117,7 @@ export default {
     eyebrow: 'Come iniziare',
     title: 'Tre passi, poi te ne dimentichi',
     steps: [
-      { title: 'Installa', text: 'Scarica Overwolf e aggiungi Spark. Parte da solo quando avvii League of Legends.' },
+      { title: 'Installa', text: 'Installa Spark e aprilo prima di giocare. Si accorge quando inizia una partita e passa ai timer live.' },
       { title: 'Scegli un preset', text: 'Parti da Standard, ascolta l\'anteprima e regola il volume. Ogni modifica si salva subito.' },
       { title: 'Gioca', text: 'Entra in coda. Spark parla quando succede qualcosa e sta in silenzio il resto del tempo.' },
     ],
@@ -144,10 +144,10 @@ export default {
     eyebrow: 'FAQ',
     title: 'Domande frequenti',
     items: [
-      { q: 'Che cos\'è Spark?', a: 'Spark è un\'app companion per League of Legends che funziona su Overwolf. Ascolta gli eventi di gioco e riproduce brevi callout vocali per obiettivi, campi della jungla, wave col cannone, oro e champ select, così segui la mappa senza staccare gli occhi dalla lane.' },
+      { q: 'Che cos\'è Spark?', a: 'Spark è un\'app companion per League of Legends basata sugli eventi di gioco di Overwolf. Ascolta gli eventi di gioco e riproduce brevi callout vocali per obiettivi, campi della jungla, wave col cannone, oro e champ select, così segui la mappa senza staccare gli occhi dalla lane.' },
       { q: 'Spark è consentito da Riot?', a: 'Spark è costruito per rispettare la policy di Riot sulle app di terze parti applicata su Overwolf: non traccia i cooldown nemici, non ti dice cosa fare e usa solo dati che il gioco rende disponibili. Nessuno strumento di terze parti può garantire nulla a nome di Riot, e Spark non è approvato da Riot Games.' },
       { q: 'In quali lingue parla Spark?', a: 'I callout vocali sono disponibili in inglese, italiano, spagnolo, francese, tedesco e portoghese brasiliano. L\'interfaccia è disponibile anche in coreano.' },
-      { q: 'Spark funziona su Mac?', a: 'No. Spark richiede Overwolf, che funziona su Windows 10 e Windows 11.' },
+      { q: 'Spark funziona su Mac?', a: 'No. Spark funziona solo su Windows 10 e Windows 11.' },
       { q: 'Posso scegliere quali callout sentire?', a: 'Sì. Parti dal preset Minimal, Standard o Everything, poi attiva o disattiva ogni callout. Le modifiche si applicano subito, anche in partita.' },
       { q: 'Mi serve un microfono o la chat vocale?', a: 'No. Spark riproduce l\'audio solo per te. Non viene inviato nulla alla tua squadra.' },
       { q: 'Spark è gratuito?', a: 'Sì. Spark è gratuito da scaricare e da usare.' },
@@ -156,8 +156,8 @@ export default {
   },
   final: {
     title: 'Smetti di guardare il timer. Ascoltalo.',
-    lead: 'Spark sta arrivando sullo store di Overwolf. Segui il progetto su GitHub per sapere quando esce.',
-    leadLive: 'Installa Spark dallo store di Overwolf e senti il tuo primo callout nella prossima partita.',
+    lead: 'Spark arriverà presto. Segui il progetto su GitHub per sapere quando esce.',
+    leadLive: 'Installa Spark e senti il tuo primo callout nella prossima partita.',
   },
   footer: {
     tagline: 'Callout vocali per League of Legends, per non perdere mai quello che succede fuori dallo schermo.',

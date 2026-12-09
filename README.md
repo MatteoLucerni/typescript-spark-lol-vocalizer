@@ -6,7 +6,7 @@
 
 <p align="center">Voice callouts for League of Legends, so you never miss what happens off screen.</p>
 
-Spark is an [Overwolf](https://www.overwolf.com/) app that listens to League of Legends game events and speaks short, prioritized callouts: objective spawns, jungle camp respawns, cannon waves, gold thresholds and more. It keeps you aware of the match context without taking your eyes off the lane.
+Spark is a desktop app built on [ow-electron](https://overwolf.github.io/docs/start/ow-electron) that listens to League of Legends game events and speaks short, prioritized callouts: objective spawns, jungle camp respawns, cannon waves, gold thresholds and more. It keeps you aware of the match context without taking your eyes off the lane.
 
 ## Features
 
@@ -15,40 +15,44 @@ Spark is an [Overwolf](https://www.overwolf.com/) app that listens to League of 
   - Jungle camps: your Red and Blue Buff, and optionally the enemy buffs.
   - Scuttle Crabs: top and bottom river.
   - Cannon waves, up to a configurable minute.
-  - Gold: an alert when you reach a configurable amount of gold (off by default).
+  - Gold: an alert when you reach a configurable amount of gold.
+- **Quiet late game**: from a configurable minute or level, only objective callouts keep playing.
+- **Acknowledge mode**: camp and objective notices stay on screen with a repeating voice reminder until you dismiss them.
 - **Presets**: Lane, Jungle and Everything, plus your own saved presets.
-- **Live Timers** view: during a match the Spark window switches to Dragon, Baron and cannon wave timers with a log of recent callouts. A Live and Settings switch in the header moves between the two.
+- **Live Timers** view: during a match the Spark window switches to Dragon, Baron and cannon wave timers with a log of recent callouts. A button in the header moves between Live Timers and Settings. While League loads match data the timers show a syncing state.
 - **In-game box**: a small box that shows whether callouts are muted, with a click to mute or unmute. Drag it to move it; its position is remembered.
 - **On-screen notices** (optional): short text notices that mirror the callouts, shown next to the in-game box, with a configurable duration and number of visible notices, and an "objectives only" filter.
-- **Auto-accept** for the League client ready check, with a configurable delay.
-- **Hotkeys**, all rebindable from the app:
+- **Auto-accept** for the League client ready check, with a configurable delay (off by default).
+- **Hotkeys**, all rebindable from the app, also while the game has focus, with a button to restore the defaults:
 
   | Action | Default |
   | --- | --- |
   | Show or hide the Spark window | `Ctrl+F` |
   | Mute or unmute all callouts | `Ctrl+Shift+M` |
   | Turn on-screen notices on or off | `Ctrl+Shift+N` |
+  | Acknowledge the oldest reminder | `Ctrl+Shift+A` |
 
 - Volume control and the option to turn voice output off and keep only on-screen notices.
 
-Callouts are currently in English.
+Voice callouts are available in English, Italian, Spanish, French, German and Brazilian Portuguese.
 
 ## Requirements
 
 - Windows 10 or later
-- [Overwolf](https://www.overwolf.com/) client
 - League of Legends
 
 ## Installation
 
-Spark is not published on the Overwolf Appstore yet and there are no prebuilt releases. To try it, build it from source and load it as an unpacked app (see below). Loading unpacked apps requires an Overwolf account with developer access: see the [Overwolf developer docs](https://dev.overwolf.com/).
+There are no prebuilt releases yet. To try Spark, run it from source (see below). The Overwolf client is not needed.
 
 ## Development
 
 ### Prerequisites
 
+- Windows 10 or later (the ow-electron game packages run only on Windows)
 - Node.js 22 (CI runs on 22; `package.json` requires 20 or later)
 - npm
+- Overwolf developer credentials: an email and an API key from the [Overwolf Developer Console](https://console.overwolf.com/) (**Profile > API Keys**). ow-electron needs them to download the game event and overlay packages in development. If your account has no access to the console, ask Overwolf at developers@overwolf.com.
 
 ### Setup and build
 
@@ -56,32 +60,45 @@ Spark is not published on the Overwolf Appstore yet and there are no prebuilt re
 git clone https://github.com/MatteoLucerni/typescript-spark-lol-vocalizer.git
 cd typescript-spark-lol-vocalizer
 npm ci
-npm run build
+cp .env.example .env
 ```
+
+Fill in `.env` with your developer credentials. The file is ignored by git:
+
+```bash
+OW_CLI_EMAIL=you@example.com
+OW_CLI_API_KEY=your-api-key
+```
+
+Then start Spark:
+
+```bash
+npm start
+```
+
+`npm start` builds the app and launches it with ow-electron. Spark opens its main window and a tray icon, and switches to Live Timers when a match starts.
 
 | Script | What it does |
 | --- | --- |
-| `npm run build` | Development build into `dist/` and an `.opk` package in `releases/` |
-| `npm run build:prod` | Production build and `.opk` package |
+| `npm start` | Development build, then launch Spark with ow-electron using the credentials in `.env` |
+| `npm run build` | Development build into `dist/` |
+| `npm run build:prod` | Production build into `dist/` |
 | `npm run dev` | Development build in watch mode |
+| `npm run dist` | Production build and Windows installer in `releases/` |
 | `npm run typecheck` | TypeScript type check |
 | `npm test` | Unit tests (Vitest) |
 | `npm run check` | Type check and tests |
 
-### Load the app in Overwolf
-
-1. Open Overwolf, then **Settings > About > Development options**.
-2. Click **Load unpacked extension** and select the `dist/` folder.
-3. Launch League of Legends: Spark starts with the game. With `npm run dev` running, Overwolf reloads the app when `dist/` changes.
-
 ### Project structure
 
 ```text
-public/                 Static files copied into dist/ (manifest.json, icons, images, voice mp3s)
+public/                 Static files copied into dist/ (icons, voice mp3s)
 src/
   background/           Background window: game events, match tracking, alerts
     match/              Pure logic for objectives, jungle camps, cannon waves, gold, players
-    services/           Overwolf game events, League client (LCU), settings, windows, alert dispatch
+    services/           Game events, League client (LCU), settings, windows, alert dispatch
+  main/                 ow-electron main process: windows, tray, overlay, game events, LCU, hotkeys, settings file
+  preload/              Bridge exposed to the windows as window.spark
   shared/               Code shared by all windows: settings, callouts, presets, messages, notices
   windows/
     common/             Shared UI: window chrome, settings form, hotkey editor, audio, styles
@@ -89,8 +106,8 @@ src/
     desktop/live/       Live Timers view of the main window
     notices/            Click-through on-screen notices overlay
 tests/                  Vitest unit tests and GEP fixtures
-overwolf.webpack.js     Webpack plugin that packages dist/ as an .opk
-webpack.config.js       One entry per window
+.env.example            Template for the Overwolf developer credentials
+webpack.config.js       Builds the windows, the main process and the preload script
 ```
 
 ### Testing
@@ -99,7 +116,7 @@ webpack.config.js       One entry per window
 npm run check
 ```
 
-Tests cover the parsers and trackers in `src/background/match`, settings and presets, notice queueing and placement, and timer rows. CI (`.github/workflows/ci.yml`) runs the type check, the tests and a production build on every pull request and on pushes to `development` and `main`.
+Tests cover the parsers and trackers in `src/background/match`, settings and presets, notice queueing and placement, timer rows, hotkeys and the main process helpers. CI (`.github/workflows/ci.yml`) runs the type check, the tests and a production build on every pull request and on pushes to `development` and `main`.
 
 ## Contributing
 
