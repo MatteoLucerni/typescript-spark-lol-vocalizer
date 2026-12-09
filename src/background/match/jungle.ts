@@ -13,6 +13,7 @@ export interface CampSpawn {
 }
 
 const kInitialSpawnWindowSeconds = 180;
+const kFirstBuffSpawnWindowSeconds = 180;
 const kSingleSpawnCamps = new Set(['VoidGrubs', 'Rift Herald', 'Dragon', 'Baron']);
 
 export function parseCamp(raw: unknown): CampState | null {
@@ -71,12 +72,20 @@ export class JungleTracker {
   }
 }
 
+export function isBuffCamp(name: string): boolean {
+  return name.startsWith('Red ') || name.startsWith('Blue ');
+}
+
+export function isFirstBuffSpawn(name: string, clock: number): boolean {
+  return isBuffCamp(name) && clock < kFirstBuffSpawnWindowSeconds;
+}
+
 function isAllySide(name: string, team: Team | null): boolean {
   return (team === 'ORDER' && name.includes('West')) || (team === 'CHAOS' && name.includes('East'));
 }
 
 export function campSpawnAlert(name: string, team: Team | null, settings: SparkSettings): AlertKey | null {
-  if (name.startsWith('Red ') || name.startsWith('Blue ')) {
+  if (isBuffCamp(name)) {
     const isRed = name.startsWith('Red ');
     if (!(isRed ? settings.redBuff : settings.blueBuff)) {
       return null;

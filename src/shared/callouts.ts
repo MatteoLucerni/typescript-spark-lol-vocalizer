@@ -46,6 +46,7 @@ export const kCalloutNotices: Readonly<Record<AlertKey, CalloutNoticeSpec | null
   baronStillUp: null,
   riftHeraldStillUp: null,
   voidgrubsStillUp: null,
+  goldStillUp: null,
   banTurn: null,
   pickTurn: null,
   muted: { textKey: 'notice.muted', priority: 4, category: 'system' },
@@ -141,7 +142,7 @@ export function toggleGroup(settings: SparkSettings, group: CalloutGroup): Spark
 
 export function resetCallouts(settings: SparkSettings, defaults: SparkSettings): SparkSettings {
   const next = { ...settings } as Record<SettingKey, unknown>;
-  for (const key of [...kCalloutKeys, 'cannonStopMinute', 'goldThreshold'] as SettingKey[]) {
+  for (const key of [...kCalloutKeys, 'cannonStopMinute', 'goldThreshold', 'lateGameQuiet', 'lateGameMinute', 'lateGameLevel'] as SettingKey[]) {
     next[key] = defaults[key];
   }
   return next as unknown as SparkSettings;
