@@ -108,6 +108,11 @@ class NoticesWindow {
       }
     });
     this.muteButton.addEventListener('click', () => sendMessage(kWindowNames.background, 'mute_toggle', { from: kWindowNames.notices }));
+    document.addEventListener('click', () => {
+      if (!this.dragging) {
+        bridge().releaseFocus();
+      }
+    });
     this.bindMove();
   }
 

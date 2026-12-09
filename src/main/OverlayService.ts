@@ -86,6 +86,13 @@ export class OverlayService {
     });
   }
 
+  public releaseFocus(): void {
+    const window = this.notices?.window;
+    if (window && !window.isDestroyed() && window.isFocused()) {
+      window.blur();
+    }
+  }
+
   public startNoticeDrag(onEnd: (bounds: Bounds) => void): void {
     const notices = this.notices;
     if (!notices || notices.window.isDestroyed()) {
@@ -111,6 +118,7 @@ export class OverlayService {
       const settled = lastChange > 0 && now - lastChange >= kDragSettleMs;
       if (settled || (lastChange === 0 && now - started >= kDragIdleMs)) {
         clearInterval(this.dragTimer);
+        this.releaseFocus();
         console.log(`Notice box moved to ${bounds.x},${bounds.y} in a ${JSON.stringify(this.area())} game area (scale ${notices.scaleFactor})`);
         onEnd(bounds);
       }
@@ -148,6 +156,7 @@ export class OverlayService {
         skipTaskbar: true,
         dpiAware: false,
         passthrough: 'noPassThrough',
+        ignoreKeyboardInput: true,
         zOrder: 'topMost',
         strictToGameWindow: true,
         webPreferences: {

@@ -16,6 +16,7 @@ const api: SparkBridge = {
   toggleMaximizeWindow: () => ipcRenderer.send(kIpc.toggleMaximizeWindow),
   setWindowBounds: bounds => ipcRenderer.send(kIpc.setWindowBounds, bounds),
   startWindowDrag: () => ipcRenderer.send(kIpc.startWindowDrag),
+  releaseFocus: () => ipcRenderer.send(kIpc.releaseFocus),
   onWindowDragEnd: listener => listen(kIpc.windowDragEnd, listener),
   showWindows: inGame => ipcRenderer.send(kIpc.showWindows, inGame),
   toggleDesktop: () => ipcRenderer.send(kIpc.toggleDesktop),

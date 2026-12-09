@@ -228,6 +228,11 @@ function registerIpc(): void {
       overlay.startNoticeDrag(bounds => send(kWindowNames.notices, kIpc.windowDragEnd, bounds));
     }
   });
+  ipcMain.on(kIpc.releaseFocus, event => {
+    if (windows.notices && event.sender === windows.notices.webContents) {
+      overlay.releaseFocus();
+    }
+  });
   ipcMain.on(kIpc.showWindows, (_event, inGame: unknown) => {
     if (inGame !== true) {
       revealDesktop();

@@ -8,6 +8,7 @@ export const kIpc = {
   toggleMaximizeWindow: 'spark:toggle-maximize-window',
   setWindowBounds: 'spark:set-window-bounds',
   startWindowDrag: 'spark:start-window-drag',
+  releaseFocus: 'spark:release-focus',
   windowDragEnd: 'spark:window-drag-end',
   showWindows: 'spark:show-windows',
   toggleDesktop: 'spark:toggle-desktop',
