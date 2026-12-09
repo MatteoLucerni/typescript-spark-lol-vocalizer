@@ -1,11 +1,12 @@
 import { BrowserWindow, IpcMainEvent, Menu, Tray, app, ipcMain, shell } from 'electron';
 import path from 'path';
-import type { Bounds, HotkeyKeys, LcuMethod, ProcessState } from '../shared/bridge';
+import type { Bounds, HotkeyKeys, ProcessState } from '../shared/bridge';
 import { WindowName, kWindowNames } from '../shared/constants';
 import { kIpc } from '../shared/ipc';
 import { GepService } from './GepService';
 import { HotkeyService } from './HotkeyService';
 import { LcuService } from './LcuService';
+import { isAllowedLcuRequest } from './lcuAllowlist';
 import { OverlayService } from './OverlayService';
 import { ProcessMonitor } from './ProcessMonitor';
 import { appUrl, handleAppProtocol, isAppUrl, registerSchemePrivileges } from './protocol';
@@ -15,7 +16,6 @@ const kRoot = __dirname;
 const kPreload = path.join(kRoot, 'preload.js');
 const kIcon = path.join(kRoot, 'icons', 'spark.ico');
 const kBackgroundColor = '#121212';
-const kLcuMethods: readonly LcuMethod[] = ['GET', 'POST', 'PATCH'];
 
 const windows: Record<WindowName, BrowserWindow | null> = {
   background: null,
@@ -247,10 +247,10 @@ function registerIpc(): void {
     Array.isArray(features) ? gep.setRequiredFeatures(features.filter((f): f is string => typeof f === 'string')) : { success: false, supported: [] }
   ));
   ipcMain.handle(kIpc.lcuRequest, (_event, method: unknown, requestPath: unknown, body: unknown) => {
-    if (!kLcuMethods.includes(method as LcuMethod) || typeof requestPath !== 'string' || !requestPath.startsWith('/')) {
+    if (!isAllowedLcuRequest(method, requestPath)) {
       return { ok: false, data: '' };
     }
-    return lcu.request(method as LcuMethod, requestPath, typeof body === 'string' ? body : null);
+    return lcu.request(method, requestPath as string, typeof body === 'string' ? body : null);
   });
   ipcMain.handle(kIpc.overlayArea, () => overlay.area());
   ipcMain.handle(kIpc.hotkeys, () => hotkeys.snapshot());
