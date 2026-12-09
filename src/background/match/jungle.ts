@@ -6,6 +6,7 @@ import { parseJson } from './players';
 export interface CampState {
   name: string;
   alive: boolean;
+  known: boolean;
 }
 
 export interface CampSpawn {
@@ -17,11 +18,17 @@ const kFirstBuffSpawnWindowSeconds = 180;
 const kSingleSpawnCamps = new Set(['VoidGrubs', 'Rift Herald', 'Dragon', 'Baron']);
 
 export function parseCamp(raw: unknown): CampState | null {
-  const camp = parseJson<{ name?: unknown; alive?: unknown }>(raw);
+  const camp = parseJson<{ name?: unknown; alive?: unknown; vision?: unknown; icon_status?: unknown }>(raw);
   if (!camp || typeof camp.name !== 'string') {
     return null;
   }
-  return { name: camp.name, alive: camp.alive === true || camp.alive === 'true' };
+  const vision = camp.vision === true || camp.vision === 'true';
+  const icon = Number(camp.icon_status);
+  return {
+    name: camp.name,
+    alive: camp.alive === true || camp.alive === 'true',
+    known: vision || (Number.isFinite(icon) && icon > 0),
+  };
 }
 
 export class JungleTracker {
@@ -55,6 +62,12 @@ export class JungleTracker {
         continue;
       }
       const previous = this.alive.get(camp.name);
+      if (!camp.alive && !camp.known && !kSingleSpawnCamps.has(camp.name)) {
+        if (previous === undefined && clock <= kInitialSpawnWindowSeconds) {
+          this.alive.set(camp.name, false);
+        }
+        continue;
+      }
       this.alive.set(camp.name, camp.alive);
       if (!camp.alive && previous === true) {
         this.deaths.push(camp.name);
