@@ -178,8 +178,8 @@ export const ptBR: Messages = {
   'help.faq': 'Perguntas frequentes e solução de problemas',
   'help.feedback': 'Enviar feedback ou relatar um bug',
 
-  'view.switch': 'Visualização da janela',
-  'view.settings': 'Configurações',
+  'view.goToSettings': 'Ir para configurações',
+  'view.backToLive': 'Voltar para o ao vivo',
   'ingame.gameTime': 'Tempo de jogo',
   'ingame.live': 'Ao vivo',
   'ingame.noEvents': 'Sem eventos',

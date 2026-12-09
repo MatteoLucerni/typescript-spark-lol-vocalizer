@@ -178,8 +178,8 @@ export const fr: Messages = {
   'help.faq': 'FAQ et dépannage',
   'help.feedback': 'Envoyer un avis ou signaler un bug',
 
-  'view.switch': 'Vue de la fenêtre',
-  'view.settings': 'Réglages',
+  'view.goToSettings': 'Aller aux réglages',
+  'view.backToLive': 'Retour au direct',
   'ingame.gameTime': 'Temps de jeu',
   'ingame.live': 'En direct',
   'ingame.noEvents': 'Aucun événement',

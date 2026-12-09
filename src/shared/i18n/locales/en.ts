@@ -176,8 +176,8 @@ export const en = {
   'help.faq': 'FAQ and troubleshooting',
   'help.feedback': 'Send feedback or report a bug',
 
-  'view.switch': 'Window view',
-  'view.settings': 'Settings',
+  'view.goToSettings': 'Go to settings',
+  'view.backToLive': 'Back to live',
   'ingame.gameTime': 'Game time',
   'ingame.live': 'Live',
   'ingame.noEvents': 'No events',
