@@ -1,4 +1,4 @@
-import { BrowserWindow, IpcMainEvent, Menu, Tray, app, ipcMain, shell } from 'electron';
+import { BrowserWindow, IpcMainEvent, Menu, Tray, app, ipcMain, screen, shell } from 'electron';
 import path from 'path';
 import type { Bounds, HotkeyKeys, ProcessState } from '../shared/bridge';
 import { WindowName, kWindowNames } from '../shared/constants';
@@ -16,6 +16,7 @@ const kRoot = __dirname;
 const kPreload = path.join(kRoot, 'preload.js');
 const kIcon = path.join(kRoot, 'icons', 'spark.ico');
 const kBackgroundColor = '#121212';
+const kScaleCheckDelayMs = 150;
 
 const windows: Record<WindowName, BrowserWindow | null> = {
   background: null,
@@ -24,6 +25,8 @@ const windows: Record<WindowName, BrowserWindow | null> = {
 };
 let tray: Tray | null = null;
 let quitting = false;
+let desktopScale = 0;
+let scaleTimer: NodeJS.Timeout | undefined;
 
 function send(target: WindowName, channel: string, ...args: unknown[]): void {
   const window = windows[target];
@@ -89,6 +92,28 @@ function createBackground(): void {
   void window.loadURL(appUrl('background.html'));
 }
 
+function desktopDisplayScale(): number {
+  const window = windows.desktop;
+  const display = window && !window.isDestroyed() ? screen.getDisplayMatching(window.getBounds()) : screen.getPrimaryDisplay();
+  return display.scaleFactor || 1;
+}
+
+// Tells the desktop page the scale of the display it is on, so it can correct its zoom when
+// Chromium does not pick up a move to a display with different Windows scaling.
+function syncDesktopScale(): void {
+  const scale = desktopDisplayScale();
+  if (scale !== desktopScale) {
+    desktopScale = scale;
+    console.log(`Desktop window is on a display scaled ${scale * 100}%`);
+    send(kWindowNames.desktop, kIpc.displayScaleChanged, scale);
+  }
+}
+
+function scheduleScaleSync(): void {
+  clearTimeout(scaleTimer);
+  scaleTimer = setTimeout(syncDesktopScale, kScaleCheckDelayMs);
+}
+
 function createDesktop(): void {
   const window = secure(new BrowserWindow({
     width: 1100,
@@ -104,6 +129,8 @@ function createDesktop(): void {
   }));
   windows.desktop = window;
   window.once('ready-to-show', () => window.show());
+  window.on('move', scheduleScaleSync);
+  window.on('resize', scheduleScaleSync);
   window.on('close', event => {
     if (!quitting) {
       event.preventDefault();
@@ -253,6 +280,10 @@ function registerIpc(): void {
     return lcu.request(method, requestPath as string, typeof body === 'string' ? body : null);
   });
   ipcMain.handle(kIpc.overlayArea, () => overlay.area());
+  ipcMain.handle(kIpc.displayScale, () => {
+    desktopScale = desktopDisplayScale();
+    return desktopScale;
+  });
   ipcMain.handle(kIpc.hotkeys, () => hotkeys.snapshot());
   ipcMain.handle(kIpc.assignHotkey, (_event, name: unknown, keys: HotkeyKeys) => (typeof name === 'string' ? hotkeys.assign(name, keys) : 'invalid'));
   ipcMain.handle(kIpc.unassignHotkey, (_event, name: unknown) => typeof name === 'string' && hotkeys.unassign(name));
@@ -284,6 +315,9 @@ if (!app.requestSingleInstanceLock()) {
     await hotkeys.load();
     createBackground();
     createDesktop();
+    screen.on('display-metrics-changed', scheduleScaleSync);
+    screen.on('display-added', scheduleScaleSync);
+    screen.on('display-removed', scheduleScaleSync);
     createTray();
     processes.start();
   });

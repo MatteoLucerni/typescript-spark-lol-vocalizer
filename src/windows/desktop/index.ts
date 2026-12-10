@@ -12,6 +12,7 @@ import { kVoiceLanguages } from '../../shared/voices';
 import { AppWindow } from '../common/AppWindow';
 import { AudioPlayer } from '../common/AudioPlayer';
 import { HotkeyDefinition, HotkeyEditor } from '../common/HotkeyEditor';
+import { startDisplayScaling } from '../common/displayScale';
 import { startI18n } from '../common/i18n';
 import { clearNoticePositions, hasCustomNoticePosition } from '../common/noticePosition';
 import { isAlertKey, kPreviewAlert } from '../common/previews';
@@ -62,6 +63,7 @@ class DesktopWindow extends AppWindow {
   }
 
   public start(): void {
+    startDisplayScaling();
     this.language = startI18n(controller => {
       this.language = controller;
       this.relocalize();
