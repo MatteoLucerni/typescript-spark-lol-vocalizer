@@ -14,10 +14,13 @@ Spark is a desktop app built on [ow-electron](https://overwolf.github.io/docs/st
   - Objectives: Dragon, Voidgrubs, Rift Herald and Baron Nashor spawns, plus 60-second warnings and kill callouts for Dragon and Baron.
   - Jungle camps: your Red and Blue Buff, and optionally the enemy buffs.
   - Scuttle Crabs: top and bottom river.
+  - Callouts that arrive together are combined: both Scuttles or both buffs in one phrase, and three or more camps in one summary.
   - Cannon waves, up to a configurable minute.
   - Gold: an alert when you reach a configurable amount of gold.
+- **Hold during fights**: while you trade or teamfight, minor callouts wait until the fight is over. Objective callouts always play right away.
 - **Quiet late game**: from a configurable minute or level, only objective callouts keep playing.
 - **Acknowledge mode**: camp and objective notices stay on screen with a repeating voice reminder until you dismiss them.
+- **What's new** page: the changelog of every version, with a dot in the sidebar after an update.
 - **Presets**: Lane, Jungle and Everything, plus your own saved presets.
 - **Live Timers** view: during a match the Spark window switches to Dragon, Baron and cannon wave timers with a log of recent callouts. A button in the header moves between Live Timers and Settings. While League loads match data the timers show a syncing state.
 - **In-game box**: a small box that shows whether callouts are muted, with a click to mute or unmute. Drag it to move it; its position is remembered.

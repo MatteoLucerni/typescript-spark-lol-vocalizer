@@ -41,7 +41,7 @@ ${table(['Callout', 'Group', 'When it plays'], allCalloutsEn.map(c => [`"${c.tex
 </ul>
 <p>You can also save your own mix as a preset, and every change applies at once, in game too.</p>
 <h2>Callouts that wait for the fight to end</h2>
-<p>A cannon wave call is useful in lane and noise in a teamfight. While you are dealing damage to champions or getting kills and assists, Spark holds the minor calls (waves, buffs, Scuttle, gold) and plays them when the fight is over. Objective calls always play right away. A held call never waits longer than 25 seconds.</p>
+<p>A cannon wave call is useful in lane and noise in a teamfight. While you are dealing damage to champions or getting kills and assists, Spark holds the minor calls (waves, buffs, Scuttle, gold) and plays them when the fight is over. Objective calls always play right away. A held call never waits longer than 25 seconds. If several camps came back during the fight, Spark says it in one summary and shows each camp on screen.</p>
 <h2>Voice, on-screen text or both</h2>
 <p>Some players stream with music, some play with the sound low. Spark can speak, show a short click-through notice on screen, or do both. The notice sits where you put it, and Spark blocks the spots over the minimap, the ability bar and the scoreboard.</p>
 <h2>Six voice languages</h2>
@@ -90,6 +90,8 @@ ${table(['Camp', 'Callout', 'Default'], [
       ['Blue Buff (your side)', '"Your blue buff is up."', 'On'],
       ['Scuttle Crab, bottom river', '"Bot scuttle is up."', 'On'],
       ['Scuttle Crab, top river', '"Top scuttle is up."', 'On'],
+      ['Both Scuttle Crabs together', '"Both scuttles are up."', 'On'],
+      ['Red and Blue Buff together', '"Your red and blue buffs are up."', 'On'],
     ], 'Callouts play when the camp is reported alive by the game.')}
 <h2>Based on the real spawn, not a guess</h2>
 <p>Many jungle timer tools start a countdown when you think a camp died. Spark does something simpler: it listens to the game's own camp state and speaks when a camp turns alive. That means no early call because a timer drifted, and no missed call because you forgot to start one. It also means Spark keeps working when Riot changes respawn times between patches.</p>

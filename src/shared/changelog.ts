@@ -19,6 +19,9 @@ export const kChangelog: readonly ChangelogRelease[] = [
     version: '1.2.0',
     changes: [
       { kind: 'new', text: 'changelog.v1_2_0.whatsNew' },
+      { kind: 'improved', text: 'changelog.v1_2_0.mergedCallouts' },
+      { kind: 'improved', text: 'changelog.v1_2_0.fightHoldText' },
+      { kind: 'fixed', text: 'changelog.v1_2_0.noticeJump' },
       { kind: 'fixed', text: 'changelog.v1_2_0.volumeWrap' },
     ],
   },
