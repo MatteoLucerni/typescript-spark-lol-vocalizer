@@ -27,6 +27,8 @@ Spark is a desktop app built on [ow-electron](https://overwolf.github.io/docs/st
 - **Presets**: Lane, Jungle and Everything, plus your own saved presets.
 - **Live Timers** view: during a match the Spark window switches to Dragon, Baron and cannon wave timers with a log of recent callouts. A button in the header moves between Live Timers and Settings. While League loads match data the timers show a syncing state.
 - **In-game box**: a small box that shows whether callouts are muted, with a click to mute or unmute. Drag it to move it; its position is remembered and kept on screen when the resolution changes. Its size follows the game resolution and Windows display scaling.
+- **Live Timers** view: during a match the Spark window switches to Dragon, Baron and cannon wave timers with a log of recent callouts. A button in the header moves between Live Timers and Settings. While League loads match data the timers show a syncing state. The view also shows the role Spark detected, with the official role icons: pick another role if you are playing a different lane, and lane callouts (lane opponent deaths, your lane's turrets, the gank window) follow your choice until the match ends.
+- **In-game box**: a small box that shows whether callouts are muted, with a click to mute or unmute. Drag it to move it; its position is remembered.
 - **On-screen notices** (optional): short text notices that mirror the callouts, shown next to the in-game box, with a configurable duration and number of visible notices, and an "objectives only" filter.
 - **Auto-accept** for the League client ready check, with a configurable delay (off by default).
 - **Hotkeys** (off by default: turn them on in the Hotkeys page), all rebindable from the app, also while the game has focus, with a button to restore the default combinations:
@@ -139,6 +141,6 @@ The license covers the source code. The Spark name, logo and icons are not cover
 
 ## Legal
 
-Spark isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+Spark was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Spark isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
 
 Spark is not affiliated with or endorsed by Overwolf.

@@ -21,6 +21,7 @@ export const kChangelog: readonly ChangelogRelease[] = [
       { kind: 'new', text: 'changelog.v1_3_0.lanerDeaths' },
       { kind: 'new', text: 'changelog.v1_3_0.lanerStructures' },
       { kind: 'new', text: 'changelog.v1_3_0.lanerLaning' },
+      { kind: 'new', text: 'changelog.v1_3_0.roleOverride' },
       { kind: 'improved', text: 'changelog.v1_3_0.lanerPresets' },
       { kind: 'improved', text: 'changelog.v1_3_0.goldJungle' },
       { kind: 'improved', text: 'changelog.v1_3_0.hotkeysOff' },

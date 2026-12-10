@@ -169,7 +169,7 @@ export default {
     issues: 'Relatar um problema',
     license: 'Licença',
     privacy: 'Privacidade',
-    riot: 'Spark isn\'t endorsed by Riot Games and doesn\'t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.',
+    riot: 'Spark was created under Riot Games\' "Legal Jibber Jabber" policy using assets owned by Riot Games. Spark isn\'t endorsed by Riot Games and doesn\'t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.',
     overwolf: 'O Spark não é afiliado nem endossado pela Overwolf.',
   },
 };

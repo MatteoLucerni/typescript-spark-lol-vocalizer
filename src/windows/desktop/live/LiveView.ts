@@ -10,6 +10,7 @@ import type { SparkSettings } from '../../../shared/settings';
 import type { AudioPlayer } from '../../common/AudioPlayer';
 import { kPreviewAlert } from '../../common/previews';
 import { CalloutLog } from './CalloutLog';
+import { RolePicker } from './RolePicker';
 import { renderTimers } from './TimersView';
 
 const kTimersPollMs = 5000;
@@ -31,6 +32,7 @@ export class LiveView {
   private lastSnapshot: TimersSnapshot | null = null;
   private settings: SparkSettings | null = null;
   private readonly log = new CalloutLog(document.getElementById('calloutLog'));
+  private readonly roles = new RolePicker();
 
   constructor(private readonly player: AudioPlayer) {}
 
@@ -42,6 +44,7 @@ export class LiveView {
         list.hidden = !open;
       }
     });
+    this.roles.start();
     document.getElementById('livePreviewButton')?.addEventListener('click', () => this.player.enqueue(kAlerts[kPreviewAlert]));
     document.getElementById('muteButton')?.addEventListener('click', () => sendMessage(kWindowNames.background, 'mute_toggle', { from: kWindowNames.desktop }));
     const requestTimers = () => sendMessage(kWindowNames.background, 'timers_request', { from: kWindowNames.desktop });
@@ -62,6 +65,7 @@ export class LiveView {
     } else if (message.id === 'timers_update') {
       this.lastSnapshot = message.content;
       renderTimers(message.content);
+      this.roles.update(message.content);
     }
   }
 
@@ -78,6 +82,7 @@ export class LiveView {
       }
     }
     this.log.render();
+    this.roles.render();
     this.renderGoldDetail();
     if (this.lastSnapshot) {
       renderTimers(this.lastSnapshot);

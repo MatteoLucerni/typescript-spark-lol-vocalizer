@@ -1,6 +1,7 @@
 import type { AlertKey, AlertSound } from './alerts';
 import { bridge } from './bridge';
 import type { CalloutNotice } from './callouts';
+import type { Role } from './roles';
 import type { SparkSettings } from './settings';
 import type { WindowName } from './constants';
 
@@ -17,6 +18,8 @@ export interface TimersSnapshot {
   muted: boolean;
   eventsAvailable: boolean;
   synced: boolean;
+  detectedRole: Role | null;
+  roleOverride: Role | null;
 }
 
 export type Team = 'ORDER' | 'CHAOS';
@@ -56,6 +59,7 @@ export interface MessageMap {
   settings_request: { from: WindowName };
   settings_update: { from: WindowName; settings: SparkSettings };
   timers_request: { from: WindowName };
+  role_override: { from: WindowName; role: Role | null };
 }
 
 export type MessageId = keyof MessageMap;
