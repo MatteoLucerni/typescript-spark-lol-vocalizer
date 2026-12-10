@@ -38,6 +38,9 @@ const kCategoryIcons: Record<CalloutCategory, string> = {
   scuttle: 'M4 14c0-4 4-7 8-7s8 3 8 7M6 14l-2 4M18 14l2 4M10 14l-1 4M14 14l1 4',
   wave: 'M4 15l11-6 2 4-11 6zM7 20a2 2 0 1 0 0-.01',
   economy: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM9 12h6',
+  death: 'M12 3a7 7 0 0 0-4 12.7V19h8v-3.3A7 7 0 0 0 12 3zM9.5 11h.01M14.5 11h.01M10 19v2M14 19v2',
+  structure: 'M7 21V10L5 7V3h3v2h3V3h2v2h3V3h3v4l-2 3v11zM4 21h16',
+  laning: 'M14.5 3H21v6.5L10 20.5 3.5 14zM5 19l-2 2M7.5 16.5l-3-3',
   system: 'M4 9v6h4l5 4V5L8 9z',
 };
 

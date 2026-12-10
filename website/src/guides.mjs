@@ -32,13 +32,15 @@ export const guides = [
 <h2>Every callout Spark can play</h2>
 <p>You choose which of these you hear. The presets switch groups on and off for you, and you can change any single line.</p>
 ${table(['Callout', 'Group', 'When it plays'], allCalloutsEn.map(c => [`"${c.text}"`, c.group, c.when]), 'English voice lines. Every line also exists in Italian, Spanish, French, German and Brazilian Portuguese.')}
-<h2>Presets: Minimal, Standard, Everything</h2>
-<p>Too many alerts and you start to ignore all of them. Spark starts quiet and lets you add more:</p>
+<h2>Presets: Lane, Jungle, Everything</h2>
+<p>Too many alerts and you start to ignore all of them. Pick the preset for your role and add more if you want:</p>
 <ul>
-  <li><strong>Minimal</strong>: Dragon and Baron only. Good for players who just want the big objectives.</li>
-  <li><strong>Standard</strong>: the recommended mix for most roles.</li>
+  <li><strong>Lane</strong>: objectives, cannon waves, gold, key deaths, turrets in your lane, the gank window, CS checks and your ultimate.</li>
+  <li><strong>Jungle</strong>: camps, Scuttles, objectives, the enemy jungler's death and respawn, turrets and your ultimate.</li>
   <li><strong>Everything</strong>: every callout on, for full awareness or for learning the map timings.</li>
 </ul>
+<h2>Callouts for laners</h2>
+<p>Laners get calls for the things that change a lane but are easy to miss while you last-hit: the enemy jungler or your lane opponent dying, your own jungler dying, a turret or inhibitor falling, the usual first gank window, a CS check against your own target and your ultimate coming back. They only use what the game already shows you, such as the kill feed, the scoreboard and your own stats. Spark never tracks enemy cooldowns, never tells you about enemy power spikes and never tells you what to do.</p>
 <p>You can also save your own mix as a preset, and every change applies at once, in game too.</p>
 <h2>Callouts that wait for the fight to end</h2>
 <p>A cannon wave call is useful in lane and noise in a teamfight. While you are dealing damage to champions or getting kills and assists, Spark holds the minor calls (waves, buffs, Scuttle, gold) and plays them when the fight is over. Objective calls always play right away. A held call never waits longer than 25 seconds. If several camps came back during the fight, Spark says it in one summary and shows each camp on screen.</p>

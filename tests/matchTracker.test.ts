@@ -49,6 +49,7 @@ describe('MatchTracker full match', () => {
     }).filter(line => !line.endsWith('cannonWave'));
 
     expect(log).toEqual([
+      '2:45 gankWindow',
       '2:55 scuttleTopSpawn',
       '4:00 dragonOneMinute',
       '5:00 dragonSpawn',
@@ -72,7 +73,7 @@ describe('MatchTracker full match', () => {
       300: [camp('Red West', false), camp('Blue East', false)],
       600: [camp('Red West', true), camp('Blue East', true)],
     }).filter(line => !line.includes('dragon'));
-    expect(log).toEqual(['3:30 scuttleBotSpawn', '10:00 redSpawn', '10:00 enemyBlueSpawn']);
+    expect(log).toEqual(['2:45 gankWindow', '3:30 scuttleBotSpawn', '10:00 redSpawn', '10:00 enemyBlueSpawn']);
   });
 
   it('knows the late game phase from the minute or the player level, whichever comes first', () => {

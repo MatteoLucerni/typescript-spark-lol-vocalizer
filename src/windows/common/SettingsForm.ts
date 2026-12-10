@@ -4,6 +4,7 @@ import { kWindowNames } from '../../shared/constants';
 import { onMessage, sendMessage } from '../../shared/messages';
 import { SparkSettings, clampSetting, isSettingKey, kDefaultSettings, normalizeSettings } from '../../shared/settings';
 import { formatNumber, t } from '../../shared/i18n';
+import { formatClock } from '../../shared/time';
 
 export type OutputMode = 'voice' | 'visual' | 'both';
 
@@ -195,8 +196,13 @@ export class SettingsForm {
       const key = element.dataset.settingValue ?? '';
       if (isSettingKey(key)) {
         const value = settings[key];
-        if (element.dataset.valueFormat === 'secondsOrOff' && typeof value === 'number') {
+        const format = element.dataset.valueFormat;
+        if (format === 'secondsOrOff' && typeof value === 'number') {
           element.textContent = value > 0 ? t('unit.seconds', { value }) : t('ack.off');
+        } else if (format === 'minutesOrOff' && typeof value === 'number') {
+          element.textContent = value > 0 ? t('unit.minutes', { value }) : t('ack.off');
+        } else if (format === 'clock' && typeof value === 'number') {
+          element.textContent = formatClock(value);
         } else {
           element.textContent = typeof value === 'number' ? formatNumber(value) : String(value);
         }

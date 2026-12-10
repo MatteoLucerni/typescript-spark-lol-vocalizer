@@ -99,3 +99,139 @@
     </div>
   </div>
 </section>
+<section class="card callout-group" aria-labelledby="group-deaths-label">
+  <div class="callout-group-header">
+    <label id="group-deaths-label" for="group-deaths"><span data-i18n="group.deaths">Key deaths</span> <span class="caption" data-group-count="deaths"></span></label>
+    <input id="group-deaths" class="switch" type="checkbox" role="switch" data-group="deaths">
+  </div>
+  <div class="setting-row">
+    <label for="setting-enemyJunglerDeath"><span data-i18n="callout.enemyJunglerDeath">Enemy jungler dies</span><span class="caption" data-i18n="callout.enemyJunglerDeathCaption">Respawn time on screen</span></label>
+    <button class="icon-btn icon-btn-ghost" type="button" data-preview="enemyJunglerDead" aria-label="Preview Enemy jungler dies" title="Preview" data-i18n-label="common.previewOf" data-i18n-title="common.preview" data-i18n-name="callout.enemyJunglerDeath"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></button>
+    <input id="setting-enemyJunglerDeath" class="switch" type="checkbox" role="switch" data-setting="enemyJunglerDeath">
+  </div>
+  <div class="setting-row">
+    <label for="setting-laneOpponentDeath"><span data-i18n="callout.laneOpponentDeath">Lane opponent dies</span><span class="caption" data-i18n="callout.laneOpponentDeathCaption">The enemy in your role</span></label>
+    <button class="icon-btn icon-btn-ghost" type="button" data-preview="laneOpponentDead" aria-label="Preview Lane opponent dies" title="Preview" data-i18n-label="common.previewOf" data-i18n-title="common.preview" data-i18n-name="callout.laneOpponentDeath"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></button>
+    <input id="setting-laneOpponentDeath" class="switch" type="checkbox" role="switch" data-setting="laneOpponentDeath">
+  </div>
+  <div class="setting-row">
+    <label for="setting-allyJunglerDeath"><span data-i18n="callout.allyJunglerDeath">Our jungler dies</span><span class="caption" data-i18n="callout.allyJunglerDeathCaption">Not when you are the jungler</span></label>
+    <button class="icon-btn icon-btn-ghost" type="button" data-preview="allyJunglerDead" aria-label="Preview Our jungler dies" title="Preview" data-i18n-label="common.previewOf" data-i18n-title="common.preview" data-i18n-name="callout.allyJunglerDeath"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></button>
+    <input id="setting-allyJunglerDeath" class="switch" type="checkbox" role="switch" data-setting="allyJunglerDeath">
+  </div>
+  <div class="setting-row">
+    <label for="setting-enemyJunglerRespawn"><span data-i18n="callout.enemyJunglerRespawn">Enemy jungler respawning</span><span class="caption" data-i18n="callout.enemyJunglerRespawnCaption">Shortly before the enemy jungler is back</span></label>
+    <button class="icon-btn icon-btn-ghost" type="button" data-preview="enemyJunglerRespawnSoon" aria-label="Preview Enemy jungler respawning" title="Preview" data-i18n-label="common.previewOf" data-i18n-title="common.preview" data-i18n-name="callout.enemyJunglerRespawn"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></button>
+    <input id="setting-enemyJunglerRespawn" class="switch" type="checkbox" role="switch" data-setting="enemyJunglerRespawn">
+  </div>
+  <div class="stepper-row" data-requires="enemyJunglerRespawn">
+    <span id="label-respawnWarnSeconds"><span data-i18n="callout.respawnWarn">Warn before respawn</span> <span class="caption" data-i18n="callout.respawnWarnRange" data-i18n-range="respawnWarnSeconds">(5 to 30 s)</span></span>
+    <div class="stepper" role="group" aria-labelledby="label-respawnWarnSeconds">
+      <button class="icon-btn" type="button" data-step-setting="respawnWarnSeconds" data-step="-5" aria-label="Warn later" data-i18n-label="callout.respawnWarnLess">-</button>
+      <span class="stepper-value" aria-live="polite" data-i18n="unit.seconds"><span data-i18n-slot="value" data-setting-value="respawnWarnSeconds"></span> s</span>
+      <button class="icon-btn" type="button" data-step-setting="respawnWarnSeconds" data-step="5" aria-label="Warn earlier" data-i18n-label="callout.respawnWarnMore">+</button>
+    </div>
+  </div>
+</section>
+<section class="card callout-group" aria-labelledby="group-structures-label">
+  <div class="callout-group-header">
+    <label id="group-structures-label" for="group-structures"><span data-i18n="group.structures">Turrets and inhibitors</span> <span class="caption" data-group-count="structures"></span></label>
+    <input id="group-structures" class="switch" type="checkbox" role="switch" data-group="structures">
+  </div>
+  <div class="setting-row">
+    <label for="setting-turrets"><span data-i18n="callout.turrets">Turret destroyed</span><span class="caption" data-i18n="callout.turretsCaption">Says the lane and whose it was</span></label>
+    <button class="icon-btn icon-btn-ghost" type="button" data-preview="enemyTopTurret" aria-label="Preview Turret destroyed" title="Preview" data-i18n-label="common.previewOf" data-i18n-title="common.preview" data-i18n-name="callout.turrets"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></button>
+    <input id="setting-turrets" class="switch" type="checkbox" role="switch" data-setting="turrets">
+  </div>
+  <div class="setting-row">
+    <label for="setting-inhibitors"><span data-i18n="callout.inhibitors">Inhibitor destroyed</span><span class="caption" data-i18n="callout.inhibitorsCaption">Says the lane and whose it was</span></label>
+    <button class="icon-btn icon-btn-ghost" type="button" data-preview="enemyTopInhibitor" aria-label="Preview Inhibitor destroyed" title="Preview" data-i18n-label="common.previewOf" data-i18n-title="common.preview" data-i18n-name="callout.inhibitors"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></button>
+    <input id="setting-inhibitors" class="switch" type="checkbox" role="switch" data-setting="inhibitors">
+  </div>
+  <div class="setting-row">
+    <label for="setting-inhibitorRespawn"><span data-i18n="callout.inhibitorRespawn">Inhibitor respawning</span><span class="caption" data-i18n="callout.inhibitorRespawnCaption">Shortly before an inhibitor is back</span></label>
+    <button class="icon-btn icon-btn-ghost" type="button" data-preview="allyTopInhibitorSoon" aria-label="Preview Inhibitor respawning" title="Preview" data-i18n-label="common.previewOf" data-i18n-title="common.preview" data-i18n-name="callout.inhibitorRespawn"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></button>
+    <input id="setting-inhibitorRespawn" class="switch" type="checkbox" role="switch" data-setting="inhibitorRespawn">
+  </div>
+  <div class="setting-row" data-requires="turrets|inhibitors|inhibitorRespawn">
+    <label for="setting-structuresOurs"><span data-i18n="callout.structuresOurs">Our turrets and inhibitors</span></label>
+    <input id="setting-structuresOurs" class="switch" type="checkbox" role="switch" data-setting="structuresOurs">
+  </div>
+  <div class="setting-row" data-requires="turrets|inhibitors|inhibitorRespawn">
+    <label for="setting-structuresEnemy"><span data-i18n="callout.structuresEnemy">Enemy turrets and inhibitors</span></label>
+    <input id="setting-structuresEnemy" class="switch" type="checkbox" role="switch" data-setting="structuresEnemy">
+  </div>
+  <div class="setting-row" data-requires="turrets|inhibitors|inhibitorRespawn">
+    <label for="setting-structuresAllLanes"><span data-i18n="callout.structuresAllLanes">All lanes</span><span class="caption" data-i18n="callout.structuresAllLanesCaption">Off: only your lane. Junglers and unknown roles hear every lane.</span></label>
+    <input id="setting-structuresAllLanes" class="switch" type="checkbox" role="switch" data-setting="structuresAllLanes">
+  </div>
+</section>
+<section class="card callout-group" aria-labelledby="group-laning-label">
+  <div class="callout-group-header">
+    <label id="group-laning-label" for="group-laning"><span data-i18n="group.laning">Laning</span> <span class="caption" data-group-count="laning"></span></label>
+    <input id="group-laning" class="switch" type="checkbox" role="switch" data-group="laning">
+  </div>
+  <div class="setting-row">
+    <label for="setting-gankWarning"><span data-i18n="callout.gankWarning">Gank window</span><span class="caption" data-i18n="callout.gankWarningCaption">Once, when first jungle clears usually end. Not for junglers.</span></label>
+    <button class="icon-btn icon-btn-ghost" type="button" data-preview="gankWindow" aria-label="Preview Gank window callout" title="Preview" data-i18n-label="common.previewOf" data-i18n-title="common.preview" data-i18n-name="callout.gankWarning"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></button>
+    <input id="setting-gankWarning" class="switch" type="checkbox" role="switch" data-setting="gankWarning">
+  </div>
+  <div class="stepper-row" data-requires="gankWarning">
+    <span id="label-gankWarningSecond"><span data-i18n="callout.gankWarningAt">Warn at</span> <span class="caption" data-i18n="callout.gankWarningAtRange">(1:30 to 6:00)</span></span>
+    <div class="stepper" role="group" aria-labelledby="label-gankWarningSecond">
+      <button class="icon-btn" type="button" data-step-setting="gankWarningSecond" data-step="-15" aria-label="Warn earlier" data-i18n-label="callout.gankWarningAtLess">-</button>
+      <span class="stepper-value" aria-live="polite" data-setting-value="gankWarningSecond" data-value-format="clock"></span>
+      <button class="icon-btn" type="button" data-step-setting="gankWarningSecond" data-step="15" aria-label="Warn later" data-i18n-label="callout.gankWarningAtMore">+</button>
+    </div>
+  </div>
+  <div class="setting-row">
+    <label for="setting-csCheck"><span data-i18n="callout.csCheck">CS check</span><span class="caption" data-i18n="callout.csCheckCaption">Says if your CS is on target at each check</span></label>
+    <button class="icon-btn icon-btn-ghost" type="button" data-preview="csBelowTarget" aria-label="Preview CS check" title="Preview" data-i18n-label="common.previewOf" data-i18n-title="common.preview" data-i18n-name="callout.csCheck"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></button>
+    <input id="setting-csCheck" class="switch" type="checkbox" role="switch" data-setting="csCheck">
+  </div>
+  <div class="stepper-row" data-requires="csCheck">
+    <span id="label-csTargetPerMinute"><span data-i18n="callout.csTarget">Target</span> <span class="caption" data-i18n="callout.csTargetRange" data-i18n-range="csTargetPerMinute">(1 to 12 CS per minute)</span></span>
+    <div class="stepper" role="group" aria-labelledby="label-csTargetPerMinute">
+      <button class="icon-btn" type="button" data-step-setting="csTargetPerMinute" data-step="-1" aria-label="Lower target" data-i18n-label="callout.csTargetLess">-</button>
+      <span class="stepper-value" aria-live="polite" data-i18n="unit.csPerMinute"><span data-i18n-slot="value" data-setting-value="csTargetPerMinute"></span> CS/min</span>
+      <button class="icon-btn" type="button" data-step-setting="csTargetPerMinute" data-step="1" aria-label="Higher target" data-i18n-label="callout.csTargetMore">+</button>
+    </div>
+  </div>
+  <div class="stepper-row" data-requires="csCheck">
+    <span id="label-csCheck1Minute"><span data-i18n="callout.csCheck1">First check</span> <span class="caption" data-i18n="callout.csCheckRange">(Off or 1 to 40 min)</span></span>
+    <div class="stepper" role="group" aria-labelledby="label-csCheck1Minute">
+      <button class="icon-btn" type="button" data-step-setting="csCheck1Minute" data-step="-1" aria-label="Earlier First check" data-i18n-label="callout.checkEarlier" data-i18n-name="callout.csCheck1">-</button>
+      <span class="stepper-value" aria-live="polite" data-setting-value="csCheck1Minute" data-value-format="minutesOrOff"></span>
+      <button class="icon-btn" type="button" data-step-setting="csCheck1Minute" data-step="1" aria-label="Later First check" data-i18n-label="callout.checkLater" data-i18n-name="callout.csCheck1">+</button>
+    </div>
+  </div>
+  <div class="stepper-row" data-requires="csCheck">
+    <span id="label-csCheck2Minute"><span data-i18n="callout.csCheck2">Second check</span> <span class="caption" data-i18n="callout.csCheckRange">(Off or 1 to 40 min)</span></span>
+    <div class="stepper" role="group" aria-labelledby="label-csCheck2Minute">
+      <button class="icon-btn" type="button" data-step-setting="csCheck2Minute" data-step="-1" aria-label="Earlier Second check" data-i18n-label="callout.checkEarlier" data-i18n-name="callout.csCheck2">-</button>
+      <span class="stepper-value" aria-live="polite" data-setting-value="csCheck2Minute" data-value-format="minutesOrOff"></span>
+      <button class="icon-btn" type="button" data-step-setting="csCheck2Minute" data-step="1" aria-label="Later Second check" data-i18n-label="callout.checkLater" data-i18n-name="callout.csCheck2">+</button>
+    </div>
+  </div>
+  <div class="stepper-row" data-requires="csCheck">
+    <span id="label-csCheck3Minute"><span data-i18n="callout.csCheck3">Third check</span> <span class="caption" data-i18n="callout.csCheckRange">(Off or 1 to 40 min)</span></span>
+    <div class="stepper" role="group" aria-labelledby="label-csCheck3Minute">
+      <button class="icon-btn" type="button" data-step-setting="csCheck3Minute" data-step="-1" aria-label="Earlier Third check" data-i18n-label="callout.checkEarlier" data-i18n-name="callout.csCheck3">-</button>
+      <span class="stepper-value" aria-live="polite" data-setting-value="csCheck3Minute" data-value-format="minutesOrOff"></span>
+      <button class="icon-btn" type="button" data-step-setting="csCheck3Minute" data-step="1" aria-label="Later Third check" data-i18n-label="callout.checkLater" data-i18n-name="callout.csCheck3">+</button>
+    </div>
+  </div>
+  <div class="setting-row">
+    <label for="setting-ultimateReady"><span data-i18n="callout.ultimateReady">Ultimate ready</span><span class="caption" data-i18n="callout.ultimateReadyCaption">Your own ultimate, after you use it. Not when you learn it.</span></label>
+    <button class="icon-btn icon-btn-ghost" type="button" data-preview="ultimateReady" aria-label="Preview Ultimate ready" title="Preview" data-i18n-label="common.previewOf" data-i18n-title="common.preview" data-i18n-name="callout.ultimateReady"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg></button>
+    <input id="setting-ultimateReady" class="switch" type="checkbox" role="switch" data-setting="ultimateReady">
+  </div>
+  <div class="stepper-row" data-requires="ultimateReady">
+    <span id="label-ultimateMinCooldown"><span data-i18n="callout.ultimateMin">Only cooldowns from</span> <span class="caption" data-i18n="callout.ultimateMinRange" data-i18n-range="ultimateMinCooldown">(0 to 180 s)</span></span>
+    <div class="stepper" role="group" aria-labelledby="label-ultimateMinCooldown">
+      <button class="icon-btn" type="button" data-step-setting="ultimateMinCooldown" data-step="-10" aria-label="Shorter minimum cooldown" data-i18n-label="callout.ultimateMinLess">-</button>
+      <span class="stepper-value" aria-live="polite" data-i18n="unit.seconds"><span data-i18n-slot="value" data-setting-value="ultimateMinCooldown"></span> s</span>
+      <button class="icon-btn" type="button" data-step-setting="ultimateMinCooldown" data-step="10" aria-label="Longer minimum cooldown" data-i18n-label="callout.ultimateMinMore">+</button>
+    </div>
+  </div>
+</section>

@@ -2,7 +2,7 @@ import type { AlertKey } from '../../shared/alerts';
 import { CalloutCategory, kCalloutNotices } from '../../shared/callouts';
 import { ReminderSubject, kReminderSpecs } from './reminders';
 
-const kAlwaysOnCategories: ReadonlySet<CalloutCategory> = new Set(['objective', 'system']);
+const kAlwaysOnCategories: ReadonlySet<CalloutCategory> = new Set(['objective', 'death', 'structure', 'system']);
 
 function spawnAlertFor(alert: AlertKey): AlertKey {
   const spawn = (Object.keys(kReminderSpecs) as AlertKey[]).find(key => kReminderSpecs[key]?.voice === alert);

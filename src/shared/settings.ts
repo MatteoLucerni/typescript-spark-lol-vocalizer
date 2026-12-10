@@ -15,6 +15,26 @@ export interface SparkSettings {
   cannonStopMinute: number;
   gold: boolean;
   goldThreshold: number;
+  enemyJunglerDeath: boolean;
+  laneOpponentDeath: boolean;
+  allyJunglerDeath: boolean;
+  enemyJunglerRespawn: boolean;
+  respawnWarnSeconds: number;
+  turrets: boolean;
+  inhibitors: boolean;
+  inhibitorRespawn: boolean;
+  structuresOurs: boolean;
+  structuresEnemy: boolean;
+  structuresAllLanes: boolean;
+  gankWarning: boolean;
+  gankWarningSecond: number;
+  csCheck: boolean;
+  csTargetPerMinute: number;
+  csCheck1Minute: number;
+  csCheck2Minute: number;
+  csCheck3Minute: number;
+  ultimateReady: boolean;
+  ultimateMinCooldown: number;
   lateGameQuiet: boolean;
   lateGameMinute: number;
   lateGameLevel: number;
@@ -59,6 +79,26 @@ export const kDefaultSettings: Readonly<SparkSettings> = {
   cannonStopMinute: 20,
   gold: true,
   goldThreshold: 3000,
+  enemyJunglerDeath: true,
+  laneOpponentDeath: true,
+  allyJunglerDeath: true,
+  enemyJunglerRespawn: true,
+  respawnWarnSeconds: 10,
+  turrets: true,
+  inhibitors: true,
+  inhibitorRespawn: true,
+  structuresOurs: true,
+  structuresEnemy: true,
+  structuresAllLanes: false,
+  gankWarning: true,
+  gankWarningSecond: 165,
+  csCheck: true,
+  csTargetPerMinute: 7,
+  csCheck1Minute: 10,
+  csCheck2Minute: 15,
+  csCheck3Minute: 20,
+  ultimateReady: true,
+  ultimateMinCooldown: 60,
   lateGameQuiet: false,
   lateGameMinute: 20,
   lateGameLevel: 13,
@@ -90,6 +130,13 @@ export const kDefaultSettings: Readonly<SparkSettings> = {
 export const kNumericRanges: Readonly<Partial<Record<SettingKey, [number, number]>>> = {
   cannonStopMinute: [1, 60],
   goldThreshold: [100, 10000],
+  respawnWarnSeconds: [5, 30],
+  gankWarningSecond: [90, 360],
+  csTargetPerMinute: [1, 12],
+  csCheck1Minute: [0, 40],
+  csCheck2Minute: [0, 40],
+  csCheck3Minute: [0, 40],
+  ultimateMinCooldown: [0, 180],
   lateGameMinute: [5, 60],
   lateGameLevel: [2, 18],
   autoAcceptDelay: [0, 10],

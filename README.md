@@ -17,8 +17,11 @@ Spark is a desktop app built on [ow-electron](https://overwolf.github.io/docs/st
   - Callouts that arrive together are combined: both Scuttles or both buffs in one phrase, and three or more camps in one summary.
   - Cannon waves, up to a configurable minute.
   - Gold: an alert when you reach a configurable amount of gold.
+  - Key deaths: the enemy jungler, your lane opponent and your own jungler, with the respawn time on screen, plus a warning before the enemy jungler respawns.
+  - Turrets and inhibitors: destroyed turrets and inhibitors in your lane or in every lane, ours and the enemy's, and inhibitors about to respawn.
+  - Laning: a one-time gank window warning, CS checks against your target at configurable minutes, and your own ultimate ready after a long cooldown.
 - **Hold during fights**: while you trade or teamfight, minor callouts wait until the fight is over. Objective callouts always play right away.
-- **Quiet late game**: from a configurable minute or level, only objective callouts keep playing.
+- **Quiet late game**: from a configurable minute or level, only objectives, key deaths, turrets and inhibitors keep playing.
 - **Acknowledge mode**: camp and objective notices stay on screen with a repeating voice reminder until you dismiss them.
 - **What's new** page: the changelog of every version, with a dot in the sidebar after an update.
 - **Presets**: Lane, Jungle and Everything, plus your own saved presets.
