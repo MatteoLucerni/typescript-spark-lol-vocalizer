@@ -12,15 +12,17 @@ import { kVoiceLanguages } from '../../shared/voices';
 import { AppWindow } from '../common/AppWindow';
 import { AudioPlayer } from '../common/AudioPlayer';
 import { HotkeyDefinition, HotkeyEditor } from '../common/HotkeyEditor';
+import { startDisplayScaling } from '../common/displayScale';
 import { startI18n } from '../common/i18n';
 import { clearNoticePositions, hasCustomNoticePosition } from '../common/noticePosition';
 import { isAlertKey, kPreviewAlert } from '../common/previews';
 import { SettingsForm } from '../common/SettingsForm';
+import { ChangelogView } from './ChangelogView';
 import { FavoritesPicker } from './FavoritesPicker';
 import { LiveView } from './live/LiveView';
 import { PresetManager } from './PresetManager';
 
-type Section = 'home' | 'callouts' | 'output' | 'hotkeys' | 'general' | 'help';
+type Section = 'home' | 'callouts' | 'output' | 'hotkeys' | 'general' | 'changelog' | 'help';
 type View = 'live' | 'settings';
 
 const kHotkeyList: readonly HotkeyDefinition[] = [
@@ -49,6 +51,7 @@ class DesktopWindow extends AppWindow {
   private readonly presets = new PresetManager(settings => this.form.update(settings));
   private readonly favorites = new FavoritesPicker(settings => this.form.update(settings));
   private readonly live = new LiveView(this.player);
+  private readonly changelog = new ChangelogView(() => this.show('changelog'));
   private language: LanguageController | null = null;
   private hotkeys: HotkeyEditor | null = null;
   private clientRunning = false;
@@ -60,6 +63,7 @@ class DesktopWindow extends AppWindow {
   }
 
   public start(): void {
+    startDisplayScaling();
     this.language = startI18n(controller => {
       this.language = controller;
       this.relocalize();
@@ -71,6 +75,7 @@ class DesktopWindow extends AppWindow {
     this.bindPreviews();
     this.bindNoticePosition();
     this.bindHelp();
+    this.changelog.start();
     this.bindClientStatus();
     this.bindViews();
     this.live.start();
@@ -85,6 +90,7 @@ class DesktopWindow extends AppWindow {
       if (version && appVersion) {
         version.textContent = appVersion;
       }
+      this.changelog.setAppVersion(appVersion);
     });
   }
 
@@ -96,6 +102,7 @@ class DesktopWindow extends AppWindow {
     this.renderNoticePosition();
     this.renderClientStatus();
     this.live.relocalize();
+    this.changelog.relocalize();
     this.form.refresh();
   }
 
@@ -122,6 +129,9 @@ class DesktopWindow extends AppWindow {
       item.setAttribute('aria-current', item.dataset.section === section ? 'page' : 'false');
     });
     document.querySelector('.content')?.scrollTo({ top: 0 });
+    if (section === 'changelog') {
+      this.changelog.onShow();
+    }
   }
 
   private bindNavigation(): void {

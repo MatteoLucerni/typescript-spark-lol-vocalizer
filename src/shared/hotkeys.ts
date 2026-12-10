@@ -88,7 +88,7 @@ export function normalizeStoredHotkeys(raw: unknown): StoredHotkeys {
       bindings[name] = binding;
     }
   }
-  return { enabled: value?.enabled !== false, bindings };
+  return { enabled: value?.enabled === true, bindings };
 }
 
 export function parseAccelerator(accelerator: string): HotkeyKeys | null {

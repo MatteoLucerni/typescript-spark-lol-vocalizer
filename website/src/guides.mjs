@@ -32,16 +32,19 @@ export const guides = [
 <h2>Every callout Spark can play</h2>
 <p>You choose which of these you hear. The presets switch groups on and off for you, and you can change any single line.</p>
 ${table(['Callout', 'Group', 'When it plays'], allCalloutsEn.map(c => [`"${c.text}"`, c.group, c.when]), 'English voice lines. Every line also exists in Italian, Spanish, French, German and Brazilian Portuguese.')}
-<h2>Presets: Minimal, Standard, Everything</h2>
-<p>Too many alerts and you start to ignore all of them. Spark starts quiet and lets you add more:</p>
+<h2>Presets: Lane, Jungle, Everything</h2>
+<p>Too many alerts and you start to ignore all of them. Pick the preset for your role and add more if you want:</p>
 <ul>
-  <li><strong>Minimal</strong>: Dragon and Baron only. Good for players who just want the big objectives.</li>
-  <li><strong>Standard</strong>: the recommended mix for most roles.</li>
+  <li><strong>Lane</strong>: objectives, cannon waves, gold, key deaths, turrets in your lane, the gank window, CS checks and your ultimate.</li>
+  <li><strong>Jungle</strong>: camps, Scuttles, objectives, gold, the enemy jungler's death and respawn, turrets and your ultimate.</li>
   <li><strong>Everything</strong>: every callout on, for full awareness or for learning the map timings.</li>
 </ul>
+<h2>Callouts for laners</h2>
+<p>Laners get calls for the things that change a lane but are easy to miss while you last-hit: the enemy jungler or your lane opponent dying, your own jungler dying, a turret or inhibitor falling, the usual first gank window, a CS check against your own target and your ultimate coming back. They only use what the game already shows you, such as the kill feed, the scoreboard and your own stats. Spark never tracks enemy cooldowns, never tells you about enemy power spikes and never tells you what to do.</p>
+<p>Spark reads your role from the game. If you end up in a different lane, pick your real role in the Live Timers window: the lane opponent, your lane's turrets and the gank window follow your choice until the match ends.</p>
 <p>You can also save your own mix as a preset, and every change applies at once, in game too.</p>
 <h2>Callouts that wait for the fight to end</h2>
-<p>A cannon wave call is useful in lane and noise in a teamfight. While you are dealing damage to champions or getting kills and assists, Spark holds the minor calls (waves, buffs, Scuttle, gold) and plays them when the fight is over. Objective calls always play right away. A held call never waits longer than 25 seconds.</p>
+<p>A cannon wave call is useful in lane and noise in a teamfight. While you are dealing damage to champions or getting kills and assists, Spark holds the minor calls (waves, buffs, Scuttle, gold) and plays them when the fight is over. Objective calls always play right away. A held call never waits longer than 25 seconds. If several camps came back during the fight, Spark says it in one summary and shows each camp on screen.</p>
 <h2>Voice, on-screen text or both</h2>
 <p>Some players stream with music, some play with the sound low. Spark can speak, show a short click-through notice on screen, or do both. The notice sits where you put it, and Spark blocks the spots over the minimap, the ability bar and the scoreboard.</p>
 <h2>Six voice languages</h2>
@@ -49,7 +52,7 @@ ${table(['Callout', 'Group', 'When it plays'], allCalloutsEn.map(c => [`"${c.tex
 <div class="callout-box"><p>${icon('mic', 18)} Spark only plays audio for you. It does not use your microphone and does not send anything to your team.</p></div>`,
     faq: [
       { q: 'Can I change the volume of the callouts only?', a: 'Yes. Callout volume is separate from game and system volume, and there is a preview button to set it before you queue.' },
-      { q: 'Can I mute Spark during a game?', a: 'Yes. Ctrl+Shift+M mutes or unmutes every callout, and you can rebind it.' },
+      { q: 'Can I mute Spark during a game?', a: 'Yes. Turn on hotkeys in the Hotkeys page, then Ctrl+Shift+M mutes or unmutes every callout. You can rebind it. You can also click the in-game box to mute.' },
     ],
   },
   {
@@ -70,7 +73,7 @@ ${table(['Objective', 'First spawn', 'Respawn', 'Spark callout'], objectives.map
 <h2>Voidgrubs and Rift Herald</h2>
 <p>The Voidgrubs spawn once at <strong>8:00</strong> in the top side pit, and the Rift Herald once at <strong>15:00</strong>. Spark calls each of them when they spawn, so top side fights do not start without you knowing.</p>
 <h2>Why a timer you hear beats a timer you read</h2>
-<p>Every second you look at the scoreboard or a timer is a second you are not looking at your lane. A spoken warning arrives while you are farming, and gives you the full minute to set up vision and move. Spark also shows the same timers in its Live Timers window, sorted by what comes next, if you want to check at a glance. Press Ctrl+F to show or hide it.</p>`,
+<p>Every second you look at the scoreboard or a timer is a second you are not looking at your lane. A spoken warning arrives while you are farming, and gives you the full minute to set up vision and move. Spark also shows the same timers in its Live Timers window, sorted by what comes next, if you want to check at a glance. Turn on hotkeys in the app and press Ctrl+F to show or hide it.</p>`,
     faq: [
       { q: 'Does Spark show a timer for enemy abilities or summoner spells?', a: 'No. Riot does not allow apps to track enemy cooldowns, and Spark never will. It only times neutral objectives and your own side of the map.' },
       { q: 'What if the times change in a new patch?', a: 'Spark restarts each respawn timer from the real kill event reported by the game, and calls the spawn when the game reports it. The fixed first spawn times are updated with the app when Riot changes them.' },
@@ -90,6 +93,8 @@ ${table(['Camp', 'Callout', 'Default'], [
       ['Blue Buff (your side)', '"Your blue buff is up."', 'On'],
       ['Scuttle Crab, bottom river', '"Bot scuttle is up."', 'On'],
       ['Scuttle Crab, top river', '"Top scuttle is up."', 'On'],
+      ['Both Scuttle Crabs together', '"Both scuttles are up."', 'On'],
+      ['Red and Blue Buff together', '"Your red and blue buffs are up."', 'On'],
     ], 'Callouts play when the camp is reported alive by the game.')}
 <h2>Based on the real spawn, not a guess</h2>
 <p>Many jungle timer tools start a countdown when you think a camp died. Spark does something simpler: it listens to the game's own camp state and speaks when a camp turns alive. That means no early call because a timer drifted, and no missed call because you forgot to start one. It also means Spark keeps working when Riot changes respawn times between patches.</p>

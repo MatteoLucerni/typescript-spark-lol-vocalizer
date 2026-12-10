@@ -15,17 +15,21 @@ import {
   clampToScreen,
   fromFraction,
   kDefaultNoticeAnchor,
+  kLastPlacementKey,
   overlayFrame,
   overlaySides,
+  overlayUiScale,
   parseStoredFraction,
   placementKey,
   toFraction,
 } from '../../shared/notices/placement';
 import { kDefaultSettings, SparkSettings } from '../../shared/settings';
+import { contentZoom } from '../common/displayScale';
 import { startI18n } from '../common/i18n';
 
 const kTickMs = 250;
 const kFadeMs = 150;
+const kRevealFallbackMs = 120;
 const kArrowStep = 8;
 const kArrowStepLarge = 32;
 const kRemindPulseMs = 1200;
@@ -37,6 +41,9 @@ const kCategoryIcons: Record<CalloutCategory, string> = {
   scuttle: 'M4 14c0-4 4-7 8-7s8 3 8 7M6 14l-2 4M18 14l2 4M10 14l-1 4M14 14l1 4',
   wave: 'M4 15l11-6 2 4-11 6zM7 20a2 2 0 1 0 0-.01',
   economy: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM9 12h6',
+  death: 'M12 3a7 7 0 0 0-4 12.7V19h8v-3.3A7 7 0 0 0 12 3zM9.5 11h.01M14.5 11h.01M10 19v2M14 19v2',
+  structure: 'M7 21V10L5 7V3h3v2h3V3h2v2h3V3h3v4l-2 3v11zM4 21h16',
+  laning: 'M14.5 3H21v6.5L10 20.5 3.5 14zM5 19l-2 2M7.5 16.5l-3-3',
   system: 'M4 9v6h4l5 4V5L8 9z',
 };
 
@@ -52,6 +59,8 @@ class NoticesWindow {
   private timer: number | undefined;
   private ready = false;
   private scale = 1;
+  private zoom = 1;
+  private resolutionQuery: MediaQueryList | null = null;
   private dragging = false;
   private screen: Size = { width: window.screen.width, height: window.screen.height };
   private anchor: Point = { x: 0, y: 0 };
@@ -103,7 +112,7 @@ class NoticesWindow {
       }
     });
     window.addEventListener('storage', event => {
-      if (event.key === null || event.key === placementKey(this.screen)) {
+      if (event.key === null || event.key === placementKey(this.screen) || event.key === kLastPlacementKey) {
         this.loadAnchor();
       }
     });
@@ -114,6 +123,31 @@ class NoticesWindow {
       }
     });
     this.bindMove();
+    this.watchPixelRatio();
+  }
+
+  private watchPixelRatio(): void {
+    this.resolutionQuery?.removeEventListener('change', this.onPixelRatio);
+    this.resolutionQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    this.resolutionQuery.addEventListener('change', this.onPixelRatio);
+  }
+
+  private readonly onPixelRatio = (): void => {
+    this.watchPixelRatio();
+    if (this.applyZoom()) {
+      this.loadAnchor();
+    }
+  };
+
+  private applyZoom(): boolean {
+    const zoom = contentZoom(overlayUiScale(this.scale, this.screen.height), window.devicePixelRatio);
+    if (zoom === this.zoom) {
+      return false;
+    }
+    console.log(`Overlay ${this.screen.width}x${this.screen.height} at display scale ${this.scale}, rendering at ${window.devicePixelRatio}: zoom ${zoom}`);
+    this.zoom = zoom;
+    this.overlay.style.zoom = zoom === 1 ? '' : String(zoom);
+    return true;
   }
 
   private setArea(area: OverlayArea | null): void {
@@ -122,7 +156,7 @@ class NoticesWindow {
     }
     this.screen = { width: area.width, height: area.height };
     this.scale = area.scale > 0 ? area.scale : 1;
-    this.overlay.style.zoom = String(this.scale);
+    this.applyZoom();
   }
 
   private get boxSize(): Size {
@@ -137,7 +171,10 @@ class NoticesWindow {
 
   private get framePadding(): Point {
     const rect = this.overlay.getBoundingClientRect();
-    return { x: rect.left, y: rect.top };
+    return {
+      x: this.right ? window.innerWidth - rect.right : rect.left,
+      y: this.above ? window.innerHeight - rect.bottom : rect.top,
+    };
   }
 
   private applySettings(settings: SparkSettings): void {
@@ -160,13 +197,16 @@ class NoticesWindow {
   }
 
   private loadAnchor(): void {
-    const stored = parseStoredFraction(localStorage.getItem(placementKey(this.screen)));
+    const stored = parseStoredFraction(localStorage.getItem(placementKey(this.screen)))
+      ?? parseStoredFraction(localStorage.getItem(kLastPlacementKey));
     this.anchor = clampToScreen(fromFraction(stored ?? kDefaultNoticeAnchor, this.screen), this.boxSize, this.screen);
     this.layout();
   }
 
   private saveAnchor(): void {
-    localStorage.setItem(placementKey(this.screen), JSON.stringify(toFraction(this.anchor, this.screen)));
+    const fraction = JSON.stringify(toFraction(this.anchor, this.screen));
+    localStorage.setItem(placementKey(this.screen), fraction);
+    localStorage.setItem(kLastPlacementKey, fraction);
   }
 
   private layout(): void {
@@ -205,7 +245,7 @@ class NoticesWindow {
       this.layout();
     });
     this.handle.addEventListener('keydown', event => {
-      const step = (event.shiftKey ? kArrowStepLarge : kArrowStep) * this.scale;
+      const step = (event.shiftKey ? kArrowStepLarge : kArrowStep) * this.zoom;
       const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
       const move = moves[event.key];
       if (!move) {
@@ -256,7 +296,7 @@ class NoticesWindow {
       button.addEventListener('click', () => this.acknowledge(item.id));
       this.pendingList.append(element);
       this.pendingElements.set(item.id, element);
-      requestAnimationFrame(() => element.classList.remove('is-entering'));
+      this.reveal(element);
       changed = true;
     }
     this.relocalizePending();
@@ -299,6 +339,21 @@ class NoticesWindow {
     void element.offsetWidth;
     element.classList.add('is-reminding');
     window.setTimeout(() => element.classList.remove('is-reminding'), kRemindPulseMs);
+  }
+
+  private reveal(element: HTMLElement): void {
+    let revealed = false;
+    const show = (): void => {
+      if (revealed) {
+        return;
+      }
+      revealed = true;
+      window.clearTimeout(fallback);
+      window.removeEventListener('resize', show);
+      requestAnimationFrame(() => requestAnimationFrame(() => element.classList.remove('is-entering')));
+    };
+    const fallback = window.setTimeout(show, kRevealFallbackMs);
+    window.addEventListener('resize', show);
   }
 
   private leave(element: HTMLElement): void {
@@ -347,8 +402,7 @@ class NoticesWindow {
         element.innerHTML = `<span class="notice-icon">${svgIcon(kCategoryIcons[category])}</span><span class="notice-text"></span>`;
         this.stack.append(element);
         this.elements.set(item.id, element);
-        const entering = element;
-        requestAnimationFrame(() => entering.classList.remove('is-entering'));
+        this.reveal(element);
         added = true;
       }
       const text = element.querySelector('.notice-text');

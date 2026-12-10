@@ -5,6 +5,7 @@ import { kHotkeys, kWindowNames, WindowName } from '../shared/constants';
 import { IncomingMessage, onMessage, sendMessage } from '../shared/messages';
 import { LanguageController } from '../shared/i18n/LanguageController';
 import type { SparkSettings } from '../shared/settings';
+import { isRole } from '../shared/roles';
 import { kQuietedLateSubjects, isQuietedLate } from './match/lateGame';
 import { MatchTracker } from './match/MatchTracker';
 import { ReminderTracker, acknowledgeActive, kReminderSpecs, reminderVoice } from './match/reminders';
@@ -52,7 +53,10 @@ export class BackgroundApp {
       this.resolveGone();
     },
     onActivePlayer: raw => this.match.onActivePlayer(raw),
-    onAllPlayers: raw => this.match.onAllPlayers(raw),
+    onAllPlayers: raw => this.play(this.match.onAllPlayers(raw)),
+    onMinions: (key, raw) => this.match.onMinions(key, raw),
+    onAbilityUsed: raw => this.match.onAbilityUsed(raw),
+    onAbilityReady: raw => this.play(this.match.onAbilityReady(raw)),
     onGold: raw => {
       this.play(this.match.onGold(raw));
       this.resolveGone();
@@ -84,7 +88,8 @@ export class BackgroundApp {
   }
 
   private play(alerts: AlertKey[]): void {
-    this.alerts.play(this.teamfight.filter(this.withoutQuieted(alerts), this.match.currentClock, this.settingsStore.settings.teamfightHold));
+    const details = this.match.takeDetails();
+    this.alerts.play(this.teamfight.filter(this.withoutQuieted(alerts), this.match.currentClock, this.settingsStore.settings.teamfightHold), details);
   }
 
   private withoutQuieted(alerts: AlertKey[]): AlertKey[] {
@@ -112,13 +117,15 @@ export class BackgroundApp {
     if (before === 0 || this.alerts.muted || this.teamfight.isHolding(clock, settings.teamfightHold)) {
       return;
     }
+    const voices: AlertKey[] = [];
     for (const item of this.reminders.due(clock, settings)) {
       const voice = reminderVoice(item.alert);
       if (voice) {
-        this.alerts.play([voice]);
+        voices.push(voice);
       }
       sendMessage(kWindowNames.notices, 'notice_remind', { id: item.id });
     }
+    this.alerts.play(voices);
     if (this.reminders.pending.length !== before) {
       this.sendPending();
     }
@@ -207,6 +214,10 @@ export class BackgroundApp {
       case 'mute_toggle':
         this.toggleMute();
         break;
+      case 'role_override':
+        this.match.setRoleOverride(isRole(message.content.role) ? message.content.role : null);
+        this.broadcastTimers();
+        break;
       case 'client_status_request':
         sendMessage(message.content.from, 'client_status', { leagueClient: this.launcher.isClientRunning });
         sendMessage(message.content.from, 'match_state', { inMatch: this.inMatch });
@@ -242,6 +253,7 @@ export class BackgroundApp {
     if (!state.gameRunning) {
       this.match.reset();
       this.teamfight.reset();
+      this.alerts.reset();
       this.clearPending();
       this.gameEvents.markGameEnded();
     } else {

@@ -6,6 +6,7 @@ import {
   kDefaultNoticeAnchor,
   parseStoredFraction,
   overlayFrame,
+  overlayUiScale,
   placementKey,
   toFraction,
 } from '../src/shared/notices/placement';
@@ -71,5 +72,24 @@ describe('notice placement', () => {
     expect(parseStoredFraction('nope')).toBeNull();
     expect(parseStoredFraction('{"x":2,"y":0.1}')).toBeNull();
     expect(parseStoredFraction('{"x":0.2,"y":0.1}')).toEqual({ x: 0.2, y: 0.1 });
+  });
+
+  it('scales the overlay with Windows display scaling', () => {
+    expect(overlayUiScale(1, 1080)).toBe(1);
+    expect(overlayUiScale(1.25, 1080)).toBe(1.25);
+    expect(overlayUiScale(1.5, 1440)).toBe(1.5);
+    expect(overlayUiScale(2, 2160)).toBe(2);
+  });
+
+  it('caps the overlay scale when the game runs at a lower resolution than the display', () => {
+    expect(overlayUiScale(2, 1080)).toBe(1.25);
+    expect(overlayUiScale(1.5, 720)).toBe(1);
+    expect(overlayUiScale(1.75, 1440)).toBe(1.667);
+  });
+
+  it('falls back to safe values for missing data', () => {
+    expect(overlayUiScale(0, 1080)).toBe(1);
+    expect(overlayUiScale(Number.NaN, 1080)).toBe(1);
+    expect(overlayUiScale(1.5, 0)).toBe(1.5);
   });
 });

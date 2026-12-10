@@ -1,7 +1,8 @@
 import { GameEvent, GameInfoUpdate, bridge } from '../../shared/bridge';
 import { delay } from '../../shared/time';
 
-const kRequiredFeatures = ['gep_internal', 'match_info', 'live_client_data', 'counters', 'gold', 'jungle_camps', 'damage', 'kill', 'assist'];
+const kRequiredFeatures = ['gep_internal', 'match_info', 'live_client_data', 'counters', 'gold', 'jungle_camps', 'damage', 'kill', 'assist', 'minions', 'abilities'];
+const kMinionKeys = new Set(['minionKills', 'neutralMinionKills']);
 const kCombatEvents = new Set([
   'physical_damage_dealt_to_champions',
   'magic_damage_dealt_to_champions',
@@ -18,6 +19,9 @@ export interface GameEventsHandlers {
   onActivePlayer(raw: unknown): void;
   onAllPlayers(raw: unknown): void;
   onGold(raw: unknown): void;
+  onMinions(key: string, raw: unknown): void;
+  onAbilityUsed(raw: unknown): void;
+  onAbilityReady(raw: unknown): void;
   onCombat(): void;
 }
 
@@ -64,6 +68,10 @@ export class GameEventsService {
   private onGameEvent(event: GameEvent): void {
     if (event.key === 'match_clock') {
       this.handlers.onClock(parseFloat(String(event.value)));
+    } else if (event.key === 'usedAbility') {
+      this.handlers.onAbilityUsed(event.value);
+    } else if (event.key === 'abilityReady') {
+      this.handlers.onAbilityReady(event.value);
     } else if (kCombatEvents.has(event.key)) {
       this.handlers.onCombat();
     }
@@ -82,6 +90,8 @@ export class GameEventsService {
       this.handlers.onJungleCamps({ [update.key]: update.value });
     } else if (update.category === 'game_info' && update.key === 'gold') {
       this.handlers.onGold(update.value);
+    } else if (update.category === 'game_info' && kMinionKeys.has(update.key)) {
+      this.handlers.onMinions(update.key, update.value);
     }
   }
 }

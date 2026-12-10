@@ -22,6 +22,9 @@ function handlers(): GameEventsHandlers {
     onActivePlayer: vi.fn(),
     onAllPlayers: vi.fn(),
     onGold: vi.fn(),
+    onMinions: vi.fn(),
+    onAbilityUsed: vi.fn(),
+    onAbilityReady: vi.fn(),
     onCombat: vi.fn(),
   };
 }
@@ -54,6 +57,20 @@ describe('GameEventsService', () => {
     expect(h.onLiveEvents).toHaveBeenCalledWith('c');
     expect(h.onJungleCamps).toHaveBeenCalledWith({ jungle_camp_3: '{"name":"Dragon","alive":true}' });
     expect(h.onGold).toHaveBeenCalledTimes(1);
+  });
+
+  it('routes minion counts and ability events', () => {
+    const h = handlers();
+    new GameEventsService(h).start();
+    emitInfo({ category: 'game_info', key: 'minionKills', value: '61' });
+    emitInfo({ category: 'game_info', key: 'neutralMinionKills', value: '4' });
+    emitEvent({ key: 'usedAbility', value: '{"type":"4"}' });
+    emitEvent({ key: 'abilityReady', value: '4' });
+    expect(h.onMinions).toHaveBeenCalledWith('minionKills', '61');
+    expect(h.onMinions).toHaveBeenCalledWith('neutralMinionKills', '4');
+    expect(h.onAbilityUsed).toHaveBeenCalledWith('{"type":"4"}');
+    expect(h.onAbilityReady).toHaveBeenCalledWith('4');
+    expect(h.onCombat).not.toHaveBeenCalled();
   });
 
   it('becomes available once the features are registered', async () => {

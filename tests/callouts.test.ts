@@ -27,7 +27,8 @@ describe('callout notices', () => {
       for (const notice of Object.values(kCalloutNotices)) {
         if (notice) {
           const text = translate(language, notice.textKey);
-          expect(text.split(' ').length).toBeLessThanOrEqual(language === 'en' ? 3 : 4);
+          const extra = notice.category === 'structure' ? 1 : 0;
+          expect(text.split(' ').length, `${language} ${notice.textKey}`).toBeLessThanOrEqual((language === 'en' ? 3 : 4) + extra);
           expect(text.length).toBeLessThanOrEqual(28);
         }
       }
@@ -66,8 +67,12 @@ describe('presets', () => {
 
   it('applies lane', () => {
     const settings = applyPreset(defaults(), 'lane');
-    expect(countEnabled(settings)).toBe(6);
+    expect(countEnabled(settings)).toBe(13);
     expect(settings.cannonWave).toBe(true);
+    expect(settings.laneOpponentDeath).toBe(true);
+    expect(settings.gankWarning).toBe(true);
+    expect(settings.csCheck).toBe(true);
+    expect(settings.enemyJunglerRespawn).toBe(false);
     expect(settings.gold).toBe(true);
     expect(settings.dragon).toBe(true);
     expect(settings.redBuff).toBe(false);
@@ -77,12 +82,16 @@ describe('presets', () => {
 
   it('applies jungle', () => {
     const settings = applyPreset(defaults(), 'jungle');
-    expect(countEnabled(settings)).toBe(9);
+    expect(countEnabled(settings)).toBe(14);
     expect(settings.redBuff).toBe(true);
+    expect(settings.enemyJunglerDeath).toBe(true);
+    expect(settings.enemyJunglerRespawn).toBe(true);
+    expect(settings.gankWarning).toBe(false);
+    expect(settings.csCheck).toBe(false);
     expect(settings.scuttleBot).toBe(true);
     expect(settings.baron).toBe(true);
     expect(settings.cannonWave).toBe(false);
-    expect(settings.gold).toBe(false);
+    expect(settings.gold).toBe(true);
     expect(detectPreset(settings)).toBe('jungle');
   });
 
@@ -109,7 +118,7 @@ describe('groups', () => {
   it('covers every callout key once', () => {
     const keys = kCalloutGroups.flatMap(group => group.keys);
     expect(new Set(keys).size).toBe(keys.length);
-    expect(keys.length).toBe(11);
+    expect(keys.length).toBe(21);
   });
 
   it('turns a partly enabled group off', () => {

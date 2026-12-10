@@ -14,16 +14,22 @@ Spark is a desktop app built on [ow-electron](https://overwolf.github.io/docs/st
   - Objectives: Dragon, Voidgrubs, Rift Herald and Baron Nashor spawns, plus 60-second warnings and kill callouts for Dragon and Baron.
   - Jungle camps: your Red and Blue Buff, and optionally the enemy buffs.
   - Scuttle Crabs: top and bottom river.
+  - Callouts that arrive together are combined: both Scuttles or both buffs in one phrase, and three or more camps in one summary.
   - Cannon waves, up to a configurable minute.
   - Gold: an alert when you reach a configurable amount of gold.
-- **Quiet late game**: from a configurable minute or level, only objective callouts keep playing.
+  - Key deaths: the enemy jungler, your lane opponent and your own jungler, with the respawn time on screen, plus a warning before the enemy jungler respawns.
+  - Turrets and inhibitors: destroyed turrets and inhibitors in your lane or in every lane, ours and the enemy's, and inhibitors about to respawn.
+  - Laning: a one-time gank window warning, CS checks against your target at configurable minutes, and your own ultimate ready after a long cooldown.
+- **Hold during fights**: while you trade or teamfight, minor callouts wait until the fight is over. Objective callouts always play right away.
+- **Quiet late game**: from a configurable minute or level, only objectives, key deaths, turrets and inhibitors keep playing.
 - **Acknowledge mode**: camp and objective notices stay on screen with a repeating voice reminder until you dismiss them.
+- **What's new** page: the changelog of every version, with a dot in the sidebar after an update.
 - **Presets**: Lane, Jungle and Everything, plus your own saved presets.
-- **Live Timers** view: during a match the Spark window switches to Dragon, Baron and cannon wave timers with a log of recent callouts. A button in the header moves between Live Timers and Settings. While League loads match data the timers show a syncing state.
-- **In-game box**: a small box that shows whether callouts are muted, with a click to mute or unmute. Drag it to move it; its position is remembered.
+- **Live Timers** view: during a match the Spark window switches to Dragon, Baron and cannon wave timers with a log of recent callouts. A button in the header moves between Live Timers and Settings. While League loads match data the timers show a syncing state. The view also shows the role Spark detected, with the official role icons: pick another role if you are playing a different lane, and lane callouts (lane opponent deaths, your lane's turrets, the gank window) follow your choice until the match ends.
+- **In-game box**: a small box that shows whether callouts are muted, with a click to mute or unmute. Drag it to move it; its position is remembered and kept on screen when the resolution changes. Its size follows the game resolution and Windows display scaling.
 - **On-screen notices** (optional): short text notices that mirror the callouts, shown next to the in-game box, with a configurable duration and number of visible notices, and an "objectives only" filter.
 - **Auto-accept** for the League client ready check, with a configurable delay (off by default).
-- **Hotkeys**, all rebindable from the app, also while the game has focus, with a button to restore the defaults:
+- **Hotkeys** (off by default: turn them on in the Hotkeys page), all rebindable from the app, also while the game has focus, with a button to restore the default combinations:
 
   | Action | Default |
   | --- | --- |
@@ -133,6 +139,6 @@ The license covers the source code. The Spark name, logo and icons are not cover
 
 ## Legal
 
-Spark isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+Spark was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Spark isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
 
 Spark is not affiliated with or endorsed by Overwolf.
