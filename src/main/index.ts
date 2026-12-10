@@ -26,6 +26,7 @@ const windows: Record<WindowName, BrowserWindow | null> = {
 let tray: Tray | null = null;
 let quitting = false;
 let desktopScale = 0;
+let desktopDisplayId = -1;
 let scaleTimer: NodeJS.Timeout | undefined;
 
 function send(target: WindowName, channel: string, ...args: unknown[]): void {
@@ -92,19 +93,46 @@ function createBackground(): void {
   void window.loadURL(appUrl('background.html'));
 }
 
-function desktopDisplayScale(): number {
+function desktopDisplay(): Electron.Display {
   const window = windows.desktop;
-  const display = window && !window.isDestroyed() ? screen.getDisplayMatching(window.getBounds()) : screen.getPrimaryDisplay();
-  return display.scaleFactor || 1;
+  return window && !window.isDestroyed() ? screen.getDisplayMatching(window.getBounds()) : screen.getPrimaryDisplay();
+}
+
+function desktopDisplayScale(): number {
+  return desktopDisplay().scaleFactor || 1;
+}
+
+function describeDisplay(display: Electron.Display): string {
+  return `display ${display.id} at ${display.bounds.x},${display.bounds.y} size ${display.size.width}x${display.size.height} scale ${display.scaleFactor}`;
+}
+
+function logDisplays(): void {
+  const switches = ['force-device-scale-factor', 'high-dpi-support']
+    .map(name => `${name}=${app.commandLine.hasSwitch(name) ? app.commandLine.getSwitchValue(name) || 'on' : 'off'}`)
+    .join(', ');
+  console.log(`Displays: ${screen.getAllDisplays().map(describeDisplay).join('; ')} (${switches})`);
+}
+
+async function logDesktopDisplay(display: Electron.Display): Promise<void> {
+  const window = windows.desktop;
+  if (!window || window.isDestroyed()) {
+    return;
+  }
+  const pixelRatio: unknown = await window.webContents.executeJavaScript('window.devicePixelRatio').catch(() => 'unknown');
+  console.log(`Desktop window on ${describeDisplay(display)}, bounds ${JSON.stringify(window.getBounds())}, page renders at ${String(pixelRatio)}`);
 }
 
 // Tells the desktop page the scale of the display it is on, so it can correct its zoom when
 // Chromium does not pick up a move to a display with different Windows scaling.
 function syncDesktopScale(): void {
-  const scale = desktopDisplayScale();
+  const display = desktopDisplay();
+  if (display.id !== desktopDisplayId) {
+    desktopDisplayId = display.id;
+    void logDesktopDisplay(display);
+  }
+  const scale = display.scaleFactor || 1;
   if (scale !== desktopScale) {
     desktopScale = scale;
-    console.log(`Desktop window is on a display scaled ${scale * 100}%`);
     send(kWindowNames.desktop, kIpc.displayScaleChanged, scale);
   }
 }
@@ -315,6 +343,7 @@ if (!app.requestSingleInstanceLock()) {
     await hotkeys.load();
     createBackground();
     createDesktop();
+    logDisplays();
     screen.on('display-metrics-changed', scheduleScaleSync);
     screen.on('display-added', scheduleScaleSync);
     screen.on('display-removed', scheduleScaleSync);
