@@ -326,6 +326,7 @@ export const fr: Messages = {
   'changelog.v1_3_0.goldJungle': "Le préréglage Jungle inclut maintenant le rappel d'or.",
   'changelog.v1_3_0.hotkeysOff': "Les raccourcis sont désactivés par défaut sur les nouvelles installations, pour que Spark ne prenne jamais tes touches. Active-les dans la page Raccourcis.",
   'changelog.v1_3_0.calloutsLayout': "Page Alertes : les groupes de réglages remplissent les deux colonnes sans espaces vides, et la description de chaque préréglage tient sur une ligne.",
+  'changelog.v1_3_0.displayScaling': "Spark s'adapte à chaque résolution et mise à l'échelle de Windows : la fenêtre retient sa taille et sa position, revient à l'écran si un moniteur est débranché et centre ses pages sur les écrans larges, et l'encadré en jeu garde une taille lisible et sa place quand la résolution change.",
   'changelog.v1_2_0.whatsNew': "Nouvelle page Nouveautés : découvre ce qui change à chaque version. Après une mise à jour, un point dans la barre latérale t'y amène.",
   'changelog.v1_2_0.volumeWrap': "Le pourcentage du volume en jeu reste sur une seule ligne.",
   'changelog.v1_2_0.mergedCallouts': "Les alertes qui arrivent ensemble sont regroupées : les deux Carapateurs ou les deux buffs en une seule phrase, et trois camps ou plus dans un résumé.",

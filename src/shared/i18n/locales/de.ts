@@ -326,6 +326,7 @@ export const de: Messages = {
   'changelog.v1_3_0.goldJungle': "Das Preset Jungle enthält jetzt die Gold-Erinnerung.",
   'changelog.v1_3_0.hotkeysOff': "Tastenkürzel sind bei neuen Installationen standardmäßig aus, damit Spark nie deine Tasten belegt. Schalte sie auf der Seite Tastenkürzel ein.",
   'changelog.v1_3_0.calloutsLayout': "Seite Ansagen: Die Einstellungsgruppen füllen beide Spalten ohne leere Lücken, und jede Preset-Beschreibung passt in eine Zeile.",
+  'changelog.v1_3_0.displayScaling': "Spark passt sich jeder Auflösung und Windows-Skalierung an: Das Fenster merkt sich Größe und Position, kehrt auf den Bildschirm zurück, wenn ein Monitor getrennt wird, und zentriert die Seiten auf breiten Bildschirmen. Die Box im Spiel behält eine gut lesbare Größe und ihren Platz, wenn sich die Auflösung ändert.",
   'changelog.v1_2_0.whatsNew': "Neue Seite Neuigkeiten: Sieh dir an, was sich in jeder Version geändert hat. Nach einem Update führt dich ein Punkt in der Seitenleiste hierher.",
   'changelog.v1_2_0.volumeWrap': "Die Lautstärke in Prozent im Spiel bleibt auf einer Zeile.",
   'changelog.v1_2_0.mergedCallouts': "Gleichzeitige Ansagen werden zusammengefasst: beide Scuttles oder beide Buffs in einem Satz, drei oder mehr Camps in einer Übersicht.",

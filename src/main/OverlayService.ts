@@ -58,6 +58,13 @@ export class OverlayService {
     });
   }
 
+  public refreshArea(): void {
+    const area = this.area();
+    if (area && this.notices) {
+      this.onArea(area);
+    }
+  }
+
   public detach(): void {
     this.closeNotices();
     this.overlay = null;
@@ -129,8 +136,21 @@ export class OverlayService {
     if (!windowInfo?.size) {
       return null;
     }
-    const scale = windowInfo.screen?.scaleFactor || screen.getPrimaryDisplay().scaleFactor || 1;
+    const scale = windowInfo.screen?.scaleFactor || this.displayScaleFor(windowInfo) || 1;
     return { width: Math.round(windowInfo.size.width), height: Math.round(windowInfo.size.height), scale };
+  }
+
+  private displayScaleFor(windowInfo: GameWindow): number {
+    try {
+      const bounds = windowInfo.bounds;
+      if (bounds && bounds.width > 0 && bounds.height > 0) {
+        const dip = process.platform === 'win32' ? screen.screenToDipRect(null, bounds) : bounds;
+        return screen.getDisplayMatching(dip).scaleFactor;
+      }
+    } catch (error) {
+      console.error('Could not find the display of the game window', error);
+    }
+    return screen.getPrimaryDisplay().scaleFactor;
   }
 
   private async sync(): Promise<void> {

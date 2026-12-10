@@ -324,6 +324,7 @@ export const en = {
   'changelog.v1_3_0.goldJungle': "The Jungle preset now includes the gold reminder.",
   'changelog.v1_3_0.hotkeysOff': "Hotkeys are off by default on new installs, so Spark never takes over your keys. Turn them on in the Hotkeys page.",
   'changelog.v1_3_0.calloutsLayout': "Callouts page: setting groups fill both columns without empty gaps, and each preset description fits on one line.",
+  'changelog.v1_3_0.displayScaling': "Spark fits every resolution and Windows scaling: the window remembers its size and position, comes back on screen if a monitor is unplugged and centers its pages on wide screens, and the in-game box keeps a readable size and its place when the resolution changes.",
   'changelog.v1_2_0.whatsNew': "New What's new page: see what changed in each version. After an update, a dot in the sidebar points you here.",
   'changelog.v1_2_0.volumeWrap': "The in-game volume percentage stays on one line.",
   'changelog.v1_2_0.mergedCallouts': "Callouts that arrive together are combined: both scuttles or both buffs are announced in one phrase, and three or more camps in one summary.",

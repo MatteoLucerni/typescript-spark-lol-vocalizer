@@ -326,6 +326,7 @@ export const ko: Messages = {
   'changelog.v1_3_0.goldJungle': "정글 프리셋에 이제 골드 알림이 포함됩니다.",
   'changelog.v1_3_0.hotkeysOff': "새로 설치하면 단축키가 기본적으로 꺼져 있어 Spark가 키를 차지하지 않습니다. 단축키 페이지에서 켜세요.",
   'changelog.v1_3_0.calloutsLayout': "알림 페이지: 설정 그룹이 빈 공간 없이 두 열을 채우고, 각 프리셋 설명이 한 줄에 표시됩니다.",
+  'changelog.v1_3_0.displayScaling': "Spark가 모든 해상도와 Windows 배율에 맞춰집니다. 창이 크기와 위치를 기억하고, 모니터를 분리하면 화면 안으로 돌아오며, 넓은 화면에서는 페이지를 가운데에 둡니다. 게임 내 상자는 해상도가 바뀌어도 읽기 쉬운 크기와 위치를 유지합니다.",
   'changelog.v1_2_0.whatsNew': "새로운 기능 페이지 추가: 버전마다 무엇이 바뀌었는지 확인하세요. 업데이트 후에는 사이드바의 점이 이곳을 알려 줍니다.",
   'changelog.v1_2_0.volumeWrap': "게임 내 음량 퍼센트가 한 줄로 표시됩니다.",
   'changelog.v1_2_0.mergedCallouts': "동시에 들어온 알림을 하나로 합칩니다. 바위게 두 마리나 버프 두 개는 한 문장으로, 정글 캠프 세 개 이상은 요약 하나로 알려 줍니다.",

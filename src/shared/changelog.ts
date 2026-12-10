@@ -25,6 +25,7 @@ export const kChangelog: readonly ChangelogRelease[] = [
       { kind: 'improved', text: 'changelog.v1_3_0.goldJungle' },
       { kind: 'improved', text: 'changelog.v1_3_0.hotkeysOff' },
       { kind: 'improved', text: 'changelog.v1_3_0.calloutsLayout' },
+      { kind: 'improved', text: 'changelog.v1_3_0.displayScaling' },
     ],
   },
   {

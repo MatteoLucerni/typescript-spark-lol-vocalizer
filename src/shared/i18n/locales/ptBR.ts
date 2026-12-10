@@ -326,6 +326,7 @@ export const ptBR: Messages = {
   'changelog.v1_3_0.goldJungle': "O preset Selva agora inclui o aviso de ouro.",
   'changelog.v1_3_0.hotkeysOff': "Os atalhos vêm desativados por padrão em novas instalações, para o Spark nunca ocupar suas teclas. Ative-os na página Atalhos.",
   'changelog.v1_3_0.calloutsLayout': "Página Alertas: os grupos de configurações preenchem as duas colunas sem espaços vazios, e a descrição de cada preset cabe em uma linha.",
+  'changelog.v1_3_0.displayScaling': "O Spark se adapta a qualquer resolução e escala do Windows: a janela lembra tamanho e posição, volta para a tela se um monitor for desconectado e centraliza as páginas em telas largas, e a caixa no jogo mantém um tamanho legível e o seu lugar quando a resolução muda.",
   'changelog.v1_2_0.whatsNew': "Nova página Novidades: veja o que mudou em cada versão. Depois de uma atualização, um ponto na barra lateral traz você até aqui.",
   'changelog.v1_2_0.volumeWrap': "A porcentagem do volume na partida fica em uma linha só.",
   'changelog.v1_2_0.mergedCallouts': "Alertas que chegam juntos são combinados: os dois caranguejos ou os dois buffs em uma só frase, e três ou mais acampamentos em um resumo.",

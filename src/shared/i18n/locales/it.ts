@@ -326,6 +326,7 @@ export const it: Messages = {
   'changelog.v1_3_0.goldJungle': "Il preset Jungle ora include l'avviso dell'oro.",
   'changelog.v1_3_0.hotkeysOff': "I tasti rapidi sono disattivati di default nelle nuove installazioni, così Spark non occupa mai i tuoi tasti. Attivali nella pagina Tasti rapidi.",
   'changelog.v1_3_0.calloutsLayout': "Pagina Avvisi: i gruppi di impostazioni riempiono le due colonne senza spazi vuoti e la descrizione di ogni preset sta su una riga.",
+  'changelog.v1_3_0.displayScaling': "Spark si adatta a ogni risoluzione e ridimensionamento di Windows: la finestra ricorda dimensione e posizione, torna sullo schermo se scolleghi un monitor e centra le pagine sugli schermi larghi, e il box in game mantiene una dimensione leggibile e il suo posto quando cambi risoluzione.",
   'changelog.v1_2_0.whatsNew': "Nuova pagina Novità: scopri cosa cambia in ogni versione. Dopo un aggiornamento, un pallino nella barra laterale ti porta qui.",
   'changelog.v1_2_0.volumeWrap': "La percentuale del volume in partita resta su una riga.",
   'changelog.v1_2_0.mergedCallouts': "I callout che arrivano insieme vengono uniti: entrambi i granchi o entrambi i buff in un'unica frase, e tre o più campi in un solo riepilogo.",

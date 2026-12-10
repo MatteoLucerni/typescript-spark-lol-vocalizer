@@ -326,6 +326,7 @@ export const es: Messages = {
   'changelog.v1_3_0.goldJungle': "El preset Jungla ahora incluye el aviso de oro.",
   'changelog.v1_3_0.hotkeysOff': "Los atajos vienen desactivados por defecto en las instalaciones nuevas, para que Spark nunca ocupe tus teclas. Actívalos en la página Atajos de teclado.",
   'changelog.v1_3_0.calloutsLayout': "Página Avisos: los grupos de ajustes llenan las dos columnas sin huecos vacíos y la descripción de cada preset cabe en una línea.",
+  'changelog.v1_3_0.displayScaling': "Spark se adapta a cualquier resolución y escala de Windows: la ventana recuerda su tamaño y posición, vuelve a la pantalla si desconectas un monitor y centra las páginas en pantallas anchas, y el cuadro en partida mantiene un tamaño legible y su sitio al cambiar la resolución.",
   'changelog.v1_2_0.whatsNew': "Nueva página de Novedades: mira qué cambió en cada versión. Tras una actualización, un punto en la barra lateral te trae aquí.",
   'changelog.v1_2_0.volumeWrap': "El porcentaje de volumen en la partida se mantiene en una sola línea.",
   'changelog.v1_2_0.mergedCallouts': "Los avisos que llegan a la vez se combinan: los dos cangrejos o los dos buffs en una sola frase, y tres o más campamentos en un resumen.",
