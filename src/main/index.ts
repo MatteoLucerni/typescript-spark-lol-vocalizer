@@ -1,4 +1,5 @@
 import { BrowserWindow, IpcMainEvent, Menu, Tray, app, ipcMain, screen, shell } from 'electron';
+import { promises as fs, readFileSync } from 'fs';
 import path from 'path';
 import type { Bounds, HotkeyKeys, ProcessState } from '../shared/bridge';
 import { WindowName, kWindowNames } from '../shared/constants';
@@ -11,6 +12,7 @@ import { OverlayService } from './OverlayService';
 import { ProcessMonitor } from './ProcessMonitor';
 import { appUrl, handleAppProtocol, isAppUrl, registerSchemePrivileges } from './protocol';
 import { SettingsFile } from './settingsFile';
+import { Rect, WindowState, fitSize, initialBounds, keepOnScreen, parseWindowState } from './windowFit';
 import { ScaledRect, isWsl, readWestonScales, scaleForBounds } from './wslDisplays';
 
 const kRoot = __dirname;
@@ -22,6 +24,8 @@ const kDesktopSize = { width: 1100, height: 700 };
 const kDesktopMinSize = { width: 720, height: 560 };
 const kWslScaling = isWsl();
 const kWslScalesMaxAgeMs = 2000;
+const kWindowStateSaveDelayMs = 500;
+const kWindowStateFile = path.join(app.getPath('userData'), 'window-state.json');
 
 const windows: Record<WindowName, BrowserWindow | null> = {
   background: null,
@@ -36,6 +40,7 @@ let desktopSizeScale = 1;
 let wslScalesCache: ScaledRect[] = [];
 let wslScalesReadAt = 0;
 let scaleTimer: NodeJS.Timeout | undefined;
+let windowStateTimer: NodeJS.Timeout | undefined;
 
 function send(target: WindowName, channel: string, ...args: unknown[]): void {
   const window = windows[target];
@@ -139,6 +144,75 @@ async function logDesktopDisplay(display: Electron.Display): Promise<void> {
   console.log(`Desktop window on ${describeDisplay(display)}, bounds ${JSON.stringify(window.getBounds())}, page renders at ${String(pixelRatio)}`);
 }
 
+function workAreas(): Rect[] {
+  return screen.getAllDisplays().map(display => display.workArea);
+}
+
+function setBoundsExactly(window: BrowserWindow, bounds: Rect): void {
+  window.setBounds(bounds);
+  const applied = window.getBounds();
+  if (applied.width !== bounds.width || applied.height !== bounds.height) {
+    window.setBounds(bounds);
+  }
+}
+
+function applyMinimumSize(window: BrowserWindow, display: Electron.Display): void {
+  const minimum = fitSize(
+    { width: kDesktopMinSize.width * desktopSizeScale, height: kDesktopMinSize.height * desktopSizeScale },
+    display.workArea,
+  );
+  const [width, height] = window.getMinimumSize();
+  if (width !== minimum.width || height !== minimum.height) {
+    window.setMinimumSize(minimum.width, minimum.height);
+  }
+}
+
+function ensureDesktopOnScreen(): void {
+  const window = windows.desktop;
+  if (!window || window.isDestroyed() || window.isMinimized() || window.isMaximized() || window.isFullScreen()) {
+    return;
+  }
+  const bounds = window.getBounds();
+  const target = keepOnScreen(bounds, workAreas());
+  if (target.x !== bounds.x || target.y !== bounds.y || target.width !== bounds.width || target.height !== bounds.height) {
+    console.log(`Desktop window moved back on screen: ${JSON.stringify(bounds)} to ${JSON.stringify(target)}`);
+    setBoundsExactly(window, target);
+  }
+}
+
+function readWindowState(): WindowState | null {
+  try {
+    return parseWindowState(readFileSync(kWindowStateFile, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+function saveWindowState(): void {
+  clearTimeout(windowStateTimer);
+  const window = windows.desktop;
+  if (!window || window.isDestroyed() || window.isMinimized() || window.isFullScreen()) {
+    return;
+  }
+  const bounds = window.getNormalBounds();
+  const state: WindowState = {
+    x: bounds.x,
+    y: bounds.y,
+    width: Math.round(bounds.width / desktopSizeScale),
+    height: Math.round(bounds.height / desktopSizeScale),
+    maximized: window.isMaximized(),
+  };
+  const temporary = `${kWindowStateFile}.tmp`;
+  void fs.writeFile(temporary, JSON.stringify(state), 'utf8')
+    .then(() => fs.rename(temporary, kWindowStateFile))
+    .catch(error => console.error('Could not save the window position', error));
+}
+
+function scheduleWindowStateSave(): void {
+  clearTimeout(windowStateTimer);
+  windowStateTimer = setTimeout(saveWindowState, kWindowStateSaveDelayMs);
+}
+
 // Under WSL Chromium sizes the window in physical pixels, so the window is grown or shrunk by the
 // change in scale to keep the same room for its zoomed content, and kept inside the display.
 function fitDesktopToScale(window: BrowserWindow, display: Electron.Display, scale: number): void {
@@ -147,20 +221,11 @@ function fitDesktopToScale(window: BrowserWindow, display: Electron.Display, sca
   }
   const ratio = scale / desktopSizeScale;
   desktopSizeScale = scale;
-  window.setMinimumSize(Math.round(kDesktopMinSize.width * scale), Math.round(kDesktopMinSize.height * scale));
   if (window.isMaximized() || window.isFullScreen()) {
     return;
   }
-  const area = display.workArea;
   const bounds = window.getBounds();
-  const width = Math.min(Math.round(bounds.width * ratio), area.width);
-  const height = Math.min(Math.round(bounds.height * ratio), area.height);
-  window.setBounds({
-    x: Math.min(Math.max(bounds.x, area.x), area.x + area.width - width),
-    y: Math.min(Math.max(bounds.y, area.y), area.y + area.height - height),
-    width,
-    height,
-  });
+  setBoundsExactly(window, keepOnScreen({ ...bounds, width: Math.round(bounds.width * ratio), height: Math.round(bounds.height * ratio) }, [display.workArea]));
 }
 
 // Tells the desktop page the scale of the display it is on, so it can zoom its content when
@@ -179,6 +244,7 @@ function syncDesktopScale(resize = true): void {
   }
   if (resize) {
     fitDesktopToScale(window, display, scale);
+    applyMinimumSize(window, display);
   }
   if (scale !== desktopScale) {
     desktopScale = scale;
@@ -192,11 +258,21 @@ function scheduleScaleSync(): void {
   scaleTimer = setTimeout(syncDesktopScale, kScaleCheckDelayMs);
 }
 
+function onDisplaysChanged(): void {
+  scheduleScaleSync();
+  ensureDesktopOnScreen();
+  overlay.refreshArea();
+}
+
 function createDesktop(): void {
+  const saved = readWindowState();
+  const primary = screen.getPrimaryDisplay();
+  const bounds = initialBounds(saved, kDesktopSize, workAreas(), primary.workArea);
+  const minimum = fitSize(kDesktopMinSize, screen.getDisplayMatching(bounds).workArea);
   const window = secure(new BrowserWindow({
-    ...kDesktopSize,
-    minWidth: kDesktopMinSize.width,
-    minHeight: kDesktopMinSize.height,
+    ...bounds,
+    minWidth: minimum.width,
+    minHeight: minimum.height,
     show: false,
     frame: false,
     title: 'Spark',
@@ -207,11 +283,25 @@ function createDesktop(): void {
   windows.desktop = window;
   window.once('ready-to-show', () => {
     syncDesktopScale();
+    ensureDesktopOnScreen();
+    if (saved?.maximized) {
+      window.maximize();
+    }
     window.show();
   });
-  window.on('move', scheduleScaleSync);
-  window.on('resize', scheduleScaleSync);
+  window.on('move', () => {
+    scheduleScaleSync();
+    scheduleWindowStateSave();
+  });
+  window.on('resize', () => {
+    scheduleScaleSync();
+    scheduleWindowStateSave();
+  });
+  window.on('maximize', scheduleWindowStateSave);
+  window.on('unmaximize', scheduleWindowStateSave);
+  window.on('restore', ensureDesktopOnScreen);
   window.on('close', event => {
+    saveWindowState();
     if (!quitting) {
       event.preventDefault();
       app.quit();
@@ -231,6 +321,7 @@ function showDesktop(): void {
   if (window.isMinimized()) {
     window.restore();
   }
+  ensureDesktopOnScreen();
   window.show();
   window.focus();
 }
@@ -243,6 +334,7 @@ function revealDesktop(): void {
   if (window.isMinimized()) {
     window.restore();
   } else if (!window.isVisible()) {
+    ensureDesktopOnScreen();
     window.showInactive();
   }
 }
@@ -396,9 +488,9 @@ if (!app.requestSingleInstanceLock()) {
     createBackground();
     createDesktop();
     logDisplays();
-    screen.on('display-metrics-changed', scheduleScaleSync);
-    screen.on('display-added', scheduleScaleSync);
-    screen.on('display-removed', scheduleScaleSync);
+    screen.on('display-metrics-changed', onDisplaysChanged);
+    screen.on('display-added', onDisplaysChanged);
+    screen.on('display-removed', onDisplaysChanged);
     createTray();
     processes.start();
   });

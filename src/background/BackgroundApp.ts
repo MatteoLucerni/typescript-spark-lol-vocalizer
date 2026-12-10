@@ -5,6 +5,7 @@ import { kHotkeys, kWindowNames, WindowName } from '../shared/constants';
 import { IncomingMessage, onMessage, sendMessage } from '../shared/messages';
 import { LanguageController } from '../shared/i18n/LanguageController';
 import type { SparkSettings } from '../shared/settings';
+import { isRole } from '../shared/roles';
 import { kQuietedLateSubjects, isQuietedLate } from './match/lateGame';
 import { MatchTracker } from './match/MatchTracker';
 import { ReminderTracker, acknowledgeActive, kReminderSpecs, reminderVoice } from './match/reminders';
@@ -212,6 +213,10 @@ export class BackgroundApp {
         break;
       case 'mute_toggle':
         this.toggleMute();
+        break;
+      case 'role_override':
+        this.match.setRoleOverride(isRole(message.content.role) ? message.content.role : null);
+        this.broadcastTimers();
         break;
       case 'client_status_request':
         sendMessage(message.content.from, 'client_status', { leagueClient: this.launcher.isClientRunning });

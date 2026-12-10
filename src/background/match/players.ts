@@ -1,4 +1,5 @@
 import type { Team } from '../../shared/messages';
+import type { Role } from '../../shared/roles';
 
 export interface SummonerSpellInfo {
   displayName?: string;
@@ -83,4 +84,15 @@ export type LanePosition = 'TOP' | 'MIDDLE' | 'BOTTOM' | 'UTILITY';
 export function lanePositionOf(player: PlayerInfo | null | undefined): LanePosition | null {
   const position = (player?.position ?? '').toUpperCase();
   return position === 'TOP' || position === 'MIDDLE' || position === 'BOTTOM' || position === 'UTILITY' ? position : null;
+}
+
+export function roleOf(player: PlayerInfo | null | undefined): Role | null {
+  if (!player) {
+    return null;
+  }
+  return isJungler(player) ? 'JUNGLE' : lanePositionOf(player);
+}
+
+export function laneOfRole(role: Role | null): LanePosition | null {
+  return role === 'TOP' || role === 'MIDDLE' || role === 'BOTTOM' || role === 'UTILITY' ? role : null;
 }
