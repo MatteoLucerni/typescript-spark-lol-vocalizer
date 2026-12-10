@@ -24,6 +24,8 @@ export const kIpc = {
   lcuRequest: 'spark:lcu-request',
   overlayArea: 'spark:overlay-area',
   overlayAreaChanged: 'spark:overlay-area-changed',
+  displayScale: 'spark:display-scale',
+  displayScaleChanged: 'spark:display-scale-changed',
   hotkeys: 'spark:hotkeys',
   assignHotkey: 'spark:assign-hotkey',
   unassignHotkey: 'spark:unassign-hotkey',
