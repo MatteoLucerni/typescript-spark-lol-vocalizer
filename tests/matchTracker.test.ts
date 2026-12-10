@@ -154,7 +154,9 @@ describe('MatchTracker full match', () => {
       gold: 1559,
       muted: true,
       eventsAvailable: true,
-  synced: true,
+      synced: true,
+      detectedRole: null,
+      roleOverride: null,
     });
     expect(tracker.snapshot(false, false).eventsAvailable).toBe(false);
   });

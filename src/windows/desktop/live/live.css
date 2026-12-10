@@ -256,6 +256,118 @@ body.is-live .layout {
   width: 300px;
 }
 
+.role-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.role-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.role-head .overline {
+  margin: 0;
+}
+
+.role-status {
+  color: var(--color-text-medium);
+}
+
+.role-picker {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.role-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--space-2);
+  font-weight: 600;
+  color: var(--color-text-medium);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-medium);
+  cursor: pointer;
+}
+
+.role-option:hover {
+  color: var(--color-text-high);
+  border-color: var(--color-text-medium);
+}
+
+.role-option:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.role-option:has(input:checked) {
+  color: var(--color-text-strong);
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+}
+
+.role-option[data-detected='true']::after {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  content: '';
+  background: var(--color-success);
+  border-radius: 50%;
+}
+
+.role-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  opacity: 0.75;
+}
+
+.role-option:has(input:checked) .role-icon {
+  opacity: 1;
+}
+
+.role-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.role-hint {
+  margin: 0;
+}
+
+.role-reset {
+  align-self: flex-start;
+  min-height: 24px;
+  padding: 0;
+  font-weight: 500;
+  color: var(--color-accent);
+  background: transparent;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.role-reset[hidden] {
+  display: none;
+}
+
 .drawer {
   display: flex;
   flex-direction: column;
@@ -375,6 +487,17 @@ body.is-live .layout {
   .is-live #sideChip,
   .is-live #muteText {
     display: none !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .role-option {
+    flex-direction: column;
+    gap: var(--space-1);
+    min-height: 56px;
+    padding: var(--space-2) var(--space-1);
+    font-size: var(--font-size-caption);
+    text-align: center;
   }
 }
 

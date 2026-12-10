@@ -41,6 +41,7 @@ ${table(['Callout', 'Group', 'When it plays'], allCalloutsEn.map(c => [`"${c.tex
 </ul>
 <h2>Callouts for laners</h2>
 <p>Laners get calls for the things that change a lane but are easy to miss while you last-hit: the enemy jungler or your lane opponent dying, your own jungler dying, a turret or inhibitor falling, the usual first gank window, a CS check against your own target and your ultimate coming back. They only use what the game already shows you, such as the kill feed, the scoreboard and your own stats. Spark never tracks enemy cooldowns, never tells you about enemy power spikes and never tells you what to do.</p>
+<p>Spark reads your role from the game. If you end up in a different lane, pick your real role in the Live Timers window: the lane opponent, your lane's turrets and the gank window follow your choice until the match ends.</p>
 <p>You can also save your own mix as a preset, and every change applies at once, in game too.</p>
 <h2>Callouts that wait for the fight to end</h2>
 <p>A cannon wave call is useful in lane and noise in a teamfight. While you are dealing damage to champions or getting kills and assists, Spark holds the minor calls (waves, buffs, Scuttle, gold) and plays them when the fight is over. Objective calls always play right away. A held call never waits longer than 25 seconds. If several camps came back during the fight, Spark says it in one summary and shows each camp on screen.</p>
