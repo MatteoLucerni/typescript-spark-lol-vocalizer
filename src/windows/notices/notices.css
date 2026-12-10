@@ -16,7 +16,14 @@ body.notices {
 }
 
 .overlay.is-above {
+  top: auto;
+  bottom: 8px;
   flex-direction: column-reverse;
+}
+
+.overlay.is-right {
+  left: auto;
+  right: 8px;
 }
 
 .overlay.is-right,
