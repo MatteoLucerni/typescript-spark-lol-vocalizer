@@ -26,6 +26,7 @@ import { startI18n } from '../common/i18n';
 
 const kTickMs = 250;
 const kFadeMs = 150;
+const kRevealFallbackMs = 120;
 const kArrowStep = 8;
 const kArrowStepLarge = 32;
 const kRemindPulseMs = 1200;
@@ -137,7 +138,10 @@ class NoticesWindow {
 
   private get framePadding(): Point {
     const rect = this.overlay.getBoundingClientRect();
-    return { x: rect.left, y: rect.top };
+    return {
+      x: this.right ? window.innerWidth - rect.right : rect.left,
+      y: this.above ? window.innerHeight - rect.bottom : rect.top,
+    };
   }
 
   private applySettings(settings: SparkSettings): void {
@@ -256,7 +260,7 @@ class NoticesWindow {
       button.addEventListener('click', () => this.acknowledge(item.id));
       this.pendingList.append(element);
       this.pendingElements.set(item.id, element);
-      requestAnimationFrame(() => element.classList.remove('is-entering'));
+      this.reveal(element);
       changed = true;
     }
     this.relocalizePending();
@@ -299,6 +303,21 @@ class NoticesWindow {
     void element.offsetWidth;
     element.classList.add('is-reminding');
     window.setTimeout(() => element.classList.remove('is-reminding'), kRemindPulseMs);
+  }
+
+  private reveal(element: HTMLElement): void {
+    let revealed = false;
+    const show = (): void => {
+      if (revealed) {
+        return;
+      }
+      revealed = true;
+      window.clearTimeout(fallback);
+      window.removeEventListener('resize', show);
+      requestAnimationFrame(() => requestAnimationFrame(() => element.classList.remove('is-entering')));
+    };
+    const fallback = window.setTimeout(show, kRevealFallbackMs);
+    window.addEventListener('resize', show);
   }
 
   private leave(element: HTMLElement): void {
@@ -347,8 +366,7 @@ class NoticesWindow {
         element.innerHTML = `<span class="notice-icon">${svgIcon(kCategoryIcons[category])}</span><span class="notice-text"></span>`;
         this.stack.append(element);
         this.elements.set(item.id, element);
-        const entering = element;
-        requestAnimationFrame(() => entering.classList.remove('is-entering'));
+        this.reveal(element);
         added = true;
       }
       const text = element.querySelector('.notice-text');
