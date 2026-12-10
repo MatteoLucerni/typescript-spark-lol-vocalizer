@@ -12,6 +12,9 @@ export const kAlerts = {
   enemyBlueSpawn: { filename: 'enemy-blue-spawn.mp3', text: 'Enemy blue buff spawned' },
   scuttleBotSpawn: { filename: 'scuttle-bot-spawn.mp3', text: 'Bot scuttle spawned' },
   scuttleTopSpawn: { filename: 'scuttle-top-spawn.mp3', text: 'Top scuttle spawned' },
+  scuttleBothSpawn: { text: 'Both scuttles spawned' },
+  buffsSpawn: { text: 'Your buffs spawned' },
+  enemyBuffsSpawn: { text: 'Enemy buffs spawned' },
   dragonSpawn: { filename: 'dragon.mp3', text: 'Dragon spawned' },
   dragonSlain: { filename: 'dragon-slain.mp3', text: 'Dragon slain' },
   dragonOneMinute: { filename: 'one-min-drake.mp3', text: 'Dragon in one minute' },
@@ -25,6 +28,8 @@ export const kAlerts = {
   blueStillUp: { text: 'Blue buff still up' },
   scuttleBotStillUp: { text: 'Bot scuttle still up' },
   scuttleTopStillUp: { text: 'Top scuttle still up' },
+  scuttleBothStillUp: { text: 'Both scuttles still up' },
+  buffsStillUp: { text: 'Your buffs still up' },
   dragonStillUp: { text: 'Dragon still up' },
   baronStillUp: { text: 'Baron still up' },
   riftHeraldStillUp: { text: 'Rift Herald still up' },
@@ -37,3 +42,24 @@ export const kAlerts = {
 } satisfies Record<string, AlertSound>;
 
 export type AlertKey = keyof typeof kAlerts;
+
+export interface MergedAlert {
+  parts: readonly [AlertKey, AlertKey];
+  merged: AlertKey;
+}
+
+export const kMergedAlerts: readonly MergedAlert[] = [
+  { parts: ['scuttleTopSpawn', 'scuttleBotSpawn'], merged: 'scuttleBothSpawn' },
+  { parts: ['redSpawn', 'blueSpawn'], merged: 'buffsSpawn' },
+  { parts: ['enemyRedSpawn', 'enemyBlueSpawn'], merged: 'enemyBuffsSpawn' },
+  { parts: ['scuttleTopStillUp', 'scuttleBotStillUp'], merged: 'scuttleBothStillUp' },
+  { parts: ['redStillUp', 'blueStillUp'], merged: 'buffsStillUp' },
+];
+
+export function mergedAlertFor(alert: AlertKey): MergedAlert | undefined {
+  return kMergedAlerts.find(entry => entry.parts.includes(alert));
+}
+
+export function mergedParts(alert: AlertKey): readonly AlertKey[] | undefined {
+  return kMergedAlerts.find(entry => entry.merged === alert)?.parts;
+}
