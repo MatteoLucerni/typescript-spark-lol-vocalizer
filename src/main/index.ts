@@ -11,12 +11,17 @@ import { OverlayService } from './OverlayService';
 import { ProcessMonitor } from './ProcessMonitor';
 import { appUrl, handleAppProtocol, isAppUrl, registerSchemePrivileges } from './protocol';
 import { SettingsFile } from './settingsFile';
+import { ScaledRect, isWsl, readWestonScales, scaleForBounds } from './wslDisplays';
 
 const kRoot = __dirname;
 const kPreload = path.join(kRoot, 'preload.js');
 const kIcon = path.join(kRoot, 'icons', 'spark.ico');
 const kBackgroundColor = '#121212';
-const kScaleCheckDelayMs = 150;
+const kScaleCheckDelayMs = 300;
+const kDesktopSize = { width: 1100, height: 700 };
+const kDesktopMinSize = { width: 720, height: 560 };
+const kWslScaling = isWsl();
+const kWslScalesMaxAgeMs = 2000;
 
 const windows: Record<WindowName, BrowserWindow | null> = {
   background: null,
@@ -27,6 +32,9 @@ let tray: Tray | null = null;
 let quitting = false;
 let desktopScale = 0;
 let desktopDisplayId = -1;
+let desktopSizeScale = 1;
+let wslScalesCache: ScaledRect[] = [];
+let wslScalesReadAt = 0;
 let scaleTimer: NodeJS.Timeout | undefined;
 
 function send(target: WindowName, channel: string, ...args: unknown[]): void {
@@ -98,19 +106,28 @@ function desktopDisplay(): Electron.Display {
   return window && !window.isDestroyed() ? screen.getDisplayMatching(window.getBounds()) : screen.getPrimaryDisplay();
 }
 
-function desktopDisplayScale(): number {
-  return desktopDisplay().scaleFactor || 1;
+// Electron reports the right scale on Windows. Under WSL every display reports 1, so the real
+// Windows scaling comes from WSLg's log instead.
+function wslScales(): ScaledRect[] {
+  const now = Date.now();
+  if (now - wslScalesReadAt > kWslScalesMaxAgeMs) {
+    wslScalesCache = readWestonScales();
+    wslScalesReadAt = now;
+  }
+  return wslScalesCache;
+}
+
+function displayScale(display: Electron.Display): number {
+  return (kWslScaling ? scaleForBounds(wslScales(), display.bounds) : null) ?? (display.scaleFactor || 1);
 }
 
 function describeDisplay(display: Electron.Display): string {
-  return `display ${display.id} at ${display.bounds.x},${display.bounds.y} size ${display.size.width}x${display.size.height} scale ${display.scaleFactor}`;
+  return `display ${display.id} at ${display.bounds.x},${display.bounds.y} size ${display.size.width}x${display.size.height} scale ${display.scaleFactor}`
+    + (kWslScaling ? ` (Windows scale ${displayScale(display)})` : '');
 }
 
 function logDisplays(): void {
-  const switches = ['force-device-scale-factor', 'high-dpi-support']
-    .map(name => `${name}=${app.commandLine.hasSwitch(name) ? app.commandLine.getSwitchValue(name) || 'on' : 'off'}`)
-    .join(', ');
-  console.log(`Displays: ${screen.getAllDisplays().map(describeDisplay).join('; ')} (${switches})`);
+  console.log(`Displays: ${screen.getAllDisplays().map(describeDisplay).join('; ')}${kWslScaling ? ', running under WSL' : ''}`);
 }
 
 async function logDesktopDisplay(display: Electron.Display): Promise<void> {
@@ -122,15 +139,47 @@ async function logDesktopDisplay(display: Electron.Display): Promise<void> {
   console.log(`Desktop window on ${describeDisplay(display)}, bounds ${JSON.stringify(window.getBounds())}, page renders at ${String(pixelRatio)}`);
 }
 
-// Tells the desktop page the scale of the display it is on, so it can correct its zoom when
-// Chromium does not pick up a move to a display with different Windows scaling.
-function syncDesktopScale(): void {
+// Under WSL Chromium sizes the window in physical pixels, so the window is grown or shrunk by the
+// change in scale to keep the same room for its zoomed content, and kept inside the display.
+function fitDesktopToScale(window: BrowserWindow, display: Electron.Display, scale: number): void {
+  if (!kWslScaling || scale === desktopSizeScale) {
+    return;
+  }
+  const ratio = scale / desktopSizeScale;
+  desktopSizeScale = scale;
+  window.setMinimumSize(Math.round(kDesktopMinSize.width * scale), Math.round(kDesktopMinSize.height * scale));
+  if (window.isMaximized() || window.isFullScreen()) {
+    return;
+  }
+  const area = display.workArea;
+  const bounds = window.getBounds();
+  const width = Math.min(Math.round(bounds.width * ratio), area.width);
+  const height = Math.min(Math.round(bounds.height * ratio), area.height);
+  window.setBounds({
+    x: Math.min(Math.max(bounds.x, area.x), area.x + area.width - width),
+    y: Math.min(Math.max(bounds.y, area.y), area.y + area.height - height),
+    width,
+    height,
+  });
+}
+
+// Tells the desktop page the scale of the display it is on, so it can zoom its content when
+// Chromium does not render at that scale itself. Resizing the window is left for when it has
+// stopped moving, so it never fights a drag in progress.
+function syncDesktopScale(resize = true): void {
+  const window = windows.desktop;
+  if (!window || window.isDestroyed()) {
+    return;
+  }
   const display = desktopDisplay();
+  const scale = displayScale(display);
   if (display.id !== desktopDisplayId) {
     desktopDisplayId = display.id;
     void logDesktopDisplay(display);
   }
-  const scale = display.scaleFactor || 1;
+  if (resize) {
+    fitDesktopToScale(window, display, scale);
+  }
   if (scale !== desktopScale) {
     desktopScale = scale;
     send(kWindowNames.desktop, kIpc.displayScaleChanged, scale);
@@ -138,16 +187,16 @@ function syncDesktopScale(): void {
 }
 
 function scheduleScaleSync(): void {
+  syncDesktopScale(false);
   clearTimeout(scaleTimer);
   scaleTimer = setTimeout(syncDesktopScale, kScaleCheckDelayMs);
 }
 
 function createDesktop(): void {
   const window = secure(new BrowserWindow({
-    width: 1100,
-    height: 700,
-    minWidth: 720,
-    minHeight: 560,
+    ...kDesktopSize,
+    minWidth: kDesktopMinSize.width,
+    minHeight: kDesktopMinSize.height,
     show: false,
     frame: false,
     title: 'Spark',
@@ -156,7 +205,10 @@ function createDesktop(): void {
     webPreferences: webPreferences(),
   }));
   windows.desktop = window;
-  window.once('ready-to-show', () => window.show());
+  window.once('ready-to-show', () => {
+    syncDesktopScale();
+    window.show();
+  });
   window.on('move', scheduleScaleSync);
   window.on('resize', scheduleScaleSync);
   window.on('close', event => {
@@ -309,8 +361,8 @@ function registerIpc(): void {
   });
   ipcMain.handle(kIpc.overlayArea, () => overlay.area());
   ipcMain.handle(kIpc.displayScale, () => {
-    desktopScale = desktopDisplayScale();
-    return desktopScale;
+    syncDesktopScale();
+    return desktopScale || 1;
   });
   ipcMain.handle(kIpc.hotkeys, () => hotkeys.snapshot());
   ipcMain.handle(kIpc.assignHotkey, (_event, name: unknown, keys: HotkeyKeys) => (typeof name === 'string' ? hotkeys.assign(name, keys) : 'invalid'));
