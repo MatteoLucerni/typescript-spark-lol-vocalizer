@@ -155,6 +155,20 @@ label.panel-label {
   align-items: start;
 }
 
+.callouts-grid {
+  column-count: 2;
+  column-gap: var(--space-4);
+}
+
+.callouts-grid > .callout-group {
+  break-inside: avoid;
+  margin-bottom: var(--space-4);
+}
+
+.callouts-grid > .callout-group:last-child {
+  margin-bottom: 0;
+}
+
 .summary {
   display: flex;
   flex-direction: column;
@@ -365,6 +379,10 @@ label.panel-label {
 
   .grid-2 {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .callouts-grid {
+    column-count: 1;
   }
 
   .content {
