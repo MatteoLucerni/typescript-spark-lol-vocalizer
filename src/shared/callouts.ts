@@ -32,6 +32,7 @@ export const kCalloutNotices: Readonly<Record<AlertKey, CalloutNoticeSpec | null
   scuttleBothSpawn: { textKey: 'notice.scuttleBoth', priority: 2, category: 'scuttle', mergeKey: 'scuttle', mergedTextKey: 'notice.scuttleBoth' },
   buffsSpawn: { textKey: 'notice.buffsBoth', priority: 2, category: 'jungle' },
   enemyBuffsSpawn: { textKey: 'notice.enemyBuffsBoth', priority: 2, category: 'jungle' },
+  campsSpawn: null,
   dragonSpawn: { textKey: 'notice.dragonSpawn', priority: 3, category: 'objective' },
   dragonSlain: { textKey: 'notice.dragonSlain', priority: 3, category: 'objective' },
   dragonOneMinute: { textKey: 'notice.dragonOneMinute', priority: 3, category: 'objective' },

@@ -1,4 +1,4 @@
-import { AlertKey, kAlerts, mergedAlertFor, mergedParts } from '../../shared/alerts';
+import { AlertKey, kAlerts, kCampSpawnAlerts, kCampSummaryMinimum, kMergedAlerts, mergedAlertFor, mergedParts } from '../../shared/alerts';
 import { CalloutNotice, noticeFor } from '../../shared/callouts';
 import { kWindowNames } from '../../shared/constants';
 import { sendMessage } from '../../shared/messages';
@@ -29,6 +29,13 @@ export class AlertDispatcher {
   }
 
   public play(alerts: AlertKey[]): void {
+    const waitingCamps = kCampSpawnAlerts.filter(alert => this.waiting.has(alert));
+    const camps = [...new Set([...waitingCamps, ...alerts.filter(alert => kCampSpawnAlerts.includes(alert))])];
+    if (camps.length >= kCampSummaryMinimum) {
+      waitingCamps.forEach(alert => this.cancel(alert));
+      this.summarize(camps);
+      alerts = alerts.filter(alert => !kCampSpawnAlerts.includes(alert));
+    }
     for (const alert of alerts) {
       const group = mergedAlertFor(alert);
       if (!group) {
@@ -59,23 +66,44 @@ export class AlertDispatcher {
     this.waiting.delete(alert);
   }
 
+  private summarize(camps: AlertKey[]): void {
+    if (this.mutedValue) {
+      return;
+    }
+    const settings = this.getSettings();
+    this.announce('campsSpawn', settings, true);
+    const merged = kMergedAlerts.filter(entry => entry.parts.every(part => camps.includes(part)));
+    const single = camps.filter(alert => !merged.some(entry => entry.parts.includes(alert)));
+    for (const alert of [...merged.map(entry => entry.merged), ...single]) {
+      const notice = this.announce(alert, settings, false);
+      if (notice) {
+        this.showNotice(alert, notice, settings);
+      }
+    }
+  }
+
   private send(alert: AlertKey, force: boolean): void {
     if (this.mutedValue && !force) {
       return;
     }
     const settings = this.getSettings();
+    const notice = this.announce(alert, settings, true);
+    if (notice) {
+      this.showNotice(alert, notice, settings);
+    }
+  }
+
+  private announce(alert: AlertKey, settings: SparkSettings, voice: boolean): CalloutNotice | null {
     const notice = noticeFor(alert, settings);
     console.log(`Alert: ${alert}`);
     sendMessage(kWindowNames.desktop, 'callout', {
       key: alert,
       sound: kAlerts[alert],
       notice,
-      voice: settings.voiceOutput || !settings.notices,
+      voice: voice && (settings.voiceOutput || !settings.notices),
       clock: this.getClock(),
     });
-    if (notice) {
-      this.showNotice(alert, notice, settings);
-    }
+    return notice;
   }
 
   private showNotice(alert: AlertKey, notice: CalloutNotice, settings: SparkSettings): void {

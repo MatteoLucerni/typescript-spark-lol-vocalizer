@@ -15,6 +15,7 @@ export const kAlerts = {
   scuttleBothSpawn: { text: 'Both scuttles spawned' },
   buffsSpawn: { text: 'Your buffs spawned' },
   enemyBuffsSpawn: { text: 'Enemy buffs spawned' },
+  campsSpawn: { text: 'Several camps spawned' },
   dragonSpawn: { filename: 'dragon.mp3', text: 'Dragon spawned' },
   dragonSlain: { filename: 'dragon-slain.mp3', text: 'Dragon slain' },
   dragonOneMinute: { filename: 'one-min-drake.mp3', text: 'Dragon in one minute' },
@@ -63,3 +64,7 @@ export function mergedAlertFor(alert: AlertKey): MergedAlert | undefined {
 export function mergedParts(alert: AlertKey): readonly AlertKey[] | undefined {
   return kMergedAlerts.find(entry => entry.merged === alert)?.parts;
 }
+
+export const kCampSpawnAlerts: readonly AlertKey[] = ['redSpawn', 'blueSpawn', 'enemyRedSpawn', 'enemyBlueSpawn', 'scuttleTopSpawn', 'scuttleBotSpawn'];
+
+export const kCampSummaryMinimum = 3;

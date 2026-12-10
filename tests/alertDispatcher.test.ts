@@ -5,13 +5,14 @@ import { kAlerts, kMergedAlerts, mergedAlertFor, mergedParts } from '../src/shar
 import { kCalloutNotices } from '../src/shared/callouts';
 import { kDefaultSettings, SparkSettings } from '../src/shared/settings';
 
-const sent: { target: string; id: string; content: { key?: AlertKey; text?: string } }[] = [];
+const sent: { target: string; id: string; content: { key?: AlertKey; text?: string; voice?: boolean } }[] = [];
 
 vi.mock('../src/shared/messages', () => ({
-  sendMessage: (target: string, id: string, content: { key?: AlertKey; text?: string }) => sent.push({ target, id, content }),
+  sendMessage: (target: string, id: string, content: { key?: AlertKey; text?: string; voice?: boolean }) => sent.push({ target, id, content }),
 }));
 
 const callouts = (): AlertKey[] => sent.filter(item => item.id === 'callout').map(item => item.content.key as AlertKey);
+const spoken = (): AlertKey[] => sent.filter(item => item.id === 'callout' && item.content.voice).map(item => item.content.key as AlertKey);
 const notices = (): string[] => sent.filter(item => item.id === 'show_notice').map(item => item.content.text as string);
 
 function dispatcher(settings: Partial<SparkSettings> = {}, keep: (alert: AlertKey) => boolean = () => false) {
@@ -147,5 +148,34 @@ describe('AlertDispatcher notices for merged alerts', () => {
     dispatcher({ noticeObjectivesOnly: true }).play(['scuttleTopSpawn', 'scuttleBotSpawn']);
     expect(callouts()).toEqual(['scuttleBothSpawn']);
     expect(notices()).toEqual([]);
+  });
+});
+
+describe('AlertDispatcher camp summary', () => {
+  it('speaks one summary for three or more camps released together and keeps the details', () => {
+    dispatcher().play(['cannonWave', 'redSpawn', 'scuttleTopSpawn', 'blueSpawn', 'gold']);
+    expect(spoken()).toEqual(['campsSpawn', 'cannonWave', 'gold']);
+    expect(callouts()).toEqual(['campsSpawn', 'buffsSpawn', 'scuttleTopSpawn', 'cannonWave', 'gold']);
+    expect(notices()).toEqual(['Both Buffs up', 'Scuttle Top up', 'Cannon wave', 'Gold ready']);
+  });
+
+  it('counts a camp still waiting for its pair', () => {
+    const alerts = dispatcher();
+    alerts.play(['scuttleTopSpawn']);
+    alerts.play(['enemyRedSpawn', 'redSpawn']);
+    vi.advanceTimersByTime(kMergeWindowMs);
+    expect(spoken()).toEqual(['campsSpawn']);
+  });
+
+  it('keeps pairs for two camps', () => {
+    dispatcher().play(['redSpawn', 'blueSpawn']);
+    expect(spoken()).toEqual(['buffsSpawn']);
+  });
+
+  it('stays silent when muted', () => {
+    const alerts = dispatcher();
+    alerts.toggleMute();
+    alerts.play(['redSpawn', 'blueSpawn', 'scuttleTopSpawn']);
+    expect(callouts()).toEqual(['muted']);
   });
 });
