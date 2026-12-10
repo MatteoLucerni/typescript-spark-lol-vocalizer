@@ -36,7 +36,7 @@ ${table(['Callout', 'Group', 'When it plays'], allCalloutsEn.map(c => [`"${c.tex
 <p>Too many alerts and you start to ignore all of them. Pick the preset for your role and add more if you want:</p>
 <ul>
   <li><strong>Lane</strong>: objectives, cannon waves, gold, key deaths, turrets in your lane, the gank window, CS checks and your ultimate.</li>
-  <li><strong>Jungle</strong>: camps, Scuttles, objectives, the enemy jungler's death and respawn, turrets and your ultimate.</li>
+  <li><strong>Jungle</strong>: camps, Scuttles, objectives, gold, the enemy jungler's death and respawn, turrets and your ultimate.</li>
   <li><strong>Everything</strong>: every callout on, for full awareness or for learning the map timings.</li>
 </ul>
 <h2>Callouts for laners</h2>
