@@ -104,8 +104,10 @@ export class HotkeyService {
 
   public reset(): HotkeysSnapshot {
     globalShortcut.unregisterAll();
-    this.stored = { enabled: true, bindings: { ...kDefaultHotkeys } };
-    this.registerAll();
+    this.stored = { enabled: this.stored.enabled, bindings: { ...kDefaultHotkeys } };
+    if (this.stored.enabled) {
+      this.registerAll();
+    }
     this.commit();
     return this.snapshot();
   }

@@ -107,7 +107,7 @@ export default {
     items: [
       { icon: 'layers', title: 'Preset', text: 'Minimal solo per Drago e Baron, Standard per la maggior parte dei giocatori, Everything per avere tutto. Puoi salvare anche il tuo mix.' },
       { icon: 'swords', title: 'Aspetta la fine dei fight', text: 'Mentre tradi o sei in teamfight, i callout minori come wave e buff aspettano la fine. Quelli sugli obiettivi partono subito.' },
-      { icon: 'keyboard', title: 'Hotkey personalizzabili', text: 'Muta tutto con Ctrl+Shift+M, mostra i Live Timers con Ctrl+F, attiva gli avvisi con Ctrl+Shift+N. Cambiale o rimuovile.' },
+      { icon: 'keyboard', title: 'Hotkey personalizzabili', text: 'Muta tutto con Ctrl+Shift+M, mostra i Live Timers con Ctrl+F, attiva gli avvisi con Ctrl+Shift+N. Cambiale o rimuovile. Disattivate di default, attivale nell’app.' },
       { icon: 'volume', title: 'Volume dedicato', text: 'Il volume dei callout è separato da quello del gioco e di sistema, con un pulsante di anteprima per regolarlo prima di entrare in coda.' },
       { icon: 'ready', title: 'Accettazione automatica', text: 'Accetta il ready check al posto tuo dopo il ritardo che scegli, così una pausa caffè non ti fa perdere la coda.' },
       { icon: 'globe', title: 'Sette lingue di interfaccia', text: 'English, Italiano, Español, Français, Deutsch, Português e 한국어. La lingua della voce e quella dell\'interfaccia si scelgono separatamente.' },

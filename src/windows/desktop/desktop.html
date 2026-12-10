@@ -138,9 +138,9 @@
           </div>
         </aside>
       </div>
-      <footer class="ig-footer">
-        <span data-i18n="ingame.hideWindow"><kbd data-i18n-slot="hotkey" data-hotkey-binding="spark_showhide">Ctrl+F</kbd> hide window</span>
-        <span data-i18n="ingame.muteHotkey"><kbd data-i18n-slot="hotkey" data-hotkey-binding="spark_mute">Ctrl+Shift+M</kbd> mute</span>
+      <footer class="ig-footer" hidden>
+        <span data-hotkey-hint hidden data-i18n="ingame.hideWindow"><kbd data-i18n-slot="hotkey" data-hotkey-binding="spark_showhide">Ctrl+F</kbd> hide window</span>
+        <span data-hotkey-hint hidden data-i18n="ingame.muteHotkey"><kbd data-i18n-slot="hotkey" data-hotkey-binding="spark_mute">Ctrl+Shift+M</kbd> mute</span>
       </footer>
   </div>
   <div class="layout">
@@ -482,9 +482,9 @@
           <div class="panel-row">
             <label for="hotkeysEnabled" class="panel-label">
               <span id="hotkeys-enabled-title" class="title" data-i18n="hotkeys.enabled">Use hotkeys</span>
-              <span class="caption" data-i18n="hotkeys.enabledCaption">Turn off to free every Spark key combination. Your keys come back when you turn them on again.</span>
+              <span class="caption" data-i18n="hotkeys.enabledCaption">Off by default, so Spark never takes over your keys. Turn on to use the combinations below. Turning off later keeps your keys for next time.</span>
             </label>
-            <input id="hotkeysEnabled" class="switch" type="checkbox" role="switch" checked>
+            <input id="hotkeysEnabled" class="switch" type="checkbox" role="switch">
           </div>
           <div id="hotkeyList" class="hotkey-list panel-divider"></div>
           <p id="hotkeyError" class="caption hotkey-error" role="alert" hidden></p>

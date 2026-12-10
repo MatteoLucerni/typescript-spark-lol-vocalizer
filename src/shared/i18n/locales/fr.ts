@@ -247,7 +247,7 @@ export const fr: Messages = {
   'notice.muted': 'Alertes coupées',
   'notice.unmuted': 'Alertes activées',
 
-  'hotkeys.enabledCaption': "Désactive pour libérer toutes les combinaisons de touches de Spark. Tes touches reviennent quand tu réactives.",
+  'hotkeys.enabledCaption': "Désactivés par défaut, pour que Spark ne prenne jamais tes touches. Active-les pour utiliser les combinaisons ci-dessous. Si tu les désactives plus tard, tes touches sont conservées.",
   'hotkeys.off': "Désactivé",
   'hotkeys.set': "Définir",
   'hotkeys.remove': "Retirer",
@@ -324,6 +324,7 @@ export const fr: Messages = {
   'changelog.v1_3_0.lanerLaning': "Alertes de lane : une alerte unique de fenêtre de gank, des contrôles de CS selon ton objectif et ton ultime prête après un long délai.",
   'changelog.v1_3_0.lanerPresets': "Les préréglages Voie et Jungle incluent les nouvelles alertes adaptées à chaque rôle.",
   'changelog.v1_3_0.goldJungle': "Le préréglage Jungle inclut maintenant le rappel d'or.",
+  'changelog.v1_3_0.hotkeysOff': "Les raccourcis sont désactivés par défaut sur les nouvelles installations, pour que Spark ne prenne jamais tes touches. Active-les dans la page Raccourcis.",
   'changelog.v1_2_0.whatsNew': "Nouvelle page Nouveautés : découvre ce qui change à chaque version. Après une mise à jour, un point dans la barre latérale t'y amène.",
   'changelog.v1_2_0.volumeWrap': "Le pourcentage du volume en jeu reste sur une seule ligne.",
   'changelog.v1_2_0.mergedCallouts': "Les alertes qui arrivent ensemble sont regroupées : les deux Carapateurs ou les deux buffs en une seule phrase, et trois camps ou plus dans un résumé.",

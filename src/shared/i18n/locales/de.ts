@@ -247,7 +247,7 @@ export const de: Messages = {
   'notice.muted': 'Ansagen stumm',
   'notice.unmuted': 'Ansagen an',
 
-  'hotkeys.enabledCaption': "Ausschalten gibt alle Spark-Tastenkombinationen frei. Deine Tasten kommen zurück, wenn du sie wieder einschaltest.",
+  'hotkeys.enabledCaption': "Standardmäßig aus, damit Spark nie deine Tasten belegt. Schalte sie ein, um die Kombinationen unten zu nutzen. Wenn du sie später ausschaltest, bleiben deine Tasten gespeichert.",
   'hotkeys.off': "Aus",
   'hotkeys.set': "Festlegen",
   'hotkeys.remove': "Entfernen",
@@ -324,6 +324,7 @@ export const de: Messages = {
   'changelog.v1_3_0.lanerLaning': "Lane-Callouts: eine einmalige Gank-Fenster-Warnung, CS-Checks gegen dein eigenes Ziel und deine Ultimate nach langer Abklingzeit.",
   'changelog.v1_3_0.lanerPresets': "Die Presets Lane und Jungle enthalten die neuen Callouts, die zur jeweiligen Rolle passen.",
   'changelog.v1_3_0.goldJungle': "Das Preset Jungle enthält jetzt die Gold-Erinnerung.",
+  'changelog.v1_3_0.hotkeysOff': "Tastenkürzel sind bei neuen Installationen standardmäßig aus, damit Spark nie deine Tasten belegt. Schalte sie auf der Seite Tastenkürzel ein.",
   'changelog.v1_2_0.whatsNew': "Neue Seite Neuigkeiten: Sieh dir an, was sich in jeder Version geändert hat. Nach einem Update führt dich ein Punkt in der Seitenleiste hierher.",
   'changelog.v1_2_0.volumeWrap': "Die Lautstärke in Prozent im Spiel bleibt auf einer Zeile.",
   'changelog.v1_2_0.mergedCallouts': "Gleichzeitige Ansagen werden zusammengefasst: beide Scuttles oder beide Buffs in einem Satz, drei oder mehr Camps in einer Übersicht.",
