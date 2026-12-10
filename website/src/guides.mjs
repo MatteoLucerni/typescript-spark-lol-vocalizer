@@ -51,7 +51,7 @@ ${table(['Callout', 'Group', 'When it plays'], allCalloutsEn.map(c => [`"${c.tex
 <div class="callout-box"><p>${icon('mic', 18)} Spark only plays audio for you. It does not use your microphone and does not send anything to your team.</p></div>`,
     faq: [
       { q: 'Can I change the volume of the callouts only?', a: 'Yes. Callout volume is separate from game and system volume, and there is a preview button to set it before you queue.' },
-      { q: 'Can I mute Spark during a game?', a: 'Yes. Ctrl+Shift+M mutes or unmutes every callout, and you can rebind it.' },
+      { q: 'Can I mute Spark during a game?', a: 'Yes. Turn on hotkeys in the Hotkeys page, then Ctrl+Shift+M mutes or unmutes every callout. You can rebind it. You can also click the in-game box to mute.' },
     ],
   },
   {
@@ -72,7 +72,7 @@ ${table(['Objective', 'First spawn', 'Respawn', 'Spark callout'], objectives.map
 <h2>Voidgrubs and Rift Herald</h2>
 <p>The Voidgrubs spawn once at <strong>8:00</strong> in the top side pit, and the Rift Herald once at <strong>15:00</strong>. Spark calls each of them when they spawn, so top side fights do not start without you knowing.</p>
 <h2>Why a timer you hear beats a timer you read</h2>
-<p>Every second you look at the scoreboard or a timer is a second you are not looking at your lane. A spoken warning arrives while you are farming, and gives you the full minute to set up vision and move. Spark also shows the same timers in its Live Timers window, sorted by what comes next, if you want to check at a glance. Press Ctrl+F to show or hide it.</p>`,
+<p>Every second you look at the scoreboard or a timer is a second you are not looking at your lane. A spoken warning arrives while you are farming, and gives you the full minute to set up vision and move. Spark also shows the same timers in its Live Timers window, sorted by what comes next, if you want to check at a glance. Turn on hotkeys in the app and press Ctrl+F to show or hide it.</p>`,
     faq: [
       { q: 'Does Spark show a timer for enemy abilities or summoner spells?', a: 'No. Riot does not allow apps to track enemy cooldowns, and Spark never will. It only times neutral objectives and your own side of the map.' },
       { q: 'What if the times change in a new patch?', a: 'Spark restarts each respawn timer from the real kill event reported by the game, and calls the spawn when the game reports it. The fixed first spawn times are updated with the app when Riot changes them.' },

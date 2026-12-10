@@ -247,7 +247,7 @@ export const ko: Messages = {
   'notice.muted': '알림 음소거',
   'notice.unmuted': '알림 켜짐',
 
-  'hotkeys.enabledCaption': "끄면 Spark의 모든 단축키가 해제됩니다. 다시 켜면 원래 키가 돌아옵니다.",
+  'hotkeys.enabledCaption': "기본적으로 꺼져 있어 Spark가 키를 차지하지 않습니다. 켜면 아래 단축키를 사용할 수 있습니다. 나중에 꺼도 설정한 키는 그대로 저장됩니다.",
   'hotkeys.off': "꺼짐",
   'hotkeys.set': "설정",
   'hotkeys.remove': "삭제",
@@ -323,6 +323,7 @@ export const ko: Messages = {
   'changelog.v1_3_0.lanerStructures': "포탑과 억제기 알림: 내 라인 또는 모든 라인의 아군과 상대 포탑, 억제기, 곧 재생성될 억제기를 알립니다.",
   'changelog.v1_3_0.lanerLaning': "라인전 알림: 한 번의 갱킹 타이밍 알림, 내 목표 대비 CS 체크, 긴 재사용 대기시간 후 내 궁극기 준비 알림.",
   'changelog.v1_3_0.lanerPresets': "라인과 정글 프리셋에 각 역할에 맞는 새 알림이 포함됩니다.",
+  'changelog.v1_3_0.hotkeysOff': "새로 설치하면 단축키가 기본적으로 꺼져 있어 Spark가 키를 차지하지 않습니다. 단축키 페이지에서 켜세요.",
   'changelog.v1_2_0.whatsNew': "새로운 기능 페이지 추가: 버전마다 무엇이 바뀌었는지 확인하세요. 업데이트 후에는 사이드바의 점이 이곳을 알려 줍니다.",
   'changelog.v1_2_0.volumeWrap': "게임 내 음량 퍼센트가 한 줄로 표시됩니다.",
   'changelog.v1_2_0.mergedCallouts': "동시에 들어온 알림을 하나로 합칩니다. 바위게 두 마리나 버프 두 개는 한 문장으로, 정글 캠프 세 개 이상은 요약 하나로 알려 줍니다.",

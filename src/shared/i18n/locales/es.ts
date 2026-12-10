@@ -247,7 +247,7 @@ export const es: Messages = {
   'notice.muted': 'Avisos silenciados',
   'notice.unmuted': 'Avisos activados',
 
-  'hotkeys.enabledCaption': "Desactívalo para liberar todas las combinaciones de teclas de Spark. Tus teclas vuelven al activarlo de nuevo.",
+  'hotkeys.enabledCaption': "Desactivados por defecto, para que Spark nunca ocupe tus teclas. Actívalos para usar las combinaciones de abajo. Si los desactivas más tarde, tus teclas se guardan.",
   'hotkeys.off': "Desactivado",
   'hotkeys.set': "Asignar",
   'hotkeys.remove': "Quitar",
@@ -323,6 +323,7 @@ export const es: Messages = {
   'changelog.v1_3_0.lanerStructures': "Avisos de torretas e inhibidores: en tu línea o en todas, nuestros y enemigos, con los inhibidores a punto de reaparecer.",
   'changelog.v1_3_0.lanerLaning': "Avisos de línea: un aviso único de ventana de gank, controles de CS según tu objetivo y tu definitiva lista tras un enfriamiento largo.",
   'changelog.v1_3_0.lanerPresets': "Los presets Línea y Jungla incluyen los nuevos avisos adecuados a cada rol.",
+  'changelog.v1_3_0.hotkeysOff': "Los atajos vienen desactivados por defecto en las instalaciones nuevas, para que Spark nunca ocupe tus teclas. Actívalos en la página Atajos de teclado.",
   'changelog.v1_2_0.whatsNew': "Nueva página de Novedades: mira qué cambió en cada versión. Tras una actualización, un punto en la barra lateral te trae aquí.",
   'changelog.v1_2_0.volumeWrap': "El porcentaje de volumen en la partida se mantiene en una sola línea.",
   'changelog.v1_2_0.mergedCallouts': "Los avisos que llegan a la vez se combinan: los dos cangrejos o los dos buffs en una sola frase, y tres o más campamentos en un resumen.",

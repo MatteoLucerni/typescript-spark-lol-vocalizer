@@ -245,7 +245,7 @@ export const en = {
   'notice.muted': 'Callouts muted',
   'notice.unmuted': 'Callouts on',
 
-  'hotkeys.enabledCaption': "Turn off to free every Spark key combination. Your keys come back when you turn them on again.",
+  'hotkeys.enabledCaption': "Off by default, so Spark never takes over your keys. Turn on to use the combinations below. Turning off later keeps your keys for next time.",
   'hotkeys.off': "Off",
   'hotkeys.set': "Set",
   'hotkeys.remove': "Remove",
@@ -321,6 +321,7 @@ export const en = {
   'changelog.v1_3_0.lanerStructures': "Turrets and inhibitors callouts: in your lane or in every lane, ours and the enemy's, with inhibitors about to respawn.",
   'changelog.v1_3_0.lanerLaning': "Laning callouts: a one-time gank window warning, CS checks against your own target and your ultimate ready after a long cooldown.",
   'changelog.v1_3_0.lanerPresets': "The Lane and Jungle presets include the new callouts that fit each role.",
+  'changelog.v1_3_0.hotkeysOff': "Hotkeys are off by default on new installs, so Spark never takes over your keys. Turn them on in the Hotkeys page.",
   'changelog.v1_2_0.whatsNew': "New What's new page: see what changed in each version. After an update, a dot in the sidebar points you here.",
   'changelog.v1_2_0.volumeWrap': "The in-game volume percentage stays on one line.",
   'changelog.v1_2_0.mergedCallouts': "Callouts that arrive together are combined: both scuttles or both buffs are announced in one phrase, and three or more camps in one summary.",

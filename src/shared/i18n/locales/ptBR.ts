@@ -247,7 +247,7 @@ export const ptBR: Messages = {
   'notice.muted': 'Alertas silenciados',
   'notice.unmuted': 'Alertas ativados',
 
-  'hotkeys.enabledCaption': "Desative para liberar todas as combinações de teclas do Spark. Suas teclas voltam quando você ativar de novo.",
+  'hotkeys.enabledCaption': "Desativados por padrão, para o Spark nunca ocupar suas teclas. Ative para usar as combinações abaixo. Se você desativar depois, suas teclas ficam salvas.",
   'hotkeys.off': "Desligado",
   'hotkeys.set': "Definir",
   'hotkeys.remove': "Remover",
@@ -323,6 +323,7 @@ export const ptBR: Messages = {
   'changelog.v1_3_0.lanerStructures': "Avisos de torres e inibidores: na sua rota ou em todas, nossos e inimigos, com os inibidores prestes a renascer.",
   'changelog.v1_3_0.lanerLaning': "Avisos de rota: um aviso único de janela de gank, checagens de CS pela sua meta e a sua ultimate pronta após uma recarga longa.",
   'changelog.v1_3_0.lanerPresets': "Os presets Rota e Selva incluem os novos avisos certos para cada função.",
+  'changelog.v1_3_0.hotkeysOff': "Os atalhos vêm desativados por padrão em novas instalações, para o Spark nunca ocupar suas teclas. Ative-os na página Atalhos.",
   'changelog.v1_2_0.whatsNew': "Nova página Novidades: veja o que mudou em cada versão. Depois de uma atualização, um ponto na barra lateral traz você até aqui.",
   'changelog.v1_2_0.volumeWrap': "A porcentagem do volume na partida fica em uma linha só.",
   'changelog.v1_2_0.mergedCallouts': "Alertas que chegam juntos são combinados: os dois caranguejos ou os dois buffs em uma só frase, e três ou mais acampamentos em um resumo.",

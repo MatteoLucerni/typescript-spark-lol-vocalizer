@@ -107,7 +107,7 @@ export default {
     items: [
       { icon: 'layers', title: 'Presets', text: 'Minimal nur für Drache und Baron, Standard für die meisten, Everything für alles. Du kannst auch deinen eigenen Mix speichern.' },
       { icon: 'swords', title: 'Wartet, bis der Kampf vorbei ist', text: 'Während du tradest oder im Teamfight bist, warten kleine Ansagen wie Wellen und Buffs. Objective-Ansagen kommen sofort.' },
-      { icon: 'keyboard', title: 'Frei belegbare Hotkeys', text: 'Alles stumm mit Strg+Umschalt+M, Live Timers mit Strg+F, Bildschirmhinweise mit Strg+Umschalt+N. Ändere oder entferne jeden davon.' },
+      { icon: 'keyboard', title: 'Frei belegbare Hotkeys', text: 'Alles stumm mit Strg+Umschalt+M, Live Timers mit Strg+F, Bildschirmhinweise mit Strg+Umschalt+N. Ändere oder entferne jeden davon. Standardmäßig aus, schalte sie in der App ein.' },
       { icon: 'volume', title: 'Eigene Lautstärke', text: 'Die Ansagen haben eine eigene Lautstärke, getrennt von Spiel und System, mit Vorschau-Button zum Einstellen vor der Queue.' },
       { icon: 'ready', title: 'Automatisch annehmen', text: 'Nimmt die Spielbestätigung nach einer Verzögerung deiner Wahl an, damit dich eine Kaffeepause nicht die Queue kostet.' },
       { icon: 'globe', title: 'Sieben Sprachen für die Oberfläche', text: 'English, Italiano, Español, Français, Deutsch, Português und 한국어. Sprache der Ansagen und der Oberfläche stellst du getrennt ein.' },

@@ -107,7 +107,7 @@ export default {
     items: [
       { icon: 'layers', title: 'Presets', text: 'Minimal pour le drake et le Nashor seulement, Standard pour la plupart des joueurs, Everything pour tout entendre. Tu peux aussi sauvegarder ton propre mix.' },
       { icon: 'swords', title: 'Attend la fin des combats', text: 'Pendant un trade ou un teamfight, les annonces mineures comme les vagues et les buffs attendent. Celles des objectifs passent tout de suite.' },
-      { icon: 'keyboard', title: 'Raccourcis modifiables', text: 'Coupe tout avec Ctrl+Shift+M, affiche les Live Timers avec Ctrl+F, active les notifications avec Ctrl+Shift+N. Change-les ou supprime-les.' },
+      { icon: 'keyboard', title: 'Raccourcis modifiables', text: 'Coupe tout avec Ctrl+Shift+M, affiche les Live Timers avec Ctrl+F, active les notifications avec Ctrl+Shift+N. Change-les ou supprime-les. Désactivés par défaut, active-les dans l’app.' },
       { icon: 'volume', title: 'Son volume à lui', text: 'Le volume des annonces est séparé de celui du jeu et du système, avec un bouton d\'aperçu pour le régler avant de lancer la file.' },
       { icon: 'ready', title: 'Acceptation automatique', text: 'Accepte la partie à ta place après le délai que tu choisis, pour qu\'une pause café ne te coûte pas ta file.' },
       { icon: 'globe', title: 'Sept langues d\'interface', text: 'English, Italiano, Español, Français, Deutsch, Português et 한국어. La langue de la voix et celle de l\'interface se règlent séparément.' },

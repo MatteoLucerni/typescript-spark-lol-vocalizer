@@ -28,8 +28,13 @@ describe('toAccelerator', () => {
 });
 
 describe('normalizeStoredHotkeys', () => {
-  it('falls back to the defaults', () => {
-    expect(normalizeStoredHotkeys(null)).toEqual({ enabled: true, bindings: { ...kDefaultHotkeys } });
+  it('falls back to the defaults with hotkeys turned off', () => {
+    expect(normalizeStoredHotkeys(null)).toEqual({ enabled: false, bindings: { ...kDefaultHotkeys } });
+    expect(normalizeStoredHotkeys({ bindings: {} }).enabled).toBe(false);
+  });
+
+  it('keeps hotkeys on when the user turned them on', () => {
+    expect(normalizeStoredHotkeys({ enabled: true, bindings: {} }).enabled).toBe(true);
   });
 
   it('keeps stored bindings and removals, and drops unknown or broken entries', () => {
