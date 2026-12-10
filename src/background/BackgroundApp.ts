@@ -112,13 +112,15 @@ export class BackgroundApp {
     if (before === 0 || this.alerts.muted || this.teamfight.isHolding(clock, settings.teamfightHold)) {
       return;
     }
+    const voices: AlertKey[] = [];
     for (const item of this.reminders.due(clock, settings)) {
       const voice = reminderVoice(item.alert);
       if (voice) {
-        this.alerts.play([voice]);
+        voices.push(voice);
       }
       sendMessage(kWindowNames.notices, 'notice_remind', { id: item.id });
     }
+    this.alerts.play(voices);
     if (this.reminders.pending.length !== before) {
       this.sendPending();
     }
@@ -242,6 +244,7 @@ export class BackgroundApp {
     if (!state.gameRunning) {
       this.match.reset();
       this.teamfight.reset();
+      this.alerts.reset();
       this.clearPending();
       this.gameEvents.markGameEnded();
     } else {
