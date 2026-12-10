@@ -26,7 +26,7 @@ Spark is a desktop app built on [ow-electron](https://overwolf.github.io/docs/st
 - **What's new** page: the changelog of every version, with a dot in the sidebar after an update.
 - **Presets**: Lane, Jungle and Everything, plus your own saved presets.
 - **Live Timers** view: during a match the Spark window switches to Dragon, Baron and cannon wave timers with a log of recent callouts. A button in the header moves between Live Timers and Settings. While League loads match data the timers show a syncing state.
-- **In-game box**: a small box that shows whether callouts are muted, with a click to mute or unmute. Drag it to move it; its position is remembered.
+- **In-game box**: a small box that shows whether callouts are muted, with a click to mute or unmute. Drag it to move it; its position is remembered and kept on screen when the resolution changes. Its size follows the game resolution and Windows display scaling.
 - **On-screen notices** (optional): short text notices that mirror the callouts, shown next to the in-game box, with a configurable duration and number of visible notices, and an "objectives only" filter.
 - **Auto-accept** for the League client ready check, with a configurable delay (off by default).
 - **Hotkeys**, all rebindable from the app, also while the game has focus, with a button to restore the defaults:

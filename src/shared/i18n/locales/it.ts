@@ -323,6 +323,7 @@ export const it: Messages = {
   'changelog.v1_3_0.lanerStructures': "Callout su torri e inibitori: nella tua lane o in tutte, nostri e nemici, con gli inibitori in respawn.",
   'changelog.v1_3_0.lanerLaning': "Callout di lane: un avviso unico sulla finestra di gank, controlli dei CS rispetto al tuo obiettivo e la tua ultimate pronta dopo un cooldown lungo.",
   'changelog.v1_3_0.lanerPresets': "I preset Lane e Jungle includono i nuovi callout adatti a ogni ruolo.",
+  'changelog.v1_3_0.displayScaling': "Spark si adatta a ogni risoluzione e ridimensionamento di Windows: la finestra ricorda dimensione e posizione, torna sullo schermo se scolleghi un monitor e centra le pagine sugli schermi larghi, e il box in game mantiene una dimensione leggibile e il suo posto quando cambi risoluzione.",
   'changelog.v1_2_0.whatsNew': "Nuova pagina Novità: scopri cosa cambia in ogni versione. Dopo un aggiornamento, un pallino nella barra laterale ti porta qui.",
   'changelog.v1_2_0.volumeWrap': "La percentuale del volume in partita resta su una riga.",
   'changelog.v1_2_0.mergedCallouts': "I callout che arrivano insieme vengono uniti: entrambi i granchi o entrambi i buff in un'unica frase, e tre o più campi in un solo riepilogo.",

@@ -323,6 +323,7 @@ export const es: Messages = {
   'changelog.v1_3_0.lanerStructures': "Avisos de torretas e inhibidores: en tu línea o en todas, nuestros y enemigos, con los inhibidores a punto de reaparecer.",
   'changelog.v1_3_0.lanerLaning': "Avisos de línea: un aviso único de ventana de gank, controles de CS según tu objetivo y tu definitiva lista tras un enfriamiento largo.",
   'changelog.v1_3_0.lanerPresets': "Los presets Línea y Jungla incluyen los nuevos avisos adecuados a cada rol.",
+  'changelog.v1_3_0.displayScaling': "Spark se adapta a cualquier resolución y escala de Windows: la ventana recuerda su tamaño y posición, vuelve a la pantalla si desconectas un monitor y centra las páginas en pantallas anchas, y el cuadro en partida mantiene un tamaño legible y su sitio al cambiar la resolución.",
   'changelog.v1_2_0.whatsNew': "Nueva página de Novedades: mira qué cambió en cada versión. Tras una actualización, un punto en la barra lateral te trae aquí.",
   'changelog.v1_2_0.volumeWrap': "El porcentaje de volumen en la partida se mantiene en una sola línea.",
   'changelog.v1_2_0.mergedCallouts': "Los avisos que llegan a la vez se combinan: los dos cangrejos o los dos buffs en una sola frase, y tres o más campamentos en un resumen.",

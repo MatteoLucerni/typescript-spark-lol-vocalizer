@@ -323,6 +323,7 @@ export const fr: Messages = {
   'changelog.v1_3_0.lanerStructures': "Alertes de tourelles et d'inhibiteurs : dans ta lane ou dans toutes, les nôtres et ceux de l'ennemi, avec les inhibiteurs sur le point de réapparaître.",
   'changelog.v1_3_0.lanerLaning': "Alertes de lane : une alerte unique de fenêtre de gank, des contrôles de CS selon ton objectif et ton ultime prête après un long délai.",
   'changelog.v1_3_0.lanerPresets': "Les préréglages Voie et Jungle incluent les nouvelles alertes adaptées à chaque rôle.",
+  'changelog.v1_3_0.displayScaling': "Spark s'adapte à chaque résolution et mise à l'échelle de Windows : la fenêtre retient sa taille et sa position, revient à l'écran si un moniteur est débranché et centre ses pages sur les écrans larges, et l'encadré en jeu garde une taille lisible et sa place quand la résolution change.",
   'changelog.v1_2_0.whatsNew': "Nouvelle page Nouveautés : découvre ce qui change à chaque version. Après une mise à jour, un point dans la barre latérale t'y amène.",
   'changelog.v1_2_0.volumeWrap': "Le pourcentage du volume en jeu reste sur une seule ligne.",
   'changelog.v1_2_0.mergedCallouts': "Les alertes qui arrivent ensemble sont regroupées : les deux Carapateurs ou les deux buffs en une seule phrase, et trois camps ou plus dans un résumé.",

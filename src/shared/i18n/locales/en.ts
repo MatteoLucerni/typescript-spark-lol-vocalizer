@@ -321,6 +321,7 @@ export const en = {
   'changelog.v1_3_0.lanerStructures': "Turrets and inhibitors callouts: in your lane or in every lane, ours and the enemy's, with inhibitors about to respawn.",
   'changelog.v1_3_0.lanerLaning': "Laning callouts: a one-time gank window warning, CS checks against your own target and your ultimate ready after a long cooldown.",
   'changelog.v1_3_0.lanerPresets': "The Lane and Jungle presets include the new callouts that fit each role.",
+  'changelog.v1_3_0.displayScaling': "Spark fits every resolution and Windows scaling: the window remembers its size and position, comes back on screen if a monitor is unplugged and centers its pages on wide screens, and the in-game box keeps a readable size and its place when the resolution changes.",
   'changelog.v1_2_0.whatsNew': "New What's new page: see what changed in each version. After an update, a dot in the sidebar points you here.",
   'changelog.v1_2_0.volumeWrap': "The in-game volume percentage stays on one line.",
   'changelog.v1_2_0.mergedCallouts': "Callouts that arrive together are combined: both scuttles or both buffs are announced in one phrase, and three or more camps in one summary.",

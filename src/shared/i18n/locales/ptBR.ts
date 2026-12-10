@@ -323,6 +323,7 @@ export const ptBR: Messages = {
   'changelog.v1_3_0.lanerStructures': "Avisos de torres e inibidores: na sua rota ou em todas, nossos e inimigos, com os inibidores prestes a renascer.",
   'changelog.v1_3_0.lanerLaning': "Avisos de rota: um aviso único de janela de gank, checagens de CS pela sua meta e a sua ultimate pronta após uma recarga longa.",
   'changelog.v1_3_0.lanerPresets': "Os presets Rota e Selva incluem os novos avisos certos para cada função.",
+  'changelog.v1_3_0.displayScaling': "O Spark se adapta a qualquer resolução e escala do Windows: a janela lembra tamanho e posição, volta para a tela se um monitor for desconectado e centraliza as páginas em telas largas, e a caixa no jogo mantém um tamanho legível e o seu lugar quando a resolução muda.",
   'changelog.v1_2_0.whatsNew': "Nova página Novidades: veja o que mudou em cada versão. Depois de uma atualização, um ponto na barra lateral traz você até aqui.",
   'changelog.v1_2_0.volumeWrap': "A porcentagem do volume na partida fica em uma linha só.",
   'changelog.v1_2_0.mergedCallouts': "Alertas que chegam juntos são combinados: os dois caranguejos ou os dois buffs em uma só frase, e três ou mais acampamentos em um resumo.",

@@ -323,6 +323,7 @@ export const de: Messages = {
   'changelog.v1_3_0.lanerStructures': "Callouts für Türme und Inhibitoren: auf deiner Lane oder auf allen, unsere und die gegnerischen, mit Inhibitoren kurz vor dem Respawn.",
   'changelog.v1_3_0.lanerLaning': "Lane-Callouts: eine einmalige Gank-Fenster-Warnung, CS-Checks gegen dein eigenes Ziel und deine Ultimate nach langer Abklingzeit.",
   'changelog.v1_3_0.lanerPresets': "Die Presets Lane und Jungle enthalten die neuen Callouts, die zur jeweiligen Rolle passen.",
+  'changelog.v1_3_0.displayScaling': "Spark passt sich jeder Auflösung und Windows-Skalierung an: Das Fenster merkt sich Größe und Position, kehrt auf den Bildschirm zurück, wenn ein Monitor getrennt wird, und zentriert die Seiten auf breiten Bildschirmen. Die Box im Spiel behält eine gut lesbare Größe und ihren Platz, wenn sich die Auflösung ändert.",
   'changelog.v1_2_0.whatsNew': "Neue Seite Neuigkeiten: Sieh dir an, was sich in jeder Version geändert hat. Nach einem Update führt dich ein Punkt in der Seitenleiste hierher.",
   'changelog.v1_2_0.volumeWrap': "Die Lautstärke in Prozent im Spiel bleibt auf einer Zeile.",
   'changelog.v1_2_0.mergedCallouts': "Gleichzeitige Ansagen werden zusammengefasst: beide Scuttles oder beide Buffs in einem Satz, drei oder mehr Camps in einer Übersicht.",
