@@ -5,6 +5,10 @@ export interface LiveEvent {
   EventName: string;
   EventTime: number;
   KillerName?: string;
+  VictimName?: string;
+  TurretKilled?: string;
+  InhibKilled?: string;
+  InhibRespawningSoon?: string;
   DragonType?: string;
   Stolen?: string;
 }

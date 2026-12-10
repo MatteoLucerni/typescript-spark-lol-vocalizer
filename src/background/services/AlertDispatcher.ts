@@ -1,5 +1,6 @@
 import { AlertKey, kAlerts, kCampSpawnAlerts, kCampSummaryMinimum, kMergedAlerts, mergedAlertFor, mergedParts } from '../../shared/alerts';
-import { CalloutNotice, noticeFor } from '../../shared/callouts';
+import { CalloutDetails, CalloutNotice, noticeFor } from '../../shared/callouts';
+import type { MessageParams } from '../../shared/i18n';
 import { kWindowNames } from '../../shared/constants';
 import { sendMessage } from '../../shared/messages';
 import type { SparkSettings } from '../../shared/settings';
@@ -28,7 +29,7 @@ export class AlertDispatcher {
     return this.mutedValue;
   }
 
-  public play(alerts: AlertKey[]): void {
+  public play(alerts: AlertKey[], details: CalloutDetails = {}): void {
     const waitingCamps = kCampSpawnAlerts.filter(alert => this.waiting.has(alert));
     const camps = [...new Set([...waitingCamps, ...alerts.filter(alert => kCampSpawnAlerts.includes(alert))])];
     if (camps.length >= kCampSummaryMinimum) {
@@ -39,7 +40,7 @@ export class AlertDispatcher {
     for (const alert of alerts) {
       const group = mergedAlertFor(alert);
       if (!group) {
-        this.send(alert, false);
+        this.send(alert, false, details[alert]);
         continue;
       }
       const partner = group.parts.find(part => part !== alert);
@@ -82,19 +83,19 @@ export class AlertDispatcher {
     }
   }
 
-  private send(alert: AlertKey, force: boolean): void {
+  private send(alert: AlertKey, force: boolean, params?: MessageParams): void {
     if (this.mutedValue && !force) {
       return;
     }
     const settings = this.getSettings();
-    const notice = this.announce(alert, settings, true);
+    const notice = this.announce(alert, settings, true, params);
     if (notice) {
       this.showNotice(alert, notice, settings);
     }
   }
 
-  private announce(alert: AlertKey, settings: SparkSettings, voice: boolean): CalloutNotice | null {
-    const notice = noticeFor(alert, settings);
+  private announce(alert: AlertKey, settings: SparkSettings, voice: boolean, params?: MessageParams): CalloutNotice | null {
+    const notice = noticeFor(alert, settings, params);
     console.log(`Alert: ${alert}`);
     sendMessage(kWindowNames.desktop, 'callout', {
       key: alert,

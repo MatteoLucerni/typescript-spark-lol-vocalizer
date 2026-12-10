@@ -52,7 +52,10 @@ export class BackgroundApp {
       this.resolveGone();
     },
     onActivePlayer: raw => this.match.onActivePlayer(raw),
-    onAllPlayers: raw => this.match.onAllPlayers(raw),
+    onAllPlayers: raw => this.play(this.match.onAllPlayers(raw)),
+    onMinions: (key, raw) => this.match.onMinions(key, raw),
+    onAbilityUsed: raw => this.match.onAbilityUsed(raw),
+    onAbilityReady: raw => this.play(this.match.onAbilityReady(raw)),
     onGold: raw => {
       this.play(this.match.onGold(raw));
       this.resolveGone();
@@ -84,7 +87,8 @@ export class BackgroundApp {
   }
 
   private play(alerts: AlertKey[]): void {
-    this.alerts.play(this.teamfight.filter(this.withoutQuieted(alerts), this.match.currentClock, this.settingsStore.settings.teamfightHold));
+    const details = this.match.takeDetails();
+    this.alerts.play(this.teamfight.filter(this.withoutQuieted(alerts), this.match.currentClock, this.settingsStore.settings.teamfightHold), details);
   }
 
   private withoutQuieted(alerts: AlertKey[]): AlertKey[] {
