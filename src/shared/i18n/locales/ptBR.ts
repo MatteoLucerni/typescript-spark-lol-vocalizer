@@ -319,6 +319,10 @@ export const ptBR: Messages = {
   'changelog.updated': "O Spark foi atualizado para a versão {version}.",
   'changelog.see': "Ver novidades",
   'changelog.dismiss': "Fechar",
+  'changelog.v1_3_0.lanerDeaths': "Avisos de mortes importantes: caçador inimigo, seu oponente de rota e nosso caçador, com o tempo de renascimento na tela e um aviso antes de o caçador inimigo voltar.",
+  'changelog.v1_3_0.lanerStructures': "Avisos de torres e inibidores: na sua rota ou em todas, nossos e inimigos, com os inibidores prestes a renascer.",
+  'changelog.v1_3_0.lanerLaning': "Avisos de rota: um aviso único de janela de gank, checagens de CS pela sua meta e a sua ultimate pronta após uma recarga longa.",
+  'changelog.v1_3_0.lanerPresets': "Os presets Rota e Selva incluem os novos avisos certos para cada função.",
   'changelog.v1_2_0.whatsNew': "Nova página Novidades: veja o que mudou em cada versão. Depois de uma atualização, um ponto na barra lateral traz você até aqui.",
   'changelog.v1_2_0.volumeWrap': "A porcentagem do volume na partida fica em uma linha só.",
   'changelog.v1_2_0.mergedCallouts': "Alertas que chegam juntos são combinados: os dois caranguejos ou os dois buffs em uma só frase, e três ou mais acampamentos em um resumo.",
@@ -351,9 +355,9 @@ export const ptBR: Messages = {
   'callout.respawnWarnLess': "Avisar mais tarde",
   'callout.respawnWarnMore': "Avisar mais cedo",
   'callout.turrets': "Torre destruída",
-  'callout.turretsCaption': "Rota e nível na tela",
+  'callout.turretsCaption': "Diz a rota e de quem era",
   'callout.inhibitors': "Inibidor destruído",
-  'callout.inhibitorsCaption': "Rota na tela",
+  'callout.inhibitorsCaption': "Diz a rota e de quem era",
   'callout.inhibitorRespawn': "Renascimento de inibidor",
   'callout.inhibitorRespawnCaption': "Pouco antes de um inibidor voltar",
   'callout.structuresOurs': "Nossas torres e inibidores",
@@ -417,4 +421,5 @@ export const ptBR: Messages = {
   'notice.csBelowTarget': "CS abaixo da meta",
   'notice.csBelowTargetAt': "CS {cs}/{target}, abaixo da meta",
   'notice.ultimateReady': "Ultimate pronta",
+
 };

@@ -16,6 +16,15 @@ export const kChangeKinds: readonly ChangeKind[] = ['new', 'improved', 'fixed'];
 
 export const kChangelog: readonly ChangelogRelease[] = [
   {
+    version: '1.3.0',
+    changes: [
+      { kind: 'new', text: 'changelog.v1_3_0.lanerDeaths' },
+      { kind: 'new', text: 'changelog.v1_3_0.lanerStructures' },
+      { kind: 'new', text: 'changelog.v1_3_0.lanerLaning' },
+      { kind: 'improved', text: 'changelog.v1_3_0.lanerPresets' },
+    ],
+  },
+  {
     version: '1.2.0',
     changes: [
       { kind: 'new', text: 'changelog.v1_2_0.whatsNew' },

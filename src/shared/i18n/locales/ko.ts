@@ -319,6 +319,10 @@ export const ko: Messages = {
   'changelog.updated': "Spark가 {version} 버전으로 업데이트되었습니다.",
   'changelog.see': "새로운 기능 보기",
   'changelog.dismiss': "닫기",
+  'changelog.v1_3_0.lanerDeaths': "주요 사망 알림: 상대 정글러, 맞라이너, 아군 정글러 사망을 부활 시간과 함께 화면에 표시하고, 상대 정글러가 돌아오기 전에 알립니다.",
+  'changelog.v1_3_0.lanerStructures': "포탑과 억제기 알림: 내 라인 또는 모든 라인의 아군과 상대 포탑, 억제기, 곧 재생성될 억제기를 알립니다.",
+  'changelog.v1_3_0.lanerLaning': "라인전 알림: 한 번의 갱킹 타이밍 알림, 내 목표 대비 CS 체크, 긴 재사용 대기시간 후 내 궁극기 준비 알림.",
+  'changelog.v1_3_0.lanerPresets': "라인과 정글 프리셋에 각 역할에 맞는 새 알림이 포함됩니다.",
   'changelog.v1_2_0.whatsNew': "새로운 기능 페이지 추가: 버전마다 무엇이 바뀌었는지 확인하세요. 업데이트 후에는 사이드바의 점이 이곳을 알려 줍니다.",
   'changelog.v1_2_0.volumeWrap': "게임 내 음량 퍼센트가 한 줄로 표시됩니다.",
   'changelog.v1_2_0.mergedCallouts': "동시에 들어온 알림을 하나로 합칩니다. 바위게 두 마리나 버프 두 개는 한 문장으로, 정글 캠프 세 개 이상은 요약 하나로 알려 줍니다.",
@@ -351,9 +355,9 @@ export const ko: Messages = {
   'callout.respawnWarnLess': "더 늦게 알림",
   'callout.respawnWarnMore': "더 일찍 알림",
   'callout.turrets': "포탑 파괴",
-  'callout.turretsCaption': "라인과 단계를 화면에 표시",
+  'callout.turretsCaption': "라인과 소속 팀을 알려 줍니다",
   'callout.inhibitors': "억제기 파괴",
-  'callout.inhibitorsCaption': "라인을 화면에 표시",
+  'callout.inhibitorsCaption': "라인과 소속 팀을 알려 줍니다",
   'callout.inhibitorRespawn': "억제기 재생성",
   'callout.inhibitorRespawnCaption': "억제기가 돌아오기 직전",
   'callout.structuresOurs': "아군 포탑과 억제기",
@@ -417,4 +421,5 @@ export const ko: Messages = {
   'notice.csBelowTarget': "CS 목표 미달",
   'notice.csBelowTargetAt': "CS {cs}/{target}, 목표 미달",
   'notice.ultimateReady': "궁극기 준비",
+
 };

@@ -319,6 +319,10 @@ export const fr: Messages = {
   'changelog.updated': "Spark a été mis à jour vers la version {version}.",
   'changelog.see': "Voir les nouveautés",
   'changelog.dismiss': "Fermer",
+  'changelog.v1_3_0.lanerDeaths': "Alertes de morts clés : le jungler ennemi, ton vis-à-vis et notre jungler, avec le temps de réapparition à l'écran et une alerte avant le retour du jungler ennemi.",
+  'changelog.v1_3_0.lanerStructures': "Alertes de tourelles et d'inhibiteurs : dans ta lane ou dans toutes, les nôtres et ceux de l'ennemi, avec les inhibiteurs sur le point de réapparaître.",
+  'changelog.v1_3_0.lanerLaning': "Alertes de lane : une alerte unique de fenêtre de gank, des contrôles de CS selon ton objectif et ton ultime prête après un long délai.",
+  'changelog.v1_3_0.lanerPresets': "Les préréglages Voie et Jungle incluent les nouvelles alertes adaptées à chaque rôle.",
   'changelog.v1_2_0.whatsNew': "Nouvelle page Nouveautés : découvre ce qui change à chaque version. Après une mise à jour, un point dans la barre latérale t'y amène.",
   'changelog.v1_2_0.volumeWrap': "Le pourcentage du volume en jeu reste sur une seule ligne.",
   'changelog.v1_2_0.mergedCallouts': "Les alertes qui arrivent ensemble sont regroupées : les deux Carapateurs ou les deux buffs en une seule phrase, et trois camps ou plus dans un résumé.",
@@ -351,9 +355,9 @@ export const fr: Messages = {
   'callout.respawnWarnLess': "Prévenir plus tard",
   'callout.respawnWarnMore': "Prévenir plus tôt",
   'callout.turrets': "Tourelle détruite",
-  'callout.turretsCaption': "Lane et niveau à l'écran",
+  'callout.turretsCaption': "Indique la lane et à qui elle était",
   'callout.inhibitors': "Inhibiteur détruit",
-  'callout.inhibitorsCaption': "Lane à l'écran",
+  'callout.inhibitorsCaption': "Indique la lane et à qui elle était",
   'callout.inhibitorRespawn': "Réapparition d'inhibiteur",
   'callout.inhibitorRespawnCaption': "Peu avant le retour d'un inhibiteur",
   'callout.structuresOurs': "Nos tourelles et inhibiteurs",
@@ -417,4 +421,5 @@ export const fr: Messages = {
   'notice.csBelowTarget': "CS sous l'objectif",
   'notice.csBelowTargetAt': "CS {cs}/{target}, sous l'objectif",
   'notice.ultimateReady': "Ultime prête",
+
 };

@@ -319,6 +319,10 @@ export const es: Messages = {
   'changelog.updated': "Spark se actualizó a la versión {version}.",
   'changelog.see': "Ver novedades",
   'changelog.dismiss': "Cerrar",
+  'changelog.v1_3_0.lanerDeaths': "Avisos de muertes clave: el jungla enemigo, tu rival de línea y nuestro jungla, con el tiempo de reaparición en pantalla y un aviso antes de que vuelva el jungla enemigo.",
+  'changelog.v1_3_0.lanerStructures': "Avisos de torretas e inhibidores: en tu línea o en todas, nuestros y enemigos, con los inhibidores a punto de reaparecer.",
+  'changelog.v1_3_0.lanerLaning': "Avisos de línea: un aviso único de ventana de gank, controles de CS según tu objetivo y tu definitiva lista tras un enfriamiento largo.",
+  'changelog.v1_3_0.lanerPresets': "Los presets Línea y Jungla incluyen los nuevos avisos adecuados a cada rol.",
   'changelog.v1_2_0.whatsNew': "Nueva página de Novedades: mira qué cambió en cada versión. Tras una actualización, un punto en la barra lateral te trae aquí.",
   'changelog.v1_2_0.volumeWrap': "El porcentaje de volumen en la partida se mantiene en una sola línea.",
   'changelog.v1_2_0.mergedCallouts': "Los avisos que llegan a la vez se combinan: los dos cangrejos o los dos buffs en una sola frase, y tres o más campamentos en un resumen.",
@@ -351,9 +355,9 @@ export const es: Messages = {
   'callout.respawnWarnLess': "Avisar más tarde",
   'callout.respawnWarnMore': "Avisar antes",
   'callout.turrets': "Torreta destruida",
-  'callout.turretsCaption': "Línea y nivel en pantalla",
+  'callout.turretsCaption': "Dice la línea y de quién era",
   'callout.inhibitors': "Inhibidor destruido",
-  'callout.inhibitorsCaption': "Línea en pantalla",
+  'callout.inhibitorsCaption': "Dice la línea y de quién era",
   'callout.inhibitorRespawn': "Reaparición de inhibidor",
   'callout.inhibitorRespawnCaption': "Poco antes de que vuelva un inhibidor",
   'callout.structuresOurs': "Nuestras torretas e inhibidores",
@@ -417,4 +421,5 @@ export const es: Messages = {
   'notice.csBelowTarget': "CS bajo el objetivo",
   'notice.csBelowTargetAt': "CS {cs}/{target}, bajo objetivo",
   'notice.ultimateReady': "Definitiva lista",
+
 };

@@ -317,6 +317,10 @@ export const en = {
   'changelog.updated': "Spark was updated to version {version}.",
   'changelog.see': "See what's new",
   'changelog.dismiss': "Dismiss",
+  'changelog.v1_3_0.lanerDeaths': "Key deaths callouts: the enemy jungler, your lane opponent and your jungler, with the respawn time on screen and a warning before the enemy jungler is back.",
+  'changelog.v1_3_0.lanerStructures': "Turrets and inhibitors callouts: in your lane or in every lane, ours and the enemy's, with inhibitors about to respawn.",
+  'changelog.v1_3_0.lanerLaning': "Laning callouts: a one-time gank window warning, CS checks against your own target and your ultimate ready after a long cooldown.",
+  'changelog.v1_3_0.lanerPresets': "The Lane and Jungle presets include the new callouts that fit each role.",
   'changelog.v1_2_0.whatsNew': "New What's new page: see what changed in each version. After an update, a dot in the sidebar points you here.",
   'changelog.v1_2_0.volumeWrap': "The in-game volume percentage stays on one line.",
   'changelog.v1_2_0.mergedCallouts': "Callouts that arrive together are combined: both scuttles or both buffs are announced in one phrase, and three or more camps in one summary.",
@@ -349,9 +353,9 @@ export const en = {
   'callout.respawnWarnLess': "Warn later",
   'callout.respawnWarnMore': "Warn earlier",
   'callout.turrets': "Turret destroyed",
-  'callout.turretsCaption': "Lane and tier on screen",
+  'callout.turretsCaption': "Says the lane and whose it was",
   'callout.inhibitors': "Inhibitor destroyed",
-  'callout.inhibitorsCaption': "Lane on screen",
+  'callout.inhibitorsCaption': "Says the lane and whose it was",
   'callout.inhibitorRespawn': "Inhibitor respawning",
   'callout.inhibitorRespawnCaption': "Shortly before an inhibitor is back",
   'callout.structuresOurs': "Our turrets and inhibitors",
@@ -415,6 +419,7 @@ export const en = {
   'notice.csBelowTarget': "CS below target",
   'notice.csBelowTargetAt': "CS {cs}/{target}, below target",
   'notice.ultimateReady': "Ultimate ready",
+
 } as const;
 
 export type MessageKey = keyof typeof en;
