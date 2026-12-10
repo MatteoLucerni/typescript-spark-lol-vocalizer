@@ -15,13 +15,16 @@ import {
   clampToScreen,
   fromFraction,
   kDefaultNoticeAnchor,
+  kLastPlacementKey,
   overlayFrame,
   overlaySides,
+  overlayUiScale,
   parseStoredFraction,
   placementKey,
   toFraction,
 } from '../../shared/notices/placement';
 import { kDefaultSettings, SparkSettings } from '../../shared/settings';
+import { contentZoom } from '../common/displayScale';
 import { startI18n } from '../common/i18n';
 
 const kTickMs = 250;
@@ -56,6 +59,8 @@ class NoticesWindow {
   private timer: number | undefined;
   private ready = false;
   private scale = 1;
+  private zoom = 1;
+  private resolutionQuery: MediaQueryList | null = null;
   private dragging = false;
   private screen: Size = { width: window.screen.width, height: window.screen.height };
   private anchor: Point = { x: 0, y: 0 };
@@ -107,7 +112,7 @@ class NoticesWindow {
       }
     });
     window.addEventListener('storage', event => {
-      if (event.key === null || event.key === placementKey(this.screen)) {
+      if (event.key === null || event.key === placementKey(this.screen) || event.key === kLastPlacementKey) {
         this.loadAnchor();
       }
     });
@@ -118,6 +123,31 @@ class NoticesWindow {
       }
     });
     this.bindMove();
+    this.watchPixelRatio();
+  }
+
+  private watchPixelRatio(): void {
+    this.resolutionQuery?.removeEventListener('change', this.onPixelRatio);
+    this.resolutionQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    this.resolutionQuery.addEventListener('change', this.onPixelRatio);
+  }
+
+  private readonly onPixelRatio = (): void => {
+    this.watchPixelRatio();
+    if (this.applyZoom()) {
+      this.loadAnchor();
+    }
+  };
+
+  private applyZoom(): boolean {
+    const zoom = contentZoom(overlayUiScale(this.scale, this.screen.height), window.devicePixelRatio);
+    if (zoom === this.zoom) {
+      return false;
+    }
+    console.log(`Overlay ${this.screen.width}x${this.screen.height} at display scale ${this.scale}, rendering at ${window.devicePixelRatio}: zoom ${zoom}`);
+    this.zoom = zoom;
+    this.overlay.style.zoom = zoom === 1 ? '' : String(zoom);
+    return true;
   }
 
   private setArea(area: OverlayArea | null): void {
@@ -126,7 +156,7 @@ class NoticesWindow {
     }
     this.screen = { width: area.width, height: area.height };
     this.scale = area.scale > 0 ? area.scale : 1;
-    this.overlay.style.zoom = String(this.scale);
+    this.applyZoom();
   }
 
   private get boxSize(): Size {
@@ -167,13 +197,16 @@ class NoticesWindow {
   }
 
   private loadAnchor(): void {
-    const stored = parseStoredFraction(localStorage.getItem(placementKey(this.screen)));
+    const stored = parseStoredFraction(localStorage.getItem(placementKey(this.screen)))
+      ?? parseStoredFraction(localStorage.getItem(kLastPlacementKey));
     this.anchor = clampToScreen(fromFraction(stored ?? kDefaultNoticeAnchor, this.screen), this.boxSize, this.screen);
     this.layout();
   }
 
   private saveAnchor(): void {
-    localStorage.setItem(placementKey(this.screen), JSON.stringify(toFraction(this.anchor, this.screen)));
+    const fraction = JSON.stringify(toFraction(this.anchor, this.screen));
+    localStorage.setItem(placementKey(this.screen), fraction);
+    localStorage.setItem(kLastPlacementKey, fraction);
   }
 
   private layout(): void {
@@ -212,7 +245,7 @@ class NoticesWindow {
       this.layout();
     });
     this.handle.addEventListener('keydown', event => {
-      const step = (event.shiftKey ? kArrowStepLarge : kArrowStep) * this.scale;
+      const step = (event.shiftKey ? kArrowStepLarge : kArrowStep) * this.zoom;
       const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
       const move = moves[event.key];
       if (!move) {

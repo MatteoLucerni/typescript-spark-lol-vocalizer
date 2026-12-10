@@ -2,6 +2,7 @@ import type { AlertKey } from '../../shared/alerts';
 import type { Team, TimersSnapshot } from '../../shared/messages';
 import type { SparkSettings } from '../../shared/settings';
 import type { CalloutDetails } from '../../shared/callouts';
+import type { Role } from '../../shared/roles';
 import { CannonWaveTracker } from './cannonWaves';
 import { DeathTracker } from './deaths';
 import { GoldTracker, parseGold } from './gold';
@@ -9,7 +10,7 @@ import { JungleTracker, campSpawnAlert, isFirstBuffSpawn } from './jungle';
 import { LiveEventDeduper, LiveEvent, parseLiveEvents } from './liveEvents';
 import { DragonTracker, RespawnTimer, kBaronFirstSpawn, kBaronRespawn } from './objectives';
 import { CsTracker, GankWarning, UltimateTracker } from './laning';
-import { PlayerInfo, findPlayer, findTeam, isJungler, lanePositionOf, parseActivePlayerId, parseActivePlayerLevel, parsePlayers } from './players';
+import { PlayerInfo, findPlayer, findTeam, laneOfRole, parseActivePlayerId, parseActivePlayerLevel, parsePlayers, roleOf } from './players';
 import { StructureContext, StructureTracker, laneOfPosition } from './structures';
 import { ReminderSubject, campSubject, killEventSubject, subjectCamp } from './reminders';
 
@@ -29,6 +30,7 @@ export class MatchTracker {
   private players: PlayerInfo[] = [];
   private teamValue: Team | null = null;
   private gone: ReminderSubject[] = [];
+  private roleOverrideValue: Role | null = null;
 
   private readonly cannon = new CannonWaveTracker();
   private readonly jungle = new JungleTracker();
@@ -61,6 +63,7 @@ export class MatchTracker {
     this.players = [];
     this.teamValue = null;
     this.gone = [];
+    this.roleOverrideValue = null;
     this.cannon.reset();
     this.jungle.reset();
     this.liveEvents.reset();
@@ -94,10 +97,22 @@ export class MatchTracker {
     return findPlayer(this.activePlayerId, this.players);
   }
 
+  public get detectedRole(): Role | null {
+    return roleOf(this.me);
+  }
+
+  public get role(): Role | null {
+    return this.roleOverrideValue ?? this.detectedRole;
+  }
+
+  public setRoleOverride(role: Role | null): void {
+    this.roleOverrideValue = role;
+  }
+
   private structureContext(): StructureContext {
     return {
       team: this.teamValue,
-      myLane: laneOfPosition(lanePositionOf(this.me)),
+      myLane: laneOfPosition(laneOfRole(this.role)),
       players: this.players,
       settings: this.getSettings(),
     };
@@ -124,8 +139,7 @@ export class MatchTracker {
     if (this.baron.tickOneMinuteWarning(clock) && settings.baron) {
       alerts.push('baronOneMinute');
     }
-    const me = this.me;
-    if (this.gank.tick(clock, settings, me !== null && isJungler(me))) {
+    if (this.gank.tick(clock, settings, this.role === 'JUNGLE')) {
       alerts.push('gankWindow');
     }
     alerts.push(...this.collect(this.deaths.tick(clock, settings)));
@@ -242,7 +256,7 @@ export class MatchTracker {
         this.baron.killedAt(event.EventTime, kBaronRespawn);
         return settings.baron ? [{ alert: 'baronSlain' }] : [];
       case 'ChampionKill':
-        return this.deaths.onKill(event.VictimName, this.clock, this.activePlayerId, this.teamValue, settings);
+        return this.deaths.onKill(event.VictimName, this.clock, this.activePlayerId, this.teamValue, this.role, settings);
       case 'TurretKilled':
         return this.structures.onDestroyed(event.TurretKilled, event.KillerName, this.structureContext());
       case 'InhibKilled':
@@ -284,6 +298,8 @@ export class MatchTracker {
       muted,
       eventsAvailable,
       synced: this.clockSeen,
+      detectedRole: this.detectedRole,
+      roleOverride: this.roleOverrideValue,
     };
   }
 }

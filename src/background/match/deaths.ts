@@ -2,7 +2,8 @@ import type { AlertKey } from '../../shared/alerts';
 import type { MessageParams } from '../../shared/i18n';
 import type { Team } from '../../shared/messages';
 import type { SparkSettings } from '../../shared/settings';
-import { PlayerInfo, findPlayer, isJungler, lanePositionOf, teamOf } from './players';
+import type { Role } from '../../shared/roles';
+import { PlayerInfo, findPlayer, isJungler, lanePositionOf, laneOfRole, roleOf, teamOf } from './players';
 
 export const kDeathDetailWaitSeconds = 2;
 
@@ -26,7 +27,7 @@ const kDeathSettings: Readonly<Record<DeathAlert, keyof SparkSettings>> = {
   allyJunglerDead: 'allyJunglerDeath',
 };
 
-export function deathAlertFor(victim: PlayerInfo, me: PlayerInfo | null, team: Team | null): DeathAlert | null {
+export function deathAlertFor(victim: PlayerInfo, me: PlayerInfo | null, team: Team | null, role: Role | null = roleOf(me)): DeathAlert | null {
   if (!me || !team || victim === me) {
     return null;
   }
@@ -38,10 +39,10 @@ export function deathAlertFor(victim: PlayerInfo, me: PlayerInfo | null, team: T
     if (isJungler(victim)) {
       return 'enemyJunglerDead';
     }
-    const myLane = lanePositionOf(me);
+    const myLane = laneOfRole(role);
     return myLane !== null && lanePositionOf(victim) === myLane ? 'laneOpponentDead' : null;
   }
-  return isJungler(victim) && !isJungler(me) ? 'allyJunglerDead' : null;
+  return isJungler(victim) && role !== 'JUNGLE' ? 'allyJunglerDead' : null;
 }
 
 function respawnSeconds(player: PlayerInfo | null): number | null {
@@ -67,12 +68,12 @@ export class DeathTracker {
     this.respawnWarned = false;
   }
 
-  public onKill(victimName: string | undefined, clock: number, me: string | null, team: Team | null, settings: SparkSettings): DeathCallout[] {
+  public onKill(victimName: string | undefined, clock: number, me: string | null, team: Team | null, role: Role | null, settings: SparkSettings): DeathCallout[] {
     const victim = findPlayer(victimName, this.players);
     if (!victim || !victimName) {
       return [];
     }
-    const alert = deathAlertFor(victim, findPlayer(me, this.players), team);
+    const alert = deathAlertFor(victim, findPlayer(me, this.players), team, role);
     if (alert === 'enemyJunglerDead') {
       this.enemyJungler = victimName;
       this.enemyJunglerRespawnAt = null;

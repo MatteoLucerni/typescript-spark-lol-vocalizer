@@ -82,7 +82,7 @@ describe('presets', () => {
 
   it('applies jungle', () => {
     const settings = applyPreset(defaults(), 'jungle');
-    expect(countEnabled(settings)).toBe(13);
+    expect(countEnabled(settings)).toBe(14);
     expect(settings.redBuff).toBe(true);
     expect(settings.enemyJunglerDeath).toBe(true);
     expect(settings.enemyJunglerRespawn).toBe(true);
@@ -91,7 +91,7 @@ describe('presets', () => {
     expect(settings.scuttleBot).toBe(true);
     expect(settings.baron).toBe(true);
     expect(settings.cannonWave).toBe(false);
-    expect(settings.gold).toBe(false);
+    expect(settings.gold).toBe(true);
     expect(detectPreset(settings)).toBe('jungle');
   });
 

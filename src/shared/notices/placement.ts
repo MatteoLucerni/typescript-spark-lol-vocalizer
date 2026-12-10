@@ -50,6 +50,19 @@ export function fromFraction(fraction: Point, screen: Size): Point {
   return { x: Math.round(fraction.x * screen.width), y: Math.round(fraction.y * screen.height) };
 }
 
+export const kLastPlacementKey = 'spark.noticePosition.last';
+export const kReferenceGameHeight = 1080;
+export const kMaxScaleAtReference = 1.25;
+
+export function overlayUiScale(displayScale: number, gameHeight: number): number {
+  const scale = displayScale > 0 && Number.isFinite(displayScale) ? displayScale : 1;
+  if (!(gameHeight > 0) || !Number.isFinite(gameHeight)) {
+    return scale;
+  }
+  const cap = Math.max(1, (gameHeight / kReferenceGameHeight) * kMaxScaleAtReference);
+  return Math.round(Math.min(scale, cap) * 1000) / 1000;
+}
+
 export function placementKey(screen: Size): string {
   return `spark.noticePosition.${Math.round(screen.width)}x${Math.round(screen.height)}`;
 }

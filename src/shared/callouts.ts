@@ -155,7 +155,7 @@ export type PresetId = 'lane' | 'jungle' | 'everything';
 
 export const kPresets: Readonly<Record<PresetId, readonly SettingKey[]>> = {
   lane: ['dragon', 'voidgrubs', 'riftHerald', 'baron', 'cannonWave', 'gold', 'enemyJunglerDeath', 'laneOpponentDeath', 'allyJunglerDeath', 'turrets', 'gankWarning', 'csCheck', 'ultimateReady'],
-  jungle: ['dragon', 'voidgrubs', 'riftHerald', 'baron', 'redBuff', 'blueBuff', 'enemyBuffs', 'scuttleBot', 'scuttleTop', 'enemyJunglerDeath', 'enemyJunglerRespawn', 'turrets', 'ultimateReady'],
+  jungle: ['dragon', 'voidgrubs', 'riftHerald', 'baron', 'redBuff', 'blueBuff', 'enemyBuffs', 'scuttleBot', 'scuttleTop', 'gold', 'enemyJunglerDeath', 'enemyJunglerRespawn', 'turrets', 'ultimateReady'],
   everything: kCalloutKeys,
 };
 

@@ -59,6 +59,21 @@ export function renderBindings(bindings: Record<string, string>): void {
   });
 }
 
+export function renderBindingHints(snapshot: HotkeysSnapshot): void {
+  const bindings = bindingMap(snapshot);
+  const containers = new Set<HTMLElement>();
+  document.querySelectorAll<HTMLElement>('[data-hotkey-hint]').forEach(hint => {
+    const binding = hint.querySelector<HTMLElement>('[data-hotkey-binding]')?.dataset.hotkeyBinding ?? '';
+    hint.hidden = !snapshot.enabled || !bindings[binding];
+    if (hint.parentElement) {
+      containers.add(hint.parentElement);
+    }
+  });
+  containers.forEach(container => {
+    container.hidden = [...container.querySelectorAll<HTMLElement>('[data-hotkey-hint]')].every(hint => hint.hidden);
+  });
+}
+
 export class HotkeyEditor {
   private snapshot: HotkeysSnapshot | null = null;
   private recording: string | null = null;
@@ -73,7 +88,7 @@ export class HotkeyEditor {
   ) {}
 
   private get enabled(): boolean {
-    return this.snapshot?.enabled ?? true;
+    return this.snapshot?.enabled ?? false;
   }
 
   private bindingOf(name: string): string | null | undefined {
@@ -99,6 +114,7 @@ export class HotkeyEditor {
   private apply(snapshot: HotkeysSnapshot): void {
     this.snapshot = snapshot;
     renderBindings(Object.fromEntries(Object.entries(bindingMap(snapshot)).map(([name, binding]) => [name, binding ?? kText.notSet])));
+    renderBindingHints(snapshot);
     this.render();
   }
 

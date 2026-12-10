@@ -16,6 +16,8 @@ const base: TimersSnapshot = {
   muted: false,
   eventsAvailable: true,
   synced: true,
+  detectedRole: null,
+  roleOverride: null,
 };
 
 describe('buildTimerRows', () => {

@@ -47,6 +47,42 @@
             <span class="timer-text"><span class="timer-label" data-i18n="ingame.gold">Gold</span><span class="caption" id="goldDetail"></span></span>
             <span id="goldValue" class="gold-value">-</span>
           </div>
+          <section class="role-card" aria-labelledby="roleTitle">
+            <div class="role-head">
+              <h2 id="roleTitle" class="overline" data-i18n="ingame.role">Your role</h2>
+              <span id="roleStatus" class="caption role-status" role="status"></span>
+            </div>
+            <fieldset class="role-picker" aria-describedby="roleHint">
+              <legend class="visually-hidden" data-i18n="ingame.role">Your role</legend>
+              <label class="role-option">
+                <input class="visually-hidden" type="radio" name="role" value="TOP">
+                <img class="role-icon" src="assets/roles/position-top.png" alt="" width="24" height="24">
+                <span class="role-label" data-i18n="role.top">Top</span>
+              </label>
+              <label class="role-option">
+                <input class="visually-hidden" type="radio" name="role" value="JUNGLE">
+                <img class="role-icon" src="assets/roles/position-jungle.png" alt="" width="24" height="24">
+                <span class="role-label" data-i18n="role.jungle">Jungle</span>
+              </label>
+              <label class="role-option">
+                <input class="visually-hidden" type="radio" name="role" value="MIDDLE">
+                <img class="role-icon" src="assets/roles/position-middle.png" alt="" width="24" height="24">
+                <span class="role-label" data-i18n="role.middle">Mid</span>
+              </label>
+              <label class="role-option">
+                <input class="visually-hidden" type="radio" name="role" value="BOTTOM">
+                <img class="role-icon" src="assets/roles/position-bottom.png" alt="" width="24" height="24">
+                <span class="role-label" data-i18n="role.bottom">Bot</span>
+              </label>
+              <label class="role-option">
+                <input class="visually-hidden" type="radio" name="role" value="UTILITY">
+                <img class="role-icon" src="assets/roles/position-utility.png" alt="" width="24" height="24">
+                <span class="role-label" data-i18n="role.utility">Support</span>
+              </label>
+            </fieldset>
+            <p id="roleHint" class="caption role-hint" data-i18n="ingame.roleHint">Lane callouts follow this role until the match ends.</p>
+            <button id="roleReset" class="role-reset" type="button" data-i18n="ingame.roleReset" hidden>Use detected role</button>
+          </section>
           <h2 class="overline log-title" data-i18n="ingame.recent">Recent callouts</h2>
           <ul id="calloutLog" class="callout-log" aria-live="polite">
             <li class="caption" data-i18n="ingame.noCallouts">No callouts yet.</li>
@@ -138,9 +174,9 @@
           </div>
         </aside>
       </div>
-      <footer class="ig-footer">
-        <span data-i18n="ingame.hideWindow"><kbd data-i18n-slot="hotkey" data-hotkey-binding="spark_showhide">Ctrl+F</kbd> hide window</span>
-        <span data-i18n="ingame.muteHotkey"><kbd data-i18n-slot="hotkey" data-hotkey-binding="spark_mute">Ctrl+Shift+M</kbd> mute</span>
+      <footer class="ig-footer" hidden>
+        <span data-hotkey-hint hidden data-i18n="ingame.hideWindow"><kbd data-i18n-slot="hotkey" data-hotkey-binding="spark_showhide">Ctrl+F</kbd> hide window</span>
+        <span data-hotkey-hint hidden data-i18n="ingame.muteHotkey"><kbd data-i18n-slot="hotkey" data-hotkey-binding="spark_mute">Ctrl+Shift+M</kbd> mute</span>
       </footer>
   </div>
   <div class="layout">
@@ -304,7 +340,7 @@
           <span data-i18n="callouts.restored">Defaults restored.</span>
           <button class="btn-link" type="button" data-undo data-i18n="common.undo">Undo</button>
         </div>
-        <div class="grid-2 callouts-grid">
+        <div class="callouts-grid">
           <%= require('../common/partials/callouts.html?raw') %>
         </div>
         <section class="card panel" aria-labelledby="late-game-title">
@@ -482,9 +518,9 @@
           <div class="panel-row">
             <label for="hotkeysEnabled" class="panel-label">
               <span id="hotkeys-enabled-title" class="title" data-i18n="hotkeys.enabled">Use hotkeys</span>
-              <span class="caption" data-i18n="hotkeys.enabledCaption">Turn off to free every Spark key combination. Your keys come back when you turn them on again.</span>
+              <span class="caption" data-i18n="hotkeys.enabledCaption">Off by default, so Spark never takes over your keys. Turn on to use the combinations below. Turning off later keeps your keys for next time.</span>
             </label>
-            <input id="hotkeysEnabled" class="switch" type="checkbox" role="switch" checked>
+            <input id="hotkeysEnabled" class="switch" type="checkbox" role="switch">
           </div>
           <div id="hotkeyList" class="hotkey-list panel-divider"></div>
           <p id="hotkeyError" class="caption hotkey-error" role="alert" hidden></p>
@@ -546,7 +582,7 @@
           <button class="link-row" type="button" data-open-url="support"><span data-i18n="help.faq">FAQ and troubleshooting</span><span data-i18n="common.open">Open</span></button>
           <button class="link-row" type="button" data-open-url="support"><span data-i18n="help.feedback">Send feedback or report a bug</span><span data-i18n="common.open">Open</span></button>
         </section>
-        <p class="caption legal-note" data-i18n="help.legal">Spark isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+        <p class="caption legal-note" data-i18n="help.legal">Spark was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Spark isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
       </section>
     </main>
   </div>

@@ -107,7 +107,7 @@ export default {
     items: [
       { icon: 'layers', title: 'Presets', text: 'Minimal solo para Dragón y Barón, Standard para la mayoría, Everything para tenerlo todo. También puedes guardar tu propia mezcla.' },
       { icon: 'swords', title: 'Espera a que acabe la pelea', text: 'Mientras tradeas o estás en una teamfight, los avisos menores como oleadas y buffs esperan. Los de objetivos suenan al momento.' },
-      { icon: 'keyboard', title: 'Atajos configurables', text: 'Silencia todo con Ctrl+Shift+M, muestra los Live Timers con Ctrl+F y activa los avisos en pantalla con Ctrl+Shift+N. Cámbialos o quítalos.' },
+      { icon: 'keyboard', title: 'Atajos configurables', text: 'Silencia todo con Ctrl+Shift+M, muestra los Live Timers con Ctrl+F y activa los avisos en pantalla con Ctrl+Shift+N. Cámbialos o quítalos. Desactivados por defecto, actívalos en la app.' },
       { icon: 'volume', title: 'Volumen propio', text: 'El volumen de los avisos es independiente del juego y del sistema, con un botón de prueba para ajustarlo antes de entrar en cola.' },
       { icon: 'ready', title: 'Aceptar partida automáticamente', text: 'Acepta la partida por ti tras el retraso que elijas, para que un descanso no te cueste la cola.' },
       { icon: 'globe', title: 'Siete idiomas de interfaz', text: 'English, Italiano, Español, Français, Deutsch, Português y 한국어. El idioma de voz y el de la interfaz se eligen por separado.' },
@@ -169,7 +169,7 @@ export default {
     issues: 'Informar de un problema',
     license: 'Licencia',
     privacy: 'Privacidad',
-    riot: 'Spark isn\'t endorsed by Riot Games and doesn\'t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.',
+    riot: 'Spark was created under Riot Games\' "Legal Jibber Jabber" policy using assets owned by Riot Games. Spark isn\'t endorsed by Riot Games and doesn\'t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.',
     overwolf: 'Spark no está afiliado a Overwolf ni respaldado por Overwolf.',
   },
 };
