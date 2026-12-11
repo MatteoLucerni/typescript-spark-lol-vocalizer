@@ -383,19 +383,6 @@ main:focus {
   transform: scaleX(0);
 }
 
-@supports (animation-timeline: scroll()) {
-  .scroll-progress {
-    animation: progress linear both;
-    animation-timeline: scroll(root);
-  }
-}
-
-@keyframes progress {
-  to {
-    transform: scaleX(1);
-  }
-}
-
 .hero {
   position: relative;
   padding-top: clamp(48px, 8vw, 104px);

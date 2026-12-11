@@ -343,10 +343,43 @@
     reducedMotion.addEventListener?.('change', () => (reducedMotion.matches ? stop() : start()));
   }
 
+  function setupProgress() {
+    const bar = document.querySelector('.scroll-progress');
+    if (!bar) {
+      return;
+    }
+    const root = document.documentElement;
+    let frame = 0;
+    let last = -1;
+
+    function update() {
+      frame = 0;
+      const max = root.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      const value = Math.round(ratio * 1000) / 1000;
+      if (value !== last) {
+        last = value;
+        bar.style.transform = `scaleX(${value})`;
+      }
+    }
+
+    function schedule() {
+      if (!frame) {
+        frame = window.requestAnimationFrame(update);
+      }
+    }
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    window.addEventListener('load', schedule);
+    update();
+  }
+
   setupNav();
   setupHeroPlay();
   setupHear();
   setupTicker();
   setupSteps();
   setupSim();
+  setupProgress();
 })();
