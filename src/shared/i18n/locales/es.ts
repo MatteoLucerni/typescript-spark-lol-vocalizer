@@ -331,6 +331,8 @@ export const es: Messages = {
   'changelog.updated': "Spark se actualizó a la versión {version}.",
   'changelog.see': "Ver novedades",
   'changelog.dismiss': "Cerrar",
+  'changelog.v1_3_1.italianVoice': "La voz italiana suena más natural, con una entonación más tranquila y plana, y Baron se pronuncia a la italiana.",
+  'changelog.v1_3_1.italianTerms': "Los avisos y textos en italiano dicen Voidgrubs, como en el cliente en inglés, en lugar de larve.",
   'changelog.v1_3_0.lanerCallouts': "Nuevos avisos de línea: muertes clave con el tiempo de reaparición en pantalla, torretas e inhibidores en tu línea o en todas, un aviso de ventana de gank, controles de CS y tu definitiva lista.",
   'changelog.v1_3_0.lanerPresets': "Los presets Línea y Jungla incluyen los nuevos avisos adecuados a cada rol, y el preset Jungla ahora también tiene el aviso de oro.",
   'changelog.v1_3_0.hotkeysOff': "Los atajos vienen desactivados por defecto en las instalaciones nuevas, para que Spark nunca ocupe tus teclas. Actívalos en la página Atajos de teclado.",

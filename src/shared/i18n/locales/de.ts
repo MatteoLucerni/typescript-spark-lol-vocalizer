@@ -331,6 +331,8 @@ export const de: Messages = {
   'changelog.updated': "Spark wurde auf Version {version} aktualisiert.",
   'changelog.see': "Neuigkeiten ansehen",
   'changelog.dismiss': "Schließen",
+  'changelog.v1_3_1.italianVoice': "Die italienische Stimme klingt natürlicher, mit ruhigerer und flacherer Betonung, und Baron wird italienisch ausgesprochen.",
+  'changelog.v1_3_1.italianTerms': "Italienische Callouts und Texte sagen Voidgrubs wie im englischen Client statt larve.",
   'changelog.v1_3_0.lanerCallouts': "Neue Lane-Callouts: wichtige Tode mit Respawn-Zeit auf dem Bildschirm, Türme und Inhibitoren auf deiner Lane oder allen Lanes, eine Gank-Fenster-Warnung, CS-Checks und deine bereite Ultimate.",
   'changelog.v1_3_0.lanerPresets': "Die Presets Lane und Jungle enthalten die neuen Callouts, die zur jeweiligen Rolle passen, und das Preset Jungle hat jetzt auch die Gold-Erinnerung.",
   'changelog.v1_3_0.hotkeysOff': "Tastenkürzel sind bei neuen Installationen standardmäßig aus, damit Spark nie deine Tasten belegt. Schalte sie auf der Seite Tastenkürzel ein.",

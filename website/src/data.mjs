@@ -12,7 +12,7 @@ export const phrases = {
   it: {
     dragonOneMinute: 'Il drago spawna tra un minuto.',
     baronSpawn: 'Il Baron è spawnato.',
-    voidgrubsSpawn: 'Le larve sono spawnate.',
+    voidgrubsSpawn: 'I Voidgrubs sono spawnati.',
     cannonWave: 'Arriva la wave col cannone.',
     redSpawn: 'Il nostro red è spawnato.',
     pickTurn: 'Tocca a te pickare.',
