@@ -16,6 +16,13 @@ export const kChangeKinds: readonly ChangeKind[] = ['new', 'improved', 'fixed'];
 
 export const kChangelog: readonly ChangelogRelease[] = [
   {
+    version: '1.3.1',
+    changes: [
+      { kind: 'improved', text: 'changelog.v1_3_1.italianVoice' },
+      { kind: 'improved', text: 'changelog.v1_3_1.italianTerms' },
+    ],
+  },
+  {
     version: '1.3.0',
     changes: [
       { kind: 'new', text: 'changelog.v1_3_0.lanerCallouts' },

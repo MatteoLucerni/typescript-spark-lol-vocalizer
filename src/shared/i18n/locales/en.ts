@@ -329,6 +329,8 @@ export const en = {
   'changelog.updated': "Spark was updated to version {version}.",
   'changelog.see': "See what's new",
   'changelog.dismiss': "Dismiss",
+  'changelog.v1_3_1.italianVoice': "The Italian voice sounds more natural, with a calmer and flatter delivery and Baron pronounced the Italian way.",
+  'changelog.v1_3_1.italianTerms': "Italian callouts and texts say Voidgrubs, as in the English client, instead of larve.",
   'changelog.v1_3_0.lanerCallouts': "New lane callouts: key deaths with the respawn time on screen, turrets and inhibitors in your lane or every lane, a gank window warning, CS checks and your ultimate ready.",
   'changelog.v1_3_0.lanerPresets': "The Lane and Jungle presets include the new callouts that fit each role, and the Jungle preset now also has the gold reminder.",
   'changelog.v1_3_0.hotkeysOff': "Hotkeys are off by default on new installs, so Spark never takes over your keys. Turn them on in the Hotkeys page.",
