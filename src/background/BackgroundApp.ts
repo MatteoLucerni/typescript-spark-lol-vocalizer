@@ -19,6 +19,7 @@ import { AudioPlayer } from '../windows/common/AudioPlayer';
 import type { TurnType } from './champSelect/turns';
 
 const kSettingsListeners: readonly WindowName[] = [kWindowNames.desktop, kWindowNames.notices];
+const kChampSelectSounds: readonly AlertKey[] = ['banTurn', 'pickTurn'];
 
 export class BackgroundApp {
   private readonly settingsStore = new SettingsStore();
@@ -33,7 +34,7 @@ export class BackgroundApp {
   private readonly windows = new WindowManager();
   private readonly teamfight = new TeamfightGate();
   private readonly launcher = new LauncherService();
-  private readonly champSelectPlayer = new AudioPlayer();
+  private readonly champSelectPlayer = new AudioPlayer(undefined, kChampSelectSounds);
   private inMatch = false;
   private gameRunning = false;
   private readonly gameEvents = new GameEventsService({

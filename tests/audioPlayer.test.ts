@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { kAlerts } from '../src/shared/alerts';
-import { AudioPlayer } from '../src/windows/common/AudioPlayer';
+import { AudioPlayer, kIdleSuspendMs } from '../src/windows/common/AudioPlayer';
 
 class FakeSource {
   public buffer: unknown = null;
@@ -17,6 +17,9 @@ class FakeContext {
   public decoded: ArrayBuffer[] = [];
   public resume = vi.fn(async () => {
     this.state = 'running';
+  });
+  public suspend = vi.fn(async () => {
+    this.state = 'suspended';
   });
   public createGain() {
     return { gain: { value: 1 }, connect: vi.fn() };
@@ -85,5 +88,47 @@ describe('AudioPlayer', () => {
     await flush();
     await flush();
     expect(context.sources).toHaveLength(2);
+  });
+
+  it('keeps only the clips of the current language and skips repeated settings', async () => {
+    const context = new FakeContext();
+    const player = new AudioPlayer(() => context as unknown as AudioContext);
+    player.setLanguage('it');
+    player.setLanguage('it');
+    await flush();
+    expect(fetchMock).toHaveBeenCalledTimes(Object.keys(kAlerts).length);
+    player.setLanguage('fr');
+    await flush();
+    expect(fetchMock).toHaveBeenCalledTimes(Object.keys(kAlerts).length * 2);
+    expect(fetchMock).toHaveBeenLastCalledWith(expect.stringMatching(/^assets\/voice\/fr\//));
+  });
+
+  it('preloads only the clips it was given and creates no audio output until a clip plays', async () => {
+    const factory = vi.fn(() => new FakeContext() as unknown as AudioContext);
+    const player = new AudioPlayer(factory, ['banTurn', 'pickTurn']);
+    player.setLanguage('en');
+    await flush();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(factory).not.toHaveBeenCalled();
+  });
+
+  it('suspends the audio output when idle and resumes it for the next clip', async () => {
+    vi.useFakeTimers();
+    try {
+      const context = new FakeContext();
+      const player = new AudioPlayer(() => context as unknown as AudioContext);
+      player.enqueue(kAlerts.redSpawn);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(context.sources).toHaveLength(1);
+      await vi.advanceTimersByTimeAsync(kIdleSuspendMs);
+      expect(context.suspend).toHaveBeenCalledTimes(1);
+      expect(context.state).toBe('suspended');
+      player.enqueue(kAlerts.blueSpawn);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(context.resume).toHaveBeenCalled();
+      expect(context.sources).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

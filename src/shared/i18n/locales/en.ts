@@ -339,6 +339,7 @@ export const en = {
   'changelog.see': "See what's new",
   'changelog.dismiss': "Dismiss",
   'changelog.v1_5_0.supportPage': "New Support Spark page in the sidebar, under Help and support: donate on Ko-fi, or contribute to Spark on GitHub, since the project is open source.",
+  'changelog.v1_4_3.performance': "Spark is lighter on your PC during a match: it checks for League less often, turns its audio off between callouts, keeps voice clips in less memory and only redraws Live Timers when something changes. The overlay box and the website animate more smoothly too.",
   'changelog.v1_4_3.security': "Spark now ships its own fonts instead of loading them from Google, and its windows only accept requests from Spark's own pages and links to Spark's website and support page.",
   'changelog.v1_4_2.midGameCatchUp': "Starting Spark during a match now picks it up where it is: Dragon, Elder and Baron timers, camps already taken and the enemy jungler respawn follow the match in progress.",
   'changelog.v1_4_2.midGameQuiet': "Starting Spark during a match no longer calls out kills, turrets and spawns from before it opened. Objectives already on the map show as UP in Live Timers.",

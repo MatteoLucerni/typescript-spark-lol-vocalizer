@@ -3,7 +3,9 @@ import https from 'https';
 import type { ProcessState } from '../shared/bridge';
 import { kClientProcess, kGameProcess, parseTasklist } from './processList';
 
-const kPollMs = 2000;
+const kClientPollMs = 2000;
+const kIdlePollMs = 4000;
+const kGamePollMs = 5000;
 const kCommandTimeoutMs = 5000;
 const kLiveClientTimeoutMs = 1500;
 const kFirstPollWaitMs = 8000;
@@ -47,10 +49,17 @@ export function clientCommandLine(): Promise<string | null> {
   ]).then(output => output?.trim() || null);
 }
 
+export function processPollDelay(state: ProcessState): number {
+  if (state.gameRunning) {
+    return kGamePollMs;
+  }
+  return state.clientRunning ? kClientPollMs : kIdlePollMs;
+}
+
 export class ProcessMonitor {
   private state: ProcessState = { clientRunning: false, gameRunning: false };
-  private timer: ReturnType<typeof setInterval> | undefined;
-  private polling = false;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private running = false;
   private markChecked: () => void = () => undefined;
   private readonly checked = new Promise<void>(resolve => {
     this.markChecked = resolve;
@@ -73,27 +82,34 @@ export class ProcessMonitor {
   }
 
   public start(): void {
-    void this.poll();
-    this.timer = setInterval(() => void this.poll(), kPollMs);
+    if (this.running) {
+      return;
+    }
+    this.running = true;
+    void this.loop();
   }
 
   public stop(): void {
-    clearInterval(this.timer);
+    this.running = false;
+    clearTimeout(this.timer);
   }
 
-  private async poll(): Promise<void> {
+  private async loop(): Promise<void> {
     if (process.platform !== 'win32') {
       this.markChecked();
       return;
     }
-    if (this.polling) {
-      return;
+    await this.poll();
+    if (this.running) {
+      this.timer = setTimeout(() => void this.loop(), processPollDelay(this.state));
     }
-    this.polling = true;
+  }
+
+  private async poll(): Promise<void> {
     const output = await run('tasklist.exe', ['/FO', 'CSV', '/NH']);
     const names = output === null ? null : parseTasklist(output);
-    const gameRunning = names?.has(kGameProcess) === true && await liveClientListening();
-    this.polling = false;
+    const gameProcess = names?.has(kGameProcess) === true;
+    const gameRunning = gameProcess && (this.state.gameRunning || await liveClientListening());
     if (names === null) {
       return;
     }

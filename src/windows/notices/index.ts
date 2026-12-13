@@ -27,7 +27,6 @@ import { kDefaultSettings, SparkSettings } from '../../shared/settings';
 import { contentZoom } from '../common/displayScale';
 import { startI18n } from '../common/i18n';
 
-const kTickMs = 250;
 const kFadeMs = 150;
 const kRevealFallbackMs = 120;
 const kArrowStep = 8;
@@ -270,7 +269,7 @@ class NoticesWindow {
       }
     }
     this.render();
-    this.ensureTicking();
+    this.scheduleTick();
   }
 
   private renderPending(items: PendingNotice[]): void {
@@ -364,19 +363,20 @@ class NoticesWindow {
     }, kFadeMs);
   }
 
-  private ensureTicking(): void {
-    if (this.timer !== undefined) {
+  private scheduleTick(): void {
+    window.clearTimeout(this.timer);
+    this.timer = undefined;
+    const deadline = this.queue.nextDeadline();
+    if (deadline === null) {
       return;
     }
-    this.timer = window.setInterval(() => {
+    this.timer = window.setTimeout(() => {
+      this.timer = undefined;
       if (this.queue.tick(Date.now())) {
         this.render();
       }
-      if (this.queue.visible.length === 0 && this.queue.pending === 0) {
-        window.clearInterval(this.timer);
-        this.timer = undefined;
-      }
-    }, kTickMs);
+      this.scheduleTick();
+    }, Math.max(0, deadline - Date.now()));
   }
 
   private render(): void {

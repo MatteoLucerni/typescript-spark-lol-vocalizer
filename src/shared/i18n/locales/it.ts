@@ -341,6 +341,7 @@ export const it: Messages = {
   'changelog.see': "Vedi le novità",
   'changelog.dismiss': "Chiudi",
   'changelog.v1_5_0.supportPage': "Nuova pagina Supporta Spark nella barra laterale, sotto Aiuto e supporto: puoi donare su Ko-fi o contribuire su GitHub, dato che il progetto è open source.",
+  'changelog.v1_4_3.performance': "Spark pesa meno sul PC durante la partita: controlla League meno spesso, spegne l'audio tra un avviso e l'altro, tiene le voci in meno memoria e ridisegna i Timer live solo quando qualcosa cambia. Anche il riquadro in gioco e il sito si animano in modo più fluido.",
   'changelog.v1_4_3.security': "Spark ora include i propri font invece di scaricarli da Google, e le sue finestre accettano solo richieste dalle pagine di Spark e link al sito e alla pagina di supporto di Spark.",
   'changelog.v1_4_2.midGameCatchUp': "Se avvii Spark a partita iniziata, ora riprende dal punto in cui è: i timer di Drago, Drago Elder e Baron, i campi già presi e il respawn del jungler nemico seguono la partita in corso.",
   'changelog.v1_4_2.midGameQuiet': "Se avvii Spark a partita iniziata, non annuncia più uccisioni, torri e spawn avvenuti prima dell'apertura. Gli obiettivi già sulla mappa appaiono come UP nei Timer live.",

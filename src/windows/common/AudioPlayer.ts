@@ -1,8 +1,9 @@
-import type { AlertSound } from '../../shared/alerts';
+import type { AlertKey, AlertSound } from '../../shared/alerts';
 import { kAlerts } from '../../shared/alerts';
 import { VoiceLanguage, kDefaultVoiceLanguage, voiceFilePaths, voiceKeyFor } from '../../shared/voices';
 
 const kResumeTimeoutMs = 500;
+export const kIdleSuspendMs = 3000;
 
 type AudioContextFactory = () => AudioContext | null;
 
@@ -14,12 +15,16 @@ export class AudioPlayer {
   private queue: AlertSound[] = [];
   private playing = false;
   private volume = 1;
-  private language: VoiceLanguage = kDefaultVoiceLanguage;
+  private language: VoiceLanguage | null = null;
   private context: AudioContext | null = null;
   private gain: GainNode | null = null;
-  private readonly buffers = new Map<string, Promise<AudioBuffer>>();
+  private idleTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly clips = new Map<string, Promise<ArrayBuffer>>();
 
-  public constructor(private readonly contextFactory: AudioContextFactory = createAudioContext) {}
+  public constructor(
+    private readonly contextFactory: AudioContextFactory = createAudioContext,
+    private readonly preloadKeys: readonly AlertKey[] = Object.keys(kAlerts) as AlertKey[],
+  ) {}
 
   public setVolume(percent: number): void {
     this.volume = Math.min(1, Math.max(0, percent / 100));
@@ -29,26 +34,32 @@ export class AudioPlayer {
   }
 
   public setLanguage(language: VoiceLanguage): void {
+    if (language === this.language) {
+      return;
+    }
     this.language = language;
+    this.clips.clear();
     this.warmUp();
   }
 
   public warmUp(): void {
-    const context = this.output();
-    if (!context) {
-      return;
-    }
-    void context.resume().catch(() => undefined);
-    for (const key of Object.keys(kAlerts)) {
-      void this.load(voiceFilePaths(this.language, key)[0]).catch(() => undefined);
+    const language = this.currentLanguage;
+    for (const key of this.preloadKeys) {
+      void this.fetchClip(voiceFilePaths(language, key)[0]).catch(() => undefined);
     }
   }
 
   public enqueue(sound: AlertSound): void {
+    clearTimeout(this.idleTimer);
+    this.idleTimer = undefined;
     this.queue.push(sound);
     if (!this.playing) {
       this.playNext();
     }
+  }
+
+  private get currentLanguage(): VoiceLanguage {
+    return this.language ?? kDefaultVoiceLanguage;
   }
 
   private output(): AudioContext | null {
@@ -63,38 +74,54 @@ export class AudioPlayer {
     return this.context;
   }
 
-  private load(path: string): Promise<AudioBuffer> {
-    let buffer = this.buffers.get(path);
-    if (!buffer) {
-      buffer = fetch(path)
-        .then(response => {
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-          }
-          return response.arrayBuffer();
-        })
-        .then(data => {
-          const context = this.output();
-          if (!context) {
-            throw new Error('Web Audio is unavailable');
-          }
-          return context.decodeAudioData(data);
-        });
-      buffer.catch(() => this.buffers.delete(path));
-      this.buffers.set(path, buffer);
+  private fetchClip(path: string): Promise<ArrayBuffer> {
+    let clip = this.clips.get(path);
+    if (!clip) {
+      clip = fetch(path).then(response => {
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        return response.arrayBuffer();
+      });
+      const pending = clip;
+      pending.catch(() => {
+        if (this.clips.get(path) === pending) {
+          this.clips.delete(path);
+        }
+      });
+      this.clips.set(path, clip);
     }
-    return buffer;
+    return clip;
+  }
+
+  private async decode(context: AudioContext, path: string): Promise<AudioBuffer> {
+    const data = await this.fetchClip(path);
+    return context.decodeAudioData(data.slice(0));
   }
 
   private playNext(): void {
     const next = this.queue.shift();
     if (!next) {
       this.playing = false;
+      this.scheduleSuspend();
       return;
     }
     this.playing = true;
     const key = voiceKeyFor(next);
-    void this.playFirstAvailable(key ? voiceFilePaths(this.language, key) : [], next);
+    void this.playFirstAvailable(key ? voiceFilePaths(this.currentLanguage, key) : [], next);
+  }
+
+  private scheduleSuspend(): void {
+    const context = this.context;
+    if (!context || this.idleTimer !== undefined) {
+      return;
+    }
+    this.idleTimer = setTimeout(() => {
+      this.idleTimer = undefined;
+      if (!this.playing && context.state === 'running') {
+        void context.suspend().catch(() => undefined);
+      }
+    }, kIdleSuspendMs);
   }
 
   private async playFirstAvailable(paths: string[], sound: AlertSound): Promise<void> {
@@ -102,7 +129,7 @@ export class AudioPlayer {
     if (context && this.gain && (await this.resume(context))) {
       for (const path of paths) {
         try {
-          const buffer = await this.load(path);
+          const buffer = await this.decode(context, path);
           await this.playBuffer(context, this.gain, buffer);
           this.playNext();
           return;
@@ -123,8 +150,12 @@ export class AudioPlayer {
 
   private async resume(context: AudioContext): Promise<boolean> {
     if (context.state !== 'running') {
-      const timeout = new Promise<void>(resolve => setTimeout(resolve, kResumeTimeoutMs));
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const timeout = new Promise<void>(resolve => {
+        timer = setTimeout(resolve, kResumeTimeoutMs);
+      });
       await Promise.race([context.resume().catch(() => undefined), timeout]);
+      clearTimeout(timer);
     }
     return context.state === 'running';
   }

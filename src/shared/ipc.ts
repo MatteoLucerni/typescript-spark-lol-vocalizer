@@ -26,6 +26,7 @@ export const kIpc = {
   overlayAreaChanged: 'spark:overlay-area-changed',
   displayScale: 'spark:display-scale',
   displayScaleChanged: 'spark:display-scale-changed',
+  windowShown: 'spark:window-shown',
   hotkeys: 'spark:hotkeys',
   assignHotkey: 'spark:assign-hotkey',
   unassignHotkey: 'spark:unassign-hotkey',

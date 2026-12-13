@@ -24,6 +24,7 @@ export const kChangelog: readonly ChangelogRelease[] = [
   {
     version: '1.4.3',
     changes: [
+      { kind: 'improved', text: 'changelog.v1_4_3.performance' },
       { kind: 'improved', text: 'changelog.v1_4_3.security' },
     ],
   },

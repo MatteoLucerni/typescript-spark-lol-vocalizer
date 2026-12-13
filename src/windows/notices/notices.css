@@ -168,6 +168,7 @@ body.notices {
 }
 
 .notice-pending {
+  position: relative;
   padding-right: 4px;
   border-left: 3px solid var(--color-accent);
 }
@@ -175,12 +176,22 @@ body.notices {
 .notice-pending.is-reminding {
   border-color: var(--color-accent);
   box-shadow: 0 0 0 2px var(--color-accent), 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.notice-pending.is-reminding::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 4px var(--color-accent-soft);
+  opacity: 0;
+  pointer-events: none;
   animation: remind-pulse 600ms ease-in-out 2;
 }
 
 @keyframes remind-pulse {
   50% {
-    box-shadow: 0 0 0 4px var(--color-accent-soft), 0 4px 16px rgba(0, 0, 0, 0.4);
+    opacity: 1;
   }
 }
 

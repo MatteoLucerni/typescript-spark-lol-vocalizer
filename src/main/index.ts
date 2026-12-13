@@ -316,6 +316,11 @@ function createDesktop(): void {
     scheduleScaleSync();
     scheduleWindowStateSave();
   });
+  const sendShown = (shown: boolean) => send(kWindowNames.desktop, kIpc.windowShown, shown);
+  window.on('show', () => sendShown(!window.isMinimized()));
+  window.on('restore', () => sendShown(window.isVisible()));
+  window.on('hide', () => sendShown(false));
+  window.on('minimize', () => sendShown(false));
   window.on('maximize', scheduleWindowStateSave);
   window.on('unmaximize', scheduleWindowStateSave);
   window.on('restore', ensureDesktopOnScreen);

@@ -52,6 +52,9 @@ export class RolePicker {
   }
 
   public update(snapshot: TimersSnapshot): void {
+    if (snapshot.detectedRole === this.state.detected && snapshot.roleOverride === this.state.override) {
+      return;
+    }
     this.state = { detected: snapshot.detectedRole, override: snapshot.roleOverride };
     this.render();
   }
