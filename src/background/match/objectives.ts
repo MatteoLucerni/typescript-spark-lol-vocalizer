@@ -7,10 +7,12 @@ export const kDrakesForSoul = 4;
 export const kBaronFirstSpawn = 1200;
 export const kBaronRespawn = 360;
 const kOneMinute = 60;
+const kLateWarningSeconds = 5;
 
 export class RespawnTimer {
   private nextSpawn: number;
   private warned = false;
+  private killed = false;
 
   constructor(private readonly firstSpawn: number) {
     this.nextSpawn = firstSpawn;
@@ -20,14 +22,20 @@ export class RespawnTimer {
     return this.nextSpawn;
   }
 
+  public get fromKill(): boolean {
+    return this.killed;
+  }
+
   public reset(): void {
     this.nextSpawn = this.firstSpawn;
     this.warned = false;
+    this.killed = false;
   }
 
   public killedAt(time: number, respawnDelay: number): void {
     this.nextSpawn = time + respawnDelay;
     this.warned = false;
+    this.killed = true;
   }
 
   public tickOneMinuteWarning(clock: number): boolean {
@@ -36,7 +44,7 @@ export class RespawnTimer {
       return false;
     }
     this.warned = true;
-    return true;
+    return remaining >= kOneMinute - kLateWarningSeconds;
   }
 }
 

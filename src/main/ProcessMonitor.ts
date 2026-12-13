@@ -6,6 +6,7 @@ import { kClientProcess, kGameProcess, parseTasklist } from './processList';
 const kPollMs = 2000;
 const kCommandTimeoutMs = 5000;
 const kLiveClientTimeoutMs = 1500;
+const kFirstPollWaitMs = 8000;
 
 function run(command: string, args: string[]): Promise<string | null> {
   return new Promise(resolve => {
@@ -50,10 +51,24 @@ export class ProcessMonitor {
   private state: ProcessState = { clientRunning: false, gameRunning: false };
   private timer: ReturnType<typeof setInterval> | undefined;
   private polling = false;
+  private markChecked: () => void = () => undefined;
+  private readonly checked = new Promise<void>(resolve => {
+    this.markChecked = resolve;
+  });
 
   constructor(private readonly onChange: (state: ProcessState) => void) {}
 
   public get current(): ProcessState {
+    return this.state;
+  }
+
+  public async checkedState(waitMs = kFirstPollWaitMs): Promise<ProcessState> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<void>(resolve => {
+      timer = setTimeout(resolve, waitMs);
+    });
+    await Promise.race([this.checked, timeout]);
+    clearTimeout(timer);
     return this.state;
   }
 
@@ -67,7 +82,11 @@ export class ProcessMonitor {
   }
 
   private async poll(): Promise<void> {
-    if (this.polling || process.platform !== 'win32') {
+    if (process.platform !== 'win32') {
+      this.markChecked();
+      return;
+    }
+    if (this.polling) {
       return;
     }
     this.polling = true;
@@ -83,5 +102,6 @@ export class ProcessMonitor {
       this.state = next;
       this.onChange(next);
     }
+    this.markChecked();
   }
 }

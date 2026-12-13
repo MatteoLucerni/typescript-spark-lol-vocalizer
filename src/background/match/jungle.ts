@@ -47,7 +47,11 @@ export class JungleTracker {
     return this.alive.get(name) === true;
   }
 
-  public update(campsRaw: Record<string, unknown>, clock: number): CampSpawn[] {
+  public isKnown(name: string): boolean {
+    return this.alive.has(name);
+  }
+
+  public update(campsRaw: Record<string, unknown>, clock: number, baseline = false): CampSpawn[] {
     const spawns: CampSpawn[] = [];
     for (const raw of Object.values(campsRaw)) {
       const camp = parseCamp(raw);
@@ -59,7 +63,7 @@ export class JungleTracker {
       if (!camp.alive && previous === true) {
         this.deaths.push(camp.name);
       }
-      if (!camp.alive || previous === true) {
+      if (!camp.alive || previous === true || (baseline && previous === undefined)) {
         continue;
       }
       const unknownButExpected = previous === undefined &&

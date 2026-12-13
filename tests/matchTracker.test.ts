@@ -118,6 +118,8 @@ describe('MatchTracker full match', () => {
 
   it('does not replay past events when the app starts mid game', () => {
     const tracker = new MatchTracker(() => kDefaultSettings);
+    tracker.onActivePlayer(kActivePlayerRaw);
+    tracker.onAllPlayers(kAllPlayersRaw);
     tracker.onClock(700);
     const alerts = tracker.onLiveEvents(eventsPayload([{ EventID: 1, EventName: 'DragonKill', EventTime: 330, DragonType: 'Fire', KillerName: 'X' }]));
     expect(alerts).toEqual([]);
@@ -145,7 +147,7 @@ describe('MatchTracker full match', () => {
     expect(tracker.snapshot(true)).toEqual({
       clock: 412,
       team: 'ORDER',
-      nextDragon: 300,
+      nextDragon: null,
       nextDragonIsElder: false,
       dragonAlive: false,
       nextBaron: 1200,
@@ -163,12 +165,23 @@ describe('MatchTracker full match', () => {
 });
 
 describe('MatchTracker sync state', () => {
-  it('is not synced until the first match clock, and again after a reset', () => {
+  it('is not synced until the first match clock and the players, and again after a reset', () => {
     const tracker = new MatchTracker(() => kDefaultSettings);
     expect(tracker.snapshot(false).synced).toBe(false);
     tracker.onClock(12);
+    expect(tracker.snapshot(false).synced).toBe(false);
+    tracker.onAllPlayers(kAllPlayersRaw);
     expect(tracker.snapshot(false).synced).toBe(true);
     tracker.reset();
     expect(tracker.snapshot(false).synced).toBe(false);
+  });
+
+  it('syncs without the players once the grace period has passed', () => {
+    const tracker = new MatchTracker(() => kDefaultSettings);
+    tracker.onClock(12);
+    tracker.onClock(16);
+    expect(tracker.snapshot(false).synced).toBe(false);
+    tracker.onClock(17);
+    expect(tracker.snapshot(false).synced).toBe(true);
   });
 });

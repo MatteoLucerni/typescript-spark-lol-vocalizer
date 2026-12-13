@@ -149,6 +149,7 @@ export default {
       { q: 'Dans quelles langues Spark parle-t-il ?', a: 'Les annonces vocales existent en anglais, italien, espagnol, français, allemand et portugais du Brésil. L\'interface existe aussi en coréen.' },
       { q: 'Spark fonctionne-t-il sur Mac ?', a: 'Non. Spark fonctionne uniquement sous Windows 10 et Windows 11.' },
       { q: 'Puis-je choisir les annonces que j\'entends ?', a: 'Oui. Pars du preset Minimal, Standard ou Everything, puis active ou désactive chaque annonce. Les changements s\'appliquent tout de suite, même en partie.' },
+      { q: 'Puis-je lancer Spark une fois la partie commencée ?', a: 'Oui. Spark lit la partie en cours et reprend les minuteurs du Drake, du Drake ancestral et du Baron, les camps déjà pris et la réapparition du jungler ennemi. Il n\'annonce rien de ce qui s\'est passé avant son ouverture, et les objectifs déjà sur la carte s\'affichent comme présents dans les minuteurs en direct.' },
       { q: 'Faut-il un micro ou un chat vocal ?', a: 'Non. Spark joue l\'audio pour toi uniquement. Rien n\'est envoyé à ton équipe.' },
       { q: 'Spark est-il gratuit ?', a: 'Oui. Spark est gratuit à télécharger et à utiliser.' },
       { q: 'Spark est-il open source ?', a: 'Oui. Le code source est sur GitHub sous licence Apache 2.0. Le nom et le logo Spark ne font pas partie de cette licence.' },
