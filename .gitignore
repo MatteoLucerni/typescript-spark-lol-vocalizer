@@ -30,3 +30,6 @@ __pycache__
 
 # Packaged builds
 releases
+coverage
+test-results
+playwright-report

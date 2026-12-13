@@ -12,7 +12,7 @@ export interface ChangelogRelease {
   changes: readonly ChangelogEntry[];
 }
 
-export const kChangeKinds: readonly ChangeKind[] = ['new', 'improved', 'fixed'];
+const kChangeKinds: readonly ChangeKind[] = ['new', 'improved', 'fixed'];
 
 export const kChangelog: readonly ChangelogRelease[] = [
   {

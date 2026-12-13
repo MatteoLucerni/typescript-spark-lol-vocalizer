@@ -1,4 +1,4 @@
-import type { AlertKey, AlertSound } from './alerts';
+import type { AlertKey } from './alerts';
 import { bridge } from './bridge';
 import type { CalloutNotice } from './callouts';
 import type { Role } from './roles';
@@ -26,7 +26,6 @@ export type Team = 'ORDER' | 'CHAOS';
 
 export interface CalloutMessage {
   key: AlertKey;
-  sound: AlertSound;
   notice: CalloutNotice | null;
   voice: boolean;
   clock: number;
@@ -49,7 +48,6 @@ export interface MessageMap {
   pending_request: { from: WindowName };
   notice_remind: { id: number };
   notice_acknowledge: { from: WindowName; id: number };
-  notice_preview: { from: WindowName };
   mute_toggle: { from: WindowName };
   client_status: ClientStatus;
   match_state: { inMatch: boolean };

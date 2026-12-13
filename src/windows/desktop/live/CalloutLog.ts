@@ -7,7 +7,7 @@ export interface LogEntry {
   textKey: MessageKey;
 }
 
-export const kLogSize = 5;
+const kLogSize = 5;
 
 export function pushLogEntry<T>(entries: readonly T[], entry: T, size = kLogSize): T[] {
   return [entry, ...entries].slice(0, size);

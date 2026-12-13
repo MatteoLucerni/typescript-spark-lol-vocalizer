@@ -1,4 +1,4 @@
-import { parseJson } from './players';
+import { parseJson } from '../../shared/json';
 
 export function parseGold(raw: unknown): number | null {
   if (typeof raw === 'number') {

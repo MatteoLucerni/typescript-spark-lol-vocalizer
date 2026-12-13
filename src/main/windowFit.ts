@@ -1,19 +1,11 @@
-export interface Size {
-  width: number;
-  height: number;
-}
+import type { Bounds, Size } from '../shared/bridge';
 
-export interface Rect extends Size {
-  x: number;
-  y: number;
-}
-
-export interface WindowState extends Rect {
+export interface WindowState extends Bounds {
   maximized: boolean;
 }
 
-export const kGrabStripHeight = 44;
-export const kMinGrabWidth = 120;
+const kGrabStripHeight = 44;
+const kMinGrabWidth = 120;
 
 export function fitSize(size: Size, area: Size): Size {
   return {
@@ -22,7 +14,7 @@ export function fitSize(size: Size, area: Size): Size {
   };
 }
 
-export function clampRect(rect: Rect, area: Rect): Rect {
+export function clampRect(rect: Bounds, area: Bounds): Bounds {
   const { width, height } = fitSize(rect, area);
   return {
     x: Math.round(Math.min(Math.max(rect.x, area.x), area.x + area.width - width)),
@@ -32,7 +24,7 @@ export function clampRect(rect: Rect, area: Rect): Rect {
   };
 }
 
-export function centerIn(size: Size, area: Rect): Rect {
+export function centerIn(size: Size, area: Bounds): Bounds {
   const fitted = fitSize(size, area);
   return {
     x: Math.round(area.x + (area.width - fitted.width) / 2),
@@ -41,20 +33,20 @@ export function centerIn(size: Size, area: Rect): Rect {
   };
 }
 
-export function intersection(a: Rect, b: Rect): number {
+function intersection(a: Bounds, b: Bounds): number {
   const width = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
   const height = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
   return width > 0 && height > 0 ? width * height : 0;
 }
 
-export function isGrabbable(rect: Rect, areas: readonly Rect[]): boolean {
+export function isGrabbable(rect: Bounds, areas: readonly Bounds[]): boolean {
   const strip = { x: rect.x, y: rect.y, width: rect.width, height: Math.min(kGrabStripHeight, rect.height) };
   const needed = Math.min(kMinGrabWidth, rect.width) * strip.height;
   return areas.some(area => intersection(strip, area) >= needed);
 }
 
-export function nearestArea(rect: Rect, areas: readonly Rect[]): Rect | null {
-  let best: Rect | null = null;
+export function nearestArea(rect: Bounds, areas: readonly Bounds[]): Bounds | null {
+  let best: Bounds | null = null;
   let bestOverlap = 0;
   let bestDistance = Number.POSITIVE_INFINITY;
   const cx = rect.x + rect.width / 2;
@@ -71,7 +63,7 @@ export function nearestArea(rect: Rect, areas: readonly Rect[]): Rect | null {
   return best;
 }
 
-export function keepOnScreen(rect: Rect, areas: readonly Rect[]): Rect {
+export function keepOnScreen(rect: Bounds, areas: readonly Bounds[]): Bounds {
   const area = nearestArea(rect, areas);
   if (!area) {
     return rect;
@@ -80,7 +72,7 @@ export function keepOnScreen(rect: Rect, areas: readonly Rect[]): Rect {
   return fitsArea && isGrabbable(rect, areas) ? rect : clampRect(rect, area);
 }
 
-export function initialBounds(saved: Rect | null, fallback: Size, areas: readonly Rect[], primary: Rect): Rect {
+export function initialBounds(saved: Bounds | null, fallback: Size, areas: readonly Bounds[], primary: Bounds): Bounds {
   if (saved) {
     const area = nearestArea(saved, areas);
     if (area && intersection(saved, area) > 0) {

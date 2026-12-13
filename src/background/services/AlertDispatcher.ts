@@ -1,11 +1,11 @@
-import { AlertKey, kAlerts, kCampSpawnAlerts, kCampSummaryMinimum, kMergedAlerts, mergedAlertFor, mergedParts } from '../../shared/alerts';
+import { AlertKey, kCampSpawnAlerts, kCampSummaryMinimum, kMergedAlerts, mergedAlertFor, mergedParts } from '../../shared/alerts';
 import { CalloutDetails, CalloutNotice, noticeFor } from '../../shared/callouts';
 import type { MessageParams } from '../../shared/i18n';
 import { kWindowNames } from '../../shared/constants';
 import { sendMessage } from '../../shared/messages';
 import type { SparkSettings } from '../../shared/settings';
 
-export type NoticeSink = (alert: AlertKey, notice: CalloutNotice) => boolean;
+type NoticeSink = (alert: AlertKey, notice: CalloutNotice) => boolean;
 
 export const kMergeWindowMs = 1500;
 
@@ -23,10 +23,9 @@ export class AlertDispatcher {
     return this.mutedValue;
   }
 
-  public toggleMute(): boolean {
+  public toggleMute(): void {
     this.mutedValue = !this.mutedValue;
     this.send(this.mutedValue ? 'muted' : 'unmuted', true);
-    return this.mutedValue;
   }
 
   public play(alerts: AlertKey[], details: CalloutDetails = {}): void {
@@ -99,7 +98,6 @@ export class AlertDispatcher {
     console.log(`Alert: ${alert}`);
     sendMessage(kWindowNames.desktop, 'callout', {
       key: alert,
-      sound: kAlerts[alert],
       notice,
       voice: voice && (settings.voiceOutput || !settings.notices),
       clock: this.getClock(),

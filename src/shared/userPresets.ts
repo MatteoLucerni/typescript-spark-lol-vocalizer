@@ -1,4 +1,4 @@
-import { kCalloutKeys, kLegacyPresets, kPresets, LegacyPresetId, PresetId } from './callouts';
+import { hasExactCallouts, kCalloutKeys, kLegacyPresets, kPresets, LegacyPresetId, PresetId } from './callouts';
 import { MessageKey, t } from './i18n';
 import type { SettingKey, SparkSettings } from './settings';
 
@@ -8,7 +8,7 @@ export interface UserPreset {
   keys: SettingKey[];
 }
 
-export interface BuiltInPreset {
+interface BuiltInPreset {
   id: PresetId;
   nameKey: MessageKey;
   hintKey: MessageKey;
@@ -21,32 +21,15 @@ export const kBuiltInPresets: readonly BuiltInPreset[] = [
 ];
 
 export const kMaxUserPresets = 10;
-export const kMaxPresetNameLength = 24;
+const kMaxPresetNameLength = 24;
 export const kCustomPresetId = 'custom';
 
-export function enabledCalloutKeys(settings: SparkSettings): SettingKey[] {
-  return kCalloutKeys.filter(key => settings[key] === true);
-}
-
-export function withCalloutKeys(settings: SparkSettings, keys: readonly SettingKey[]): SparkSettings {
-  const next = { ...settings } as Record<SettingKey, unknown>;
-  for (const key of kCalloutKeys) {
-    next[key] = keys.includes(key);
-  }
-  return next as unknown as SparkSettings;
-}
-
-function sameKeys(keys: readonly SettingKey[], settings: SparkSettings): boolean {
-  const enabled = enabledCalloutKeys(settings);
-  return keys.length === enabled.length && keys.every(key => settings[key] === true);
-}
-
 export function activePresetId(settings: SparkSettings, userPresets: readonly UserPreset[]): string {
-  const builtIn = kBuiltInPresets.find(preset => sameKeys(kPresets[preset.id], settings));
+  const builtIn = kBuiltInPresets.find(preset => hasExactCallouts(settings, kPresets[preset.id]));
   if (builtIn) {
     return builtIn.id;
   }
-  return userPresets.find(preset => sameKeys(preset.keys, settings))?.id ?? kCustomPresetId;
+  return userPresets.find(preset => hasExactCallouts(settings, preset.keys))?.id ?? kCustomPresetId;
 }
 
 export function presetName(id: string, userPresets: readonly UserPreset[]): string | null {
@@ -99,7 +82,7 @@ export function parseUserPresets(raw: unknown): UserPreset[] {
   return result;
 }
 
-export function parseKeyList(raw: unknown): SettingKey[] | null {
+function parseKeyList(raw: unknown): SettingKey[] | null {
   return Array.isArray(raw) ? kCalloutKeys.filter(key => raw.includes(key)) : null;
 }
 
@@ -156,7 +139,7 @@ export function migrateLegacyPreset(store: PresetStore, settings: SparkSettings,
     return store;
   }
   const keys = kLegacyPresets[legacy];
-  if (!sameKeys(keys, settings) || activePresetId(settings, store.presets) !== kCustomPresetId || !canAddPreset(store.presets)) {
+  if (!hasExactCallouts(settings, keys) || activePresetId(settings, store.presets) !== kCustomPresetId || !canAddPreset(store.presets)) {
     return { ...store, basedOn: null };
   }
   const base = t(kLegacyPresetNames[legacy]);

@@ -4,7 +4,7 @@ import { sendMessage } from '../../../shared/messages';
 import type { TimersSnapshot } from '../../../shared/messages';
 import { Role, isRole } from '../../../shared/roles';
 
-export const kRoleLabels: Readonly<Record<Role, MessageKey>> = {
+const kRoleLabels: Readonly<Record<Role, MessageKey>> = {
   TOP: 'role.top',
   JUNGLE: 'role.jungle',
   MIDDLE: 'role.middle',

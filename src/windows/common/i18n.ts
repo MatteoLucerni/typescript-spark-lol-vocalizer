@@ -33,12 +33,7 @@ function ownSlots(element: HTMLElement): Map<string, Element> {
   return slots;
 }
 
-export function fillTemplate(element: HTMLElement, template: string): void {
-  const slots = ownSlots(element);
-  if (slots.size === 0) {
-    element.textContent = template;
-    return;
-  }
+function fillTemplate(element: HTMLElement, template: string, slots: Map<string, Element>): void {
   const nodes: Node[] = template.split(/(\{\w+\})/).filter(part => part !== '').map(part => {
     const slot = /^\{(\w+)\}$/.exec(part);
     return slot && slots.has(slot[1]) ? slots.get(slot[1]) as Element : document.createTextNode(part);
@@ -46,7 +41,7 @@ export function fillTemplate(element: HTMLElement, template: string): void {
   element.replaceChildren(...nodes);
 }
 
-export function applyTranslations(root: ParentNode = document): void {
+function applyTranslations(root: ParentNode = document): void {
   document.documentElement.lang = currentLanguage();
   root.querySelectorAll<HTMLElement>('[data-i18n]').forEach(element => {
     const key = element.dataset.i18n ?? '';
@@ -55,8 +50,9 @@ export function applyTranslations(root: ParentNode = document): void {
     }
     const params = paramsOf(element);
     if (element instanceof HTMLTitleElement) {
-      if (document.title !== t(key, params)) {
-        document.title = t(key, params);
+      const title = t(key, params);
+      if (document.title !== title) {
+        document.title = title;
       }
       return;
     }
@@ -66,7 +62,7 @@ export function applyTranslations(root: ParentNode = document): void {
       return;
     }
     const keep: Record<string, string> = Object.fromEntries([...slots.keys()].map(name => [name, `{${name}}`]));
-    fillTemplate(element, t(key, { ...keep, ...params }));
+    fillTemplate(element, t(key, { ...keep, ...params }), slots);
   });
   root.querySelectorAll<HTMLElement>('[data-i18n-label], [data-i18n-title], [data-i18n-placeholder]').forEach(element => {
     const params = paramsOf(element);

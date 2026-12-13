@@ -61,7 +61,7 @@ describe('AudioPlayer', () => {
     player.setLanguage('it');
     await flush();
     expect(fetchMock).toHaveBeenCalledTimes(Object.keys(kAlerts).length);
-    player.enqueue(kAlerts.cannonWave);
+    player.enqueue('cannonWave');
     await flush();
     expect(fetchMock).toHaveBeenCalledTimes(Object.keys(kAlerts).length);
     expect(context.sources).toHaveLength(1);
@@ -73,7 +73,7 @@ describe('AudioPlayer', () => {
     const player = new AudioPlayer(() => context as unknown as AudioContext);
     missing.add('assets/voice/de/gold.mp3');
     player.setLanguage('de');
-    player.enqueue(kAlerts.gold);
+    player.enqueue('gold');
     await flush();
     await flush();
     expect(fetchMock).toHaveBeenCalledWith('assets/voice/en/gold.mp3');
@@ -83,8 +83,8 @@ describe('AudioPlayer', () => {
   it('plays queued callouts one after another', async () => {
     const context = new FakeContext();
     const player = new AudioPlayer(() => context as unknown as AudioContext);
-    player.enqueue(kAlerts.redSpawn);
-    player.enqueue(kAlerts.blueSpawn);
+    player.enqueue('redSpawn');
+    player.enqueue('blueSpawn');
     await flush();
     await flush();
     expect(context.sources).toHaveLength(2);
@@ -117,13 +117,13 @@ describe('AudioPlayer', () => {
     try {
       const context = new FakeContext();
       const player = new AudioPlayer(() => context as unknown as AudioContext);
-      player.enqueue(kAlerts.redSpawn);
+      player.enqueue('redSpawn');
       await vi.advanceTimersByTimeAsync(0);
       expect(context.sources).toHaveLength(1);
       await vi.advanceTimersByTimeAsync(kIdleSuspendMs);
       expect(context.suspend).toHaveBeenCalledTimes(1);
       expect(context.state).toBe('suspended');
-      player.enqueue(kAlerts.blueSpawn);
+      player.enqueue('blueSpawn');
       await vi.advanceTimersByTimeAsync(0);
       expect(context.resume).toHaveBeenCalled();
       expect(context.sources).toHaveLength(2);

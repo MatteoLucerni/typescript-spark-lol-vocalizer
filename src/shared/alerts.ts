@@ -1,30 +1,29 @@
-export interface AlertSound {
-  filename?: string;
+interface AlertSound {
   text: string;
 }
 
 export const kAlerts = {
-  appReady: { filename: 'window-loaded.mp3', text: 'Spark ready' },
-  cannonWave: { filename: 'cannon-wave.mp3', text: 'Cannon wave' },
-  redSpawn: { filename: 'red-spawn.mp3', text: 'Red buff spawned' },
-  enemyRedSpawn: { filename: 'enemy-red-spawn.mp3', text: 'Enemy red buff spawned' },
-  blueSpawn: { filename: 'blue-spawn.mp3', text: 'Blue buff spawned' },
-  enemyBlueSpawn: { filename: 'enemy-blue-spawn.mp3', text: 'Enemy blue buff spawned' },
-  scuttleBotSpawn: { filename: 'scuttle-bot-spawn.mp3', text: 'Bot scuttle spawned' },
-  scuttleTopSpawn: { filename: 'scuttle-top-spawn.mp3', text: 'Top scuttle spawned' },
+  appReady: { text: 'Spark ready' },
+  cannonWave: { text: 'Cannon wave' },
+  redSpawn: { text: 'Red buff spawned' },
+  enemyRedSpawn: { text: 'Enemy red buff spawned' },
+  blueSpawn: { text: 'Blue buff spawned' },
+  enemyBlueSpawn: { text: 'Enemy blue buff spawned' },
+  scuttleBotSpawn: { text: 'Bot scuttle spawned' },
+  scuttleTopSpawn: { text: 'Top scuttle spawned' },
   scuttleBothSpawn: { text: 'Both scuttles spawned' },
   buffsSpawn: { text: 'Your buffs spawned' },
   enemyBuffsSpawn: { text: 'Enemy buffs spawned' },
   campsSpawn: { text: 'Several camps spawned' },
-  dragonSpawn: { filename: 'dragon.mp3', text: 'Dragon spawned' },
-  dragonSlain: { filename: 'dragon-slain.mp3', text: 'Dragon slain' },
-  dragonOneMinute: { filename: 'one-min-drake.mp3', text: 'Dragon in one minute' },
-  baronSpawn: { filename: 'baron-spawn.mp3', text: 'Baron spawned' },
-  baronSlain: { filename: 'nashor-slain.mp3', text: 'Baron slain' },
-  baronOneMinute: { filename: 'one-min-nashor.mp3', text: 'Baron in one minute' },
-  voidgrubsSpawn: { filename: 'voidgrubs-spawn.mp3', text: 'Voidgrubs spawned' },
-  riftHeraldSpawn: { filename: 'rift-herald-spawn.mp3', text: 'Rift Herald spawned' },
-  gold: { filename: 'gold.mp3', text: 'Gold ready' },
+  dragonSpawn: { text: 'Dragon spawned' },
+  dragonSlain: { text: 'Dragon slain' },
+  dragonOneMinute: { text: 'Dragon in one minute' },
+  baronSpawn: { text: 'Baron spawned' },
+  baronSlain: { text: 'Baron slain' },
+  baronOneMinute: { text: 'Baron in one minute' },
+  voidgrubsSpawn: { text: 'Voidgrubs spawned' },
+  riftHeraldSpawn: { text: 'Rift Herald spawned' },
+  gold: { text: 'Gold ready' },
   enemyJunglerDead: { text: 'Enemy jungler dead' },
   laneOpponentDead: { text: 'Lane opponent dead' },
   allyJunglerDead: { text: 'Our jungler dead' },
@@ -71,6 +70,10 @@ export const kAlerts = {
 } satisfies Record<string, AlertSound>;
 
 export type AlertKey = keyof typeof kAlerts;
+
+export function isAlertKey(value: string): value is AlertKey {
+  return Object.prototype.hasOwnProperty.call(kAlerts, value);
+}
 
 export interface MergedAlert {
   parts: readonly [AlertKey, AlertKey];

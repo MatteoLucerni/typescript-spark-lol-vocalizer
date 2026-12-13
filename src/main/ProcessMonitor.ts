@@ -1,6 +1,7 @@
 import { execFile } from 'child_process';
 import https from 'https';
 import type { ProcessState } from '../shared/bridge';
+import { waitAtMost } from '../shared/time';
 import { kClientProcess, kGameProcess, parseTasklist } from './processList';
 
 const kClientPollMs = 2000;
@@ -67,17 +68,8 @@ export class ProcessMonitor {
 
   constructor(private readonly onChange: (state: ProcessState) => void) {}
 
-  public get current(): ProcessState {
-    return this.state;
-  }
-
   public async checkedState(waitMs = kFirstPollWaitMs): Promise<ProcessState> {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const timeout = new Promise<void>(resolve => {
-      timer = setTimeout(resolve, waitMs);
-    });
-    await Promise.race([this.checked, timeout]);
-    clearTimeout(timer);
+    await waitAtMost(this.checked, waitMs);
     return this.state;
   }
 
@@ -107,12 +99,11 @@ export class ProcessMonitor {
 
   private async poll(): Promise<void> {
     const output = await run('tasklist.exe', ['/FO', 'CSV', '/NH']);
-    const names = output === null ? null : parseTasklist(output);
-    const gameProcess = names?.has(kGameProcess) === true;
-    const gameRunning = gameProcess && (this.state.gameRunning || await liveClientListening());
-    if (names === null) {
+    if (output === null) {
       return;
     }
+    const names = parseTasklist(output);
+    const gameRunning = names.has(kGameProcess) && (this.state.gameRunning || await liveClientListening());
     const next = { clientRunning: names.has(kClientProcess), gameRunning };
     if (next.clientRunning !== this.state.clientRunning || next.gameRunning !== this.state.gameRunning) {
       this.state = next;

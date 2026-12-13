@@ -1,4 +1,4 @@
-import { applyPreset, isPresetId, kCalloutKeys } from '../../shared/callouts';
+import { applyPreset, enabledCalloutKeys, isPresetId, kCalloutKeys, withCalloutKeys } from '../../shared/callouts';
 import { t } from '../../shared/i18n';
 import { bindRadioGroup, focusedRadioId, restoreRadioFocus, syncRovingFocus } from '../common/radioGroup';
 import type { SettingKey, SparkSettings } from '../../shared/settings';
@@ -9,7 +9,6 @@ import {
   canAddPreset,
   copyName,
   createPresetId,
-  enabledCalloutKeys,
   kBuiltInPresets,
   kCustomPresetId,
   kMaxUserPresets,
@@ -18,7 +17,6 @@ import {
   parsePresetStore,
   presetName,
   validatePresetName,
-  withCalloutKeys,
 } from '../../shared/userPresets';
 
 type Naming = { mode: 'new' } | { mode: 'rename'; id: string };

@@ -93,8 +93,14 @@ npm start
 | `npm run dev` | Development build in watch mode |
 | `npm run dist` | Production build and Windows installer in `releases/` |
 | `npm run typecheck` | TypeScript type check |
-| `npm test` | Unit tests (Vitest) |
+| `npm test` | Unit and integration tests (Vitest) |
+| `npm run test:watch` | Tests in watch mode |
+| `npm run test:coverage` | Tests with a coverage report in `coverage/`, failing under the minimum coverage |
+| `npm run test:e2e` | Production build, then the UI tests in Chromium (Playwright) |
+| `npm run test:e2e:update` | Same as `test:e2e`, rewriting the approved screenshots |
 | `npm run check` | Type check and tests |
+| `npm run site:build` | Build the website into `website/dist/` and check its links, titles and audio samples |
+| `npm run site:images` | Regenerate the website images |
 
 ### Project structure
 
@@ -123,7 +129,17 @@ webpack.config.js       Builds the windows, the main process and the preload scr
 npm run check
 ```
 
-Tests cover the parsers and trackers in `src/background/match`, settings and presets, notice queueing and placement, timer rows, hotkeys and the main process helpers. CI (`.github/workflows/ci.yml`) runs the type check, the tests and a production build on every pull request and on pushes to `development` and `main`.
+The tests run in layers:
+
+- **Unit tests** (`tests/*.test.ts`) cover the parsers and trackers in `src/background/match`, settings and presets, notice queueing and placement, timer rows, hotkeys and the main process helpers.
+- **Integration tests** (`tests/integration/`) start the real background app on a fake `window.spark` bridge (`tests/support/fakeBridge.ts`) and feed it game events: callouts and notices on time, a match joined after it started, fights holding minor callouts, mute, settings, acknowledge reminders and the end of a match.
+- **Consistency checks** fail when the interface uses a text key that does not exist, a translation is missing or left in English, the README or the website drift from the app (hotkeys, voice languages, scripts, cannon wave times, homepage audio samples and phrases), or a website language misses a text.
+- **UI tests** (`tests/e2e/`, Playwright) load the built background, settings and overlay windows in Chromium, wired together by a fake bridge (`tests/e2e/support/fakeBridge.ts`) that plays the role of the ow-electron main process. They cover every settings page, saving and presets, language switching, hotkeys, Live Timers syncing, callout log, role picker, mute, the overlay notices and reminders, and joining a match already under way. They also check WCAG 2.2 AA with axe on every page, Live Timers and the overlay, that no page scrolls sideways at 720, 1100 and 1280 px in all 7 languages, and compare screenshots of key screens with the approved ones in `tests/e2e/__screenshots__/`. The approved screenshots are taken on Linux, so on Windows and macOS the screenshot comparison is skipped and the rest runs. When a UI change is intended, run the CI workflow by hand with **update screenshots** on, and commit the screenshots it attaches to the run.
+- **Coverage**: `npm run test:coverage` fails when coverage drops under the minimum set in `vitest.config.mjs`, for the whole app and, more strictly, for `src/background` and `src/shared`.
+
+CI (`.github/workflows/ci.yml`) runs on every pull request and on pushes to `development` and `main`: type check, tests with coverage, production build, UI tests and website build with its link check, plus a reminder on pull requests that change user-facing files without touching the changelog or the docs.
+
+What CI cannot cover, because it needs Windows, ow-electron with its Overwolf packages, and a running League of Legends: the main process (windows, tray, overlay injection, global hotkeys, game event and League client connections), real game event timing, audio output and Windows display scaling. Those need a manual check in a real match before a release.
 
 ## Contributing
 

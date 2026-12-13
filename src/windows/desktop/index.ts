@@ -1,7 +1,7 @@
 import '../common/styles/base.css';
 import './desktop.css';
 
-import { kAlerts } from '../../shared/alerts';
+import { isAlertKey } from '../../shared/alerts';
 import { bridge } from '../../shared/bridge';
 import { kDonateUrl, kHotkeys, kRepoUrl, kSupportUrl, kWebsiteUrl, kWindowNames } from '../../shared/constants';
 import { t } from '../../shared/i18n';
@@ -15,7 +15,7 @@ import { HotkeyDefinition, HotkeyEditor } from '../common/HotkeyEditor';
 import { startDisplayScaling } from '../common/displayScale';
 import { startI18n } from '../common/i18n';
 import { clearNoticePositions, hasCustomNoticePosition } from '../common/noticePosition';
-import { isAlertKey, kPreviewAlert } from '../common/previews';
+import { kPreviewAlert } from '../common/previews';
 import { SettingsForm } from '../common/SettingsForm';
 import { ChangelogView } from './ChangelogView';
 import { FavoritesPicker } from './FavoritesPicker';
@@ -64,10 +64,6 @@ class DesktopWindow extends AppWindow {
   private clientRunning = false;
   private inMatch = false;
   private renderNoticePosition: () => void = () => undefined;
-
-  constructor() {
-    super(kWindowNames.desktop);
-  }
 
   public start(): void {
     startDisplayScaling();
@@ -155,11 +151,11 @@ class DesktopWindow extends AppWindow {
       button.addEventListener('click', () => {
         const key = button.dataset.preview ?? '';
         if (isAlertKey(key)) {
-          this.player.enqueue(kAlerts[key]);
+          this.player.enqueue(key);
         }
       });
     });
-    document.getElementById('previewVoiceButton')?.addEventListener('click', () => this.player.enqueue(kAlerts[kPreviewAlert]));
+    document.getElementById('previewVoiceButton')?.addEventListener('click', () => this.player.enqueue(kPreviewAlert));
   }
 
   private bindNoticePosition(): void {

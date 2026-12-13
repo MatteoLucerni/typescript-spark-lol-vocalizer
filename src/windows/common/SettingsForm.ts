@@ -1,12 +1,11 @@
 import { countEnabled, kCalloutGroups, kCalloutKeys, resetCallouts, toggleGroup } from '../../shared/callouts';
-import type { WindowName } from '../../shared/constants';
-import { kWindowNames } from '../../shared/constants';
+import { WindowName, kWindowNames } from '../../shared/constants';
 import { onMessage, sendMessage } from '../../shared/messages';
 import { SparkSettings, clampSetting, isSettingKey, kDefaultSettings, normalizeSettings } from '../../shared/settings';
 import { formatNumber, t } from '../../shared/i18n';
 import { formatClock } from '../../shared/time';
 
-export type OutputMode = 'voice' | 'visual' | 'both';
+type OutputMode = 'voice' | 'visual' | 'both';
 
 const kSavedVisibleMs = 1600;
 
@@ -30,10 +29,6 @@ export class SettingsForm {
     private readonly windowName: WindowName,
     private readonly onChange: (settings: SparkSettings) => void = () => undefined,
   ) {}
-
-  public get current(): SparkSettings | null {
-    return this.settings;
-  }
 
   public init(): void {
     onMessage(message => {
