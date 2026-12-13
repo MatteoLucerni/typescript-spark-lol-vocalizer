@@ -4,7 +4,7 @@ import os from 'os';
 // Under WSL the app is drawn on the Windows desktop by WSLg, which tells Linux apps that every
 // monitor is at 100% whatever its Windows scaling is. WSLg does log the real per-monitor scaling
 // it receives from Windows, so Spark reads it from there to size itself per monitor.
-export const kWestonLog = '/mnt/wslg/weston.log';
+const kWestonLog = '/mnt/wslg/weston.log';
 
 export interface ScaledRect {
   x: number;

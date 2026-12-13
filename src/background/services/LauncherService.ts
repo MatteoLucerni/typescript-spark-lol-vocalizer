@@ -1,7 +1,7 @@
 import { SparkBridge, bridge } from '../../shared/bridge';
 import type { SparkSettings } from '../../shared/settings';
 import { ChampSelectTurnTracker, HoverTarget, TurnType, chooseFavorite, hoverTarget, parseChampionIdList } from '../champSelect/turns';
-import { parseJson } from '../match/players';
+import { parseJson } from '../../shared/json';
 import { lcuRequest } from './LcuClient';
 
 export type LauncherPlatform = Pick<SparkBridge, 'processState' | 'onProcessState' | 'onGameflowPhase' | 'onChampSelectSession'>;

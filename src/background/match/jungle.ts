@@ -1,14 +1,14 @@
 import type { AlertKey } from '../../shared/alerts';
 import type { Team } from '../../shared/messages';
 import type { SparkSettings } from '../../shared/settings';
-import { parseJson } from './players';
+import { parseJson } from '../../shared/json';
 
-export interface CampState {
+interface CampState {
   name: string;
   alive: boolean;
 }
 
-export interface CampSpawn {
+interface CampSpawn {
   name: string;
 }
 
@@ -84,7 +84,7 @@ export function isFirstBuffSpawn(name: string, clock: number): boolean {
   return isBuffCamp(name) && clock < kFirstBuffSpawnWindowSeconds;
 }
 
-function isAllySide(name: string, team: Team | null): boolean {
+export function isAllySide(name: string, team: Team | null): boolean {
   return (team === 'ORDER' && name.includes('West')) || (team === 'CHAOS' && name.includes('East'));
 }
 

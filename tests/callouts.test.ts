@@ -3,7 +3,6 @@ import { kAlerts } from '../src/shared/alerts';
 import {
   applyPreset,
   countEnabled,
-  detectPreset,
   kCalloutGroups,
   kCalloutKeys,
   kCalloutNotices,
@@ -14,8 +13,13 @@ import {
 import { translate } from '../src/shared/i18n';
 import { kLanguages } from '../src/shared/i18n/languages';
 import { kDefaultSettings, SparkSettings } from '../src/shared/settings';
+import { activePresetId } from '../src/shared/userPresets';
 
 const defaults = (): SparkSettings => ({ ...kDefaultSettings });
+
+function detectedPreset(settings: SparkSettings): string {
+  return activePresetId(settings, []);
+}
 
 describe('callout notices', () => {
   it('defines a notice entry for every alert', () => {
@@ -62,7 +66,7 @@ describe('callout notices', () => {
 
 describe('presets', () => {
   it('detects the default settings as everything', () => {
-    expect(detectPreset(defaults())).toBe('everything');
+    expect(detectedPreset(defaults())).toBe('everything');
   });
 
   it('applies lane', () => {
@@ -77,7 +81,7 @@ describe('presets', () => {
     expect(settings.dragon).toBe(true);
     expect(settings.redBuff).toBe(false);
     expect(settings.scuttleTop).toBe(false);
-    expect(detectPreset(settings)).toBe('lane');
+    expect(detectedPreset(settings)).toBe('lane');
   });
 
   it('applies jungle', () => {
@@ -92,17 +96,17 @@ describe('presets', () => {
     expect(settings.baron).toBe(true);
     expect(settings.cannonWave).toBe(false);
     expect(settings.gold).toBe(true);
-    expect(detectPreset(settings)).toBe('jungle');
+    expect(detectedPreset(settings)).toBe('jungle');
   });
 
   it('applies everything', () => {
     const settings = applyPreset(defaults(), 'everything');
     expect(countEnabled(settings)).toBe(kCalloutKeys.length);
-    expect(detectPreset(settings)).toBe('everything');
+    expect(detectedPreset(settings)).toBe('everything');
   });
 
   it('reports custom for other mixes', () => {
-    expect(detectPreset({ ...defaults(), scuttleTop: false })).toBe('custom');
+    expect(detectedPreset({ ...defaults(), scuttleTop: false })).toBe('custom');
   });
 
   it('leaves non callout settings untouched', () => {
@@ -134,7 +138,7 @@ describe('groups', () => {
   it('resets callouts and their thresholds only', () => {
     const changed = { ...applyPreset(defaults(), 'lane'), cannonStopMinute: 9, goldThreshold: 500, volume: 10, autoAccept: false };
     const reset = resetCallouts(changed, kDefaultSettings);
-    expect(detectPreset(reset)).toBe('everything');
+    expect(detectedPreset(reset)).toBe('everything');
     expect(reset.cannonStopMinute).toBe(kDefaultSettings.cannonStopMinute);
     expect(reset.goldThreshold).toBe(kDefaultSettings.goldThreshold);
     expect(reset.volume).toBe(10);

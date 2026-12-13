@@ -1,6 +1,6 @@
-import type { AlertKey, AlertSound } from '../../shared/alerts';
-import { kAlerts } from '../../shared/alerts';
-import { VoiceLanguage, kDefaultVoiceLanguage, voiceFilePaths, voiceKeyFor } from '../../shared/voices';
+import { AlertKey, kAlerts } from '../../shared/alerts';
+import { waitAtMost } from '../../shared/time';
+import { VoiceLanguage, kDefaultVoiceLanguage, voiceFilePaths } from '../../shared/voices';
 
 const kResumeTimeoutMs = 500;
 export const kIdleSuspendMs = 3000;
@@ -12,7 +12,7 @@ function createAudioContext(): AudioContext | null {
 }
 
 export class AudioPlayer {
-  private queue: AlertSound[] = [];
+  private queue: AlertKey[] = [];
   private playing = false;
   private volume = 1;
   private language: VoiceLanguage | null = null;
@@ -49,10 +49,10 @@ export class AudioPlayer {
     }
   }
 
-  public enqueue(sound: AlertSound): void {
+  public enqueue(alert: AlertKey): void {
     clearTimeout(this.idleTimer);
     this.idleTimer = undefined;
-    this.queue.push(sound);
+    this.queue.push(alert);
     if (!this.playing) {
       this.playNext();
     }
@@ -107,8 +107,7 @@ export class AudioPlayer {
       return;
     }
     this.playing = true;
-    const key = voiceKeyFor(next);
-    void this.playFirstAvailable(key ? voiceFilePaths(this.currentLanguage, key) : [], next);
+    void this.playFirstAvailable(voiceFilePaths(this.currentLanguage, next), next);
   }
 
   private scheduleSuspend(): void {
@@ -124,7 +123,7 @@ export class AudioPlayer {
     }, kIdleSuspendMs);
   }
 
-  private async playFirstAvailable(paths: string[], sound: AlertSound): Promise<void> {
+  private async playFirstAvailable(paths: string[], alert: AlertKey): Promise<void> {
     const context = this.output();
     if (context && this.gain && (await this.resume(context))) {
       for (const path of paths) {
@@ -144,18 +143,13 @@ export class AudioPlayer {
         return;
       }
     }
-    console.error(`No voice file could be played for "${sound.text}"`);
+    console.error(`No voice file could be played for "${kAlerts[alert].text}"`);
     this.playNext();
   }
 
   private async resume(context: AudioContext): Promise<boolean> {
     if (context.state !== 'running') {
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      const timeout = new Promise<void>(resolve => {
-        timer = setTimeout(resolve, kResumeTimeoutMs);
-      });
-      await Promise.race([context.resume().catch(() => undefined), timeout]);
-      clearTimeout(timer);
+      await waitAtMost(context.resume().catch(() => undefined), kResumeTimeoutMs);
     }
     return context.state === 'running';
   }

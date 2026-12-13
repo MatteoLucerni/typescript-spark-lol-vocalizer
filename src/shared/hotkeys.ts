@@ -54,23 +54,27 @@ export function acceleratorKey(code: string): string | null {
   return kNamedKeys[code] ?? null;
 }
 
+export function joinBinding(modifiers: Omit<HotkeyKeys, 'code'>, key: string): string {
+  const parts: string[] = [];
+  if (modifiers.ctrl) {
+    parts.push('Ctrl');
+  }
+  if (modifiers.alt) {
+    parts.push('Alt');
+  }
+  if (modifiers.shift) {
+    parts.push('Shift');
+  }
+  parts.push(key);
+  return parts.join('+');
+}
+
 export function toAccelerator(keys: HotkeyKeys): string | null {
   const key = acceleratorKey(keys.code);
   if (!key || !(keys.ctrl || keys.alt || keys.shift)) {
     return null;
   }
-  const parts: string[] = [];
-  if (keys.ctrl) {
-    parts.push('Ctrl');
-  }
-  if (keys.alt) {
-    parts.push('Alt');
-  }
-  if (keys.shift) {
-    parts.push('Shift');
-  }
-  parts.push(key);
-  return parts.join('+');
+  return joinBinding(keys, key);
 }
 
 export interface StoredHotkeys {

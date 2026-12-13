@@ -14,7 +14,7 @@ export interface TimerRow {
   remaining: number;
 }
 
-export const kSoonSeconds = 30;
+const kSoonSeconds = 30;
 
 function row(id: TimerId, label: string, target: number | null, alive: boolean, clock: number, verb: MessageKey): TimerRow {
   if (alive) {

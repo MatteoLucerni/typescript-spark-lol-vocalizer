@@ -1,7 +1,4 @@
-export interface Size {
-  width: number;
-  height: number;
-}
+import type { Size } from '../bridge';
 
 export interface Point {
   x: number;
@@ -17,12 +14,12 @@ export function clampToScreen(point: Point, area: Size, screen: Size): Point {
   };
 }
 
-export interface OverlayFrame extends Point {
+interface OverlayFrame extends Point {
   above: boolean;
   right: boolean;
 }
 
-export const kStackAboveThreshold = 0.6;
+const kStackAboveThreshold = 0.6;
 
 export function overlaySides(anchor: Point, box: Size, screen: Size): Pick<OverlayFrame, 'above' | 'right'> {
   return {
@@ -50,9 +47,10 @@ export function fromFraction(fraction: Point, screen: Size): Point {
   return { x: Math.round(fraction.x * screen.width), y: Math.round(fraction.y * screen.height) };
 }
 
-export const kLastPlacementKey = 'spark.noticePosition.last';
-export const kReferenceGameHeight = 1080;
-export const kMaxScaleAtReference = 1.25;
+export const kPlacementKeyPrefix = 'spark.noticePosition.';
+export const kLastPlacementKey = `${kPlacementKeyPrefix}last`;
+const kReferenceGameHeight = 1080;
+const kMaxScaleAtReference = 1.25;
 
 export function overlayUiScale(displayScale: number, gameHeight: number): number {
   const scale = displayScale > 0 && Number.isFinite(displayScale) ? displayScale : 1;
@@ -64,7 +62,7 @@ export function overlayUiScale(displayScale: number, gameHeight: number): number
 }
 
 export function placementKey(screen: Size): string {
-  return `spark.noticePosition.${Math.round(screen.width)}x${Math.round(screen.height)}`;
+  return `${kPlacementKeyPrefix}${Math.round(screen.width)}x${Math.round(screen.height)}`;
 }
 
 export function parseStoredFraction(raw: string | null): Point | null {

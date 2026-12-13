@@ -1,5 +1,3 @@
-import { AlertSound, kAlerts } from './alerts';
-
 export const kVoiceLanguages = [
   { id: 'en', label: 'English' },
   { id: 'it', label: 'Italiano' },
@@ -15,14 +13,6 @@ export const kDefaultVoiceLanguage: VoiceLanguage = 'en';
 
 export function isVoiceLanguage(value: unknown): value is VoiceLanguage {
   return typeof value === 'string' && kVoiceLanguages.some(language => language.id === value);
-}
-
-export function voiceLanguageLabel(language: VoiceLanguage): string {
-  return kVoiceLanguages.find(item => item.id === language)?.label ?? language;
-}
-
-export function voiceKeyFor(sound: AlertSound): string | undefined {
-  return Object.entries(kAlerts).find(([, alert]) => alert.text === sound.text)?.[0];
 }
 
 export function voiceFilePaths(language: VoiceLanguage, key: string): string[] {

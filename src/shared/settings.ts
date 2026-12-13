@@ -152,13 +152,13 @@ export const kNumericRanges: Readonly<Partial<Record<SettingKey, [number, number
   remindGold: [0, 300],
 };
 
-export const kChoiceSettings: Readonly<Partial<Record<SettingKey, (value: unknown) => boolean>>> = {
+const kChoiceSettings: Readonly<Partial<Record<SettingKey, (value: unknown) => boolean>>> = {
   uiLanguage: isLanguagePreference,
 };
 
 export const kMaxFavorites = 5;
 
-export function normalizeFavorites(value: unknown): number[] {
+function normalizeFavorites(value: unknown): number[] {
   if (!Array.isArray(value)) {
     return [];
   }

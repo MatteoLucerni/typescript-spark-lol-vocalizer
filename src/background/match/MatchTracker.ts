@@ -4,7 +4,7 @@ import type { SparkSettings } from '../../shared/settings';
 import type { CalloutDetails } from '../../shared/callouts';
 import type { Role } from '../../shared/roles';
 import { CannonWaveTracker } from './cannonWaves';
-import { DeathTracker } from './deaths';
+import { DeathContext, DeathTracker } from './deaths';
 import { GoldTracker, parseGold } from './gold';
 import { JungleTracker, campSpawnAlert, isFirstBuffSpawn } from './jungle';
 import { LiveEventDeduper, LiveEvent, parseLiveEvents } from './liveEvents';
@@ -16,7 +16,7 @@ import { ReminderSubject, campSubject, killEventSubject, subjectCamp } from './r
 
 const kClockRewindTolerance = 5;
 const kPastEventTolerance = 10;
-export const kLateJoinSeconds = 15;
+const kLateJoinSeconds = 15;
 export const kSyncGraceSeconds = 5;
 export const kCampBaselineSeconds = 3;
 const kMaxQueuedEvents = 50;
@@ -193,8 +193,7 @@ export class MatchTracker {
       alerts.push(...this.onJungleCamps(camps));
     }
     if (this.players.length > 0) {
-      const context = { me: this.activePlayerId, team: this.teamValue, role: this.role };
-      alerts.push(...this.collect(this.deaths.onPlayers(this.players, this.clock, context)));
+      alerts.push(...this.collect(this.deaths.onPlayers(this.players, this.clock, this.deathContext())));
     }
     return alerts;
   }
@@ -216,8 +215,11 @@ export class MatchTracker {
       return this.collect(this.deaths.onPlayers(players, this.clock));
     }
     const alerts = this.catchUp();
-    const context = { me: this.activePlayerId, team: this.teamValue, role: this.role };
-    return [...alerts, ...this.collect(this.deaths.onPlayers(players, this.clock, context))];
+    return [...alerts, ...this.collect(this.deaths.onPlayers(players, this.clock, this.deathContext()))];
+  }
+
+  private deathContext(): DeathContext {
+    return { me: this.activePlayerId, team: this.teamValue, role: this.role };
   }
 
   public onMinions(key: string, raw: unknown): void {

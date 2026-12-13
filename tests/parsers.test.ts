@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GoldTracker, parseGold } from '../src/background/match/gold';
 import { LiveEventDeduper, parseLiveEvents } from '../src/background/match/liveEvents';
 import { findTeam, parseActivePlayerId, parsePlayers } from '../src/background/match/players';
-import { lcuAuthHeader, parseLcuCredentials } from '../src/background/services/lcu';
+import { lcuAuthHeader, parseLcuCredentials } from '../src/main/lcuCredentials';
 import { kActivePlayerRaw, kAllPlayersRaw, eventsPayload } from './fixtures/gep';
 
 describe('players', () => {

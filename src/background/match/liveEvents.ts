@@ -1,4 +1,4 @@
-import { parseJson } from './players';
+import { parseJson } from '../../shared/json';
 
 export interface LiveEvent {
   EventID: number;

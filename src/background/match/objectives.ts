@@ -1,9 +1,9 @@
 import type { Team } from '../../shared/messages';
 
-export const kDragonFirstSpawn = 300;
-export const kDrakeRespawn = 300;
-export const kElderRespawn = 360;
-export const kDrakesForSoul = 4;
+const kDragonFirstSpawn = 300;
+const kDrakeRespawn = 300;
+const kElderRespawn = 360;
+const kDrakesForSoul = 4;
 export const kBaronFirstSpawn = 1200;
 export const kBaronRespawn = 360;
 const kOneMinute = 60;
