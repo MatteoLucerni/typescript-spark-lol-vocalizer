@@ -335,6 +335,7 @@ export const es: Messages = {
   'changelog.dismiss': "Cerrar",
   'changelog.v1_4_1.baronReminderOff': "El recordatorio del Barón Nashor ahora está desactivado por defecto. Vuelve a activarlo en Recordarme cada.",
   'changelog.v1_4_1.campsGone': "Los recordatorios de campamentos vuelven a cerrarse en cuanto se toma el campamento, incluso sin visión. Los cangrejos y los bufos ya no se anuncian cuando ya no están.",
+  'changelog.v1_4_1.presetButtons': "En la vista Live, cada perfil aparece como un botón: cambias con un clic o con las flechas. La sección Perfiles de los ajustes también funciona con las flechas.",
   'changelog.v1_4_0.livePresets': "Vista Live: cambia el perfil de avisos desde la tarjeta Avisos durante la partida. Se aplica al momento, y también están tus perfiles.",
   'changelog.v1_3_1.italianVoice': "La voz italiana suena más natural, con una entonación más tranquila y plana, y Baron se pronuncia a la italiana.",
   'changelog.v1_3_1.italianTerms': "Los avisos y textos en italiano dicen Voidgrubs, como en el cliente en inglés, en lugar de larve.",

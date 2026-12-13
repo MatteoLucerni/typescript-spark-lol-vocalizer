@@ -1,5 +1,6 @@
 import { applyPreset, isPresetId, kCalloutKeys } from '../../shared/callouts';
 import { t } from '../../shared/i18n';
+import { bindRadioGroup, focusedRadioId, restoreRadioFocus, syncRovingFocus } from '../common/radioGroup';
 import type { SettingKey, SparkSettings } from '../../shared/settings';
 import {
   PresetStore,
@@ -23,13 +24,8 @@ import {
 type Naming = { mode: 'new' } | { mode: 'rename'; id: string };
 
 const kToastVisibleMs = 8000;
+const kPresetAttribute = 'data-preset-id';
 
-function optionGroup(label: string, options: HTMLOptionElement[]): HTMLOptGroupElement {
-  const group = document.createElement('optgroup');
-  group.label = label;
-  group.append(...options);
-  return group;
-}
 
 function nameHint(): string {
   return t('presets.nameHint', { count: kCalloutKeys.length });
@@ -45,7 +41,6 @@ export class PresetManager {
   private naming: Naming | null = null;
   private undoStore: PresetStore | null = null;
   private toastTimer: number | undefined;
-  private liveSignature = '';
 
   constructor(private readonly apply: (settings: SparkSettings) => void) {}
 
@@ -69,7 +64,12 @@ export class PresetManager {
         this.closeNaming();
       }
     });
-    this.el<HTMLSelectElement>('livePreset')?.addEventListener('change', event => this.pickById((event.target as HTMLSelectElement).value));
+    for (const id of ['presetGroups', 'livePresets']) {
+      const group = this.el(id);
+      if (group) {
+        bindRadioGroup(group);
+      }
+    }
     window.addEventListener('storage', event => {
       if (event.key === kPresetStorageKey) {
         this.store = parsePresetStore(event.newValue);
@@ -133,8 +133,9 @@ export class PresetManager {
     }
   }
 
-  private pill(label: string, checked: boolean, onPick: () => void, custom = false): HTMLButtonElement {
+  private pill(id: string, label: string, checked: boolean, onPick: () => void, custom = false): HTMLButtonElement {
     const button = document.createElement('button');
+    button.setAttribute(kPresetAttribute, id);
     button.type = 'button';
     button.className = custom ? 'preset-pill is-custom' : 'preset-pill';
     button.setAttribute('role', 'radio');
@@ -147,6 +148,8 @@ export class PresetManager {
 
   private render(): void {
     const current = this.current();
+    const groups = this.el('presetGroups');
+    const focused = groups ? focusedRadioId(groups, kPresetAttribute) : null;
     document.querySelectorAll<HTMLElement>('#builtInPresets [data-preset-id]').forEach(button => {
       button.setAttribute('aria-checked', String(button.dataset.presetId === current));
     });
@@ -155,21 +158,25 @@ export class PresetManager {
     if (pills && newButton) {
       pills.querySelectorAll('.preset-pill').forEach(pill => pill.remove());
       for (const preset of this.store.presets) {
-        pills.insertBefore(this.pill(preset.name, preset.id === current, () => this.pickKeys(preset.keys)), newButton);
+        pills.insertBefore(this.pill(preset.id, preset.name, preset.id === current, () => this.pickKeys(preset.keys)), newButton);
       }
       const custom = this.customLabel(current);
       if (custom) {
-        pills.insertBefore(this.pill(custom, current === kCustomPresetId, () => this.pickById(kCustomPresetId), true), newButton);
+        pills.insertBefore(this.pill(kCustomPresetId, custom, current === kCustomPresetId, () => this.pickById(kCustomPresetId), true), newButton);
       }
       newButton.disabled = !canAddPreset(this.store.presets);
       newButton.title = newButton.disabled ? fullHint() : '';
+    }
+    if (groups) {
+      syncRovingFocus(groups);
+      restoreRadioFocus(groups, kPresetAttribute, focused);
     }
     const name = presetName(current, this.store.presets) ?? t('presets.custom');
     document.querySelectorAll('[data-preset-name]').forEach(element => {
       element.textContent = name;
     });
     this.renderFooter(current);
-    this.renderLiveSelect(current);
+    this.renderLivePresets(current);
   }
 
   private customLabel(current: string): string | null {
@@ -182,28 +189,39 @@ export class PresetManager {
     return slotIsOwnMix ? t('presets.custom') : null;
   }
 
-  private renderLiveSelect(current: string): void {
-    const select = this.el<HTMLSelectElement>('livePreset');
-    if (!select) {
+  private renderLivePresets(current: string): void {
+    const container = this.el('livePresets');
+    if (!container) {
       return;
     }
-    const builtIn = kBuiltInPresets.map(preset => new Option(t(preset.nameKey), preset.id));
-    const yours = this.store.presets.map(preset => new Option(preset.name, preset.id));
+    const focused = focusedRadioId(container, kPresetAttribute);
+    const segments = document.createElement('div');
+    segments.className = 'segmented live-presets-builtin';
+    for (const preset of kBuiltInPresets) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'segment';
+      button.setAttribute('role', 'radio');
+      button.setAttribute('aria-checked', String(preset.id === current));
+      button.setAttribute(kPresetAttribute, preset.id);
+      button.textContent = t(preset.nameKey);
+      button.title = t(preset.hintKey);
+      button.addEventListener('click', () => this.pickById(preset.id));
+      segments.append(button);
+    }
+    const pills = document.createElement('div');
+    pills.className = 'preset-pills live-presets-yours';
+    for (const preset of this.store.presets) {
+      pills.append(this.pill(preset.id, preset.name, preset.id === current, () => this.pickById(preset.id)));
+    }
     const custom = this.customLabel(current);
     if (custom) {
-      yours.push(new Option(custom, kCustomPresetId));
+      pills.append(this.pill(kCustomPresetId, custom, current === kCustomPresetId, () => this.pickById(kCustomPresetId), true));
     }
-    const signature = JSON.stringify([t('presets.builtIn'), t('presets.yours'), ...[...builtIn, ...yours].map(option => [option.value, option.text])]);
-    if (signature !== this.liveSignature) {
-      this.liveSignature = signature;
-      const groups = [optionGroup(t('presets.builtIn'), builtIn)];
-      if (yours.length > 0) {
-        groups.push(optionGroup(t('presets.yours'), yours));
-      }
-      select.replaceChildren(...groups);
-    }
-    select.value = current;
-    select.disabled = this.settings === null;
+    container.replaceChildren(segments, ...(pills.childElementCount > 0 ? [pills] : []));
+    container.setAttribute('aria-disabled', String(this.settings === null));
+    syncRovingFocus(container);
+    restoreRadioFocus(container, kPresetAttribute, focused);
   }
 
   private pickById(id: string): void {

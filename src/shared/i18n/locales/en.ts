@@ -333,6 +333,7 @@ export const en = {
   'changelog.dismiss': "Dismiss",
   'changelog.v1_4_1.baronReminderOff': "The Baron Nashor reminder is now off by default. Turn it back on under Remind me every.",
   'changelog.v1_4_1.campsGone': "Camp reminders clear again as soon as the camp is taken, even without vision, so Scuttle Crabs and buffs are no longer called out after they are gone.",
+  'changelog.v1_4_1.presetButtons': "The preset picker in the Live view shows every preset as a button, so you switch with one click or the arrow keys. The Presets page in Settings also works with the arrow keys.",
   'changelog.v1_4_0.livePresets': "Live view: switch callout preset from the Callouts card during a match. It applies right away, and your own presets are there too.",
   'changelog.v1_3_1.italianVoice': "The Italian voice sounds more natural, with a calmer and flatter delivery and Baron pronounced the Italian way.",
   'changelog.v1_3_1.italianTerms': "Italian callouts and texts say Voidgrubs, as in the English client, instead of larve.",
