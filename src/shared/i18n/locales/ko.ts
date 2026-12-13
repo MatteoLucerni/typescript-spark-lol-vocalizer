@@ -341,6 +341,7 @@ export const ko: Messages = {
   'changelog.see': "새로운 기능 보기",
   'changelog.dismiss': "닫기",
   'changelog.v1_5_0.supportPage': "사이드바의 도움말 및 지원 아래에 Spark 후원하기 페이지가 추가되었습니다. Ko-fi에서 후원하거나, 오픈 소스 프로젝트인 Spark에 GitHub로 기여할 수 있습니다.",
+  'changelog.v1_4_3.security': "Spark는 이제 Google에서 글꼴을 불러오지 않고 자체 글꼴을 사용하며, 창은 Spark 자체 페이지의 요청과 Spark 웹사이트 및 지원 페이지 링크만 허용합니다.",
   'changelog.v1_4_2.midGameCatchUp': "게임 도중에 Spark를 실행하면 이제 현재 진행 상황부터 이어서 따라갑니다. 용, 장로 드래곤, 내셔 남작 타이머와 이미 처치된 캠프, 적 정글러 부활 시간이 진행 중인 게임에 맞춰집니다.",
   'changelog.v1_4_2.midGameQuiet': "게임 도중에 Spark를 실행해도 실행 전에 일어난 처치, 포탑, 등장은 더 이상 알리지 않습니다. 이미 맵에 있는 오브젝트는 실시간 타이머에 젠으로 표시됩니다.",
   'changelog.v1_4_1.baronReminderOff': "내셔 남작 리마인더는 이제 기본적으로 꺼져 있습니다. 다시 알림 간격에서 다시 켤 수 있습니다.",

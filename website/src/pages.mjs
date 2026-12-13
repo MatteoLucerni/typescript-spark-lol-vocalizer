@@ -25,6 +25,7 @@ export function renderPrivacy(t) {
       <li>Your settings, presets and notice positions are stored locally on your PC.</li>
       <li>Spark reads League of Legends game events through Overwolf and talks to the League client running on your own PC for auto-accept and champ select features.</li>
       <li>To show champion names for favorites, Spark downloads the public champion list from Riot's Data Dragon service.</li>
+      <li>Spark's fonts are bundled with the app, so it does not contact any font service.</li>
       <li>Overwolf, which provides the game events and the in-game overlay Spark uses, has its own privacy policy, available on the Overwolf website.</li>
     </ul>
     <h2>Contact</h2>

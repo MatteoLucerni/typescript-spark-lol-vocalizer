@@ -1,11 +1,12 @@
-import { BrowserWindow, IpcMainEvent, Menu, Tray, app, ipcMain, screen, shell } from 'electron';
+import { BrowserWindow, IpcMainEvent, IpcMainInvokeEvent, Menu, Tray, WebContents, app, ipcMain, screen, session, shell } from 'electron';
 import { promises as fs, readFileSync } from 'fs';
 import path from 'path';
-import type { Bounds, HotkeyKeys, ProcessState } from '../shared/bridge';
+import type { ProcessState } from '../shared/bridge';
 import { WindowName, kWindowNames } from '../shared/constants';
 import { kIpc } from '../shared/ipc';
 import { GepService } from './GepService';
 import { HotkeyService } from './HotkeyService';
+import { isAllowedExternalUrl, isAllowedLcuBody, isAllowedSettings, parseBounds, parseHotkeyKeys } from './ipcGuards';
 import { LcuService } from './LcuService';
 import { isAllowedLcuRequest } from './lcuAllowlist';
 import { OverlayService } from './OverlayService';
@@ -64,7 +65,7 @@ const overlay = new OverlayService(
   kPreload,
   appUrl('notices.html'),
   window => {
-    windows.notices = window;
+    windows.notices = window ? secure(window) : null;
   },
   area => send(kWindowNames.notices, kIpc.overlayAreaChanged, area),
 );
@@ -84,13 +85,31 @@ const hotkeys = new HotkeyService(
 );
 
 function secure(window: BrowserWindow): BrowserWindow {
-  window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  window.webContents.on('will-navigate', (event, url) => {
+  const contents = window.webContents;
+  const blockForeign = (event: Electron.Event, url: string): void => {
     if (!isAppUrl(url)) {
       event.preventDefault();
     }
-  });
+  };
+  contents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  contents.on('will-navigate', blockForeign);
+  contents.on('will-redirect', blockForeign);
+  contents.on('will-frame-navigate', event => blockForeign(event, event.url));
+  contents.on('will-attach-webview', event => event.preventDefault());
   return window;
+}
+
+function isAppOrigin(url: string | undefined): boolean {
+  return typeof url === 'string' && isAppUrl(url.endsWith('/') ? url : `${url}/`);
+}
+
+function denyAppPermissions(): void {
+  session.defaultSession.setPermissionRequestHandler((contents, _permission, callback, details) => {
+    callback(!isAppOrigin(details.requestingUrl) && !isAppOrigin(contents?.getURL()));
+  });
+  session.defaultSession.setPermissionCheckHandler((contents, _permission, requestingOrigin) => (
+    !isAppOrigin(requestingOrigin) && !isAppOrigin(contents?.getURL())
+  ));
 }
 
 function webPreferences(): Electron.WebPreferences {
@@ -395,21 +414,55 @@ function isWindowName(value: unknown): value is WindowName {
   return Object.values(kWindowNames).includes(value as WindowName);
 }
 
+function isOwnWindow(contents: WebContents, only?: WindowName): boolean {
+  const names = only ? [only] : Object.values(kWindowNames);
+  return names.some(name => {
+    const window = windows[name];
+    return window !== null && !window.isDestroyed() && window.webContents === contents;
+  });
+}
+
+function isTrustedSender(event: IpcMainEvent | IpcMainInvokeEvent, only?: WindowName): boolean {
+  const frame = event.senderFrame;
+  const trusted = frame !== null && frame === event.sender.mainFrame && isAppUrl(frame.url) && isOwnWindow(event.sender, only);
+  if (!trusted) {
+    console.error(`Blocked an IPC message from ${frame?.url ?? 'an unknown frame'}`);
+  }
+  return trusted;
+}
+
+function on(channel: string, listener: (event: IpcMainEvent, ...args: unknown[]) => void, only?: WindowName): void {
+  ipcMain.on(channel, (event, ...args: unknown[]) => {
+    if (isTrustedSender(event, only)) {
+      listener(event, ...args);
+    }
+  });
+}
+
+function handle(channel: string, handler: (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown, only?: WindowName): void {
+  ipcMain.handle(channel, (event, ...args: unknown[]) => {
+    if (!isTrustedSender(event, only)) {
+      throw new Error('Blocked IPC call');
+    }
+    return handler(event, ...args);
+  });
+}
+
 function registerIpc(): void {
-  ipcMain.on(kIpc.sendMessage, (_event, target: unknown, id: unknown, content: unknown) => {
+  on(kIpc.sendMessage, (_event, target: unknown, id: unknown, content: unknown) => {
     if (isWindowName(target) && typeof id === 'string') {
       send(target, kIpc.message, { id, content });
     }
   });
-  ipcMain.handle(kIpc.appVersion, () => app.getVersion());
-  ipcMain.on(kIpc.openExternal, (_event, url: unknown) => {
-    if (typeof url === 'string' && url.startsWith('https://')) {
+  handle(kIpc.appVersion, () => app.getVersion());
+  on(kIpc.openExternal, (_event, url: unknown) => {
+    if (isAllowedExternalUrl(url)) {
       void shell.openExternal(url);
     }
   });
-  ipcMain.on(kIpc.quit, () => app.quit());
-  ipcMain.on(kIpc.minimizeWindow, event => senderWindow(event)?.minimize());
-  ipcMain.on(kIpc.toggleMaximizeWindow, event => {
+  on(kIpc.quit, () => app.quit());
+  on(kIpc.minimizeWindow, event => senderWindow(event)?.minimize());
+  on(kIpc.toggleMaximizeWindow, event => {
     const window = senderWindow(event);
     if (window?.isMaximized()) {
       window.unmaximize();
@@ -417,50 +470,48 @@ function registerIpc(): void {
       window?.maximize();
     }
   });
-  ipcMain.on(kIpc.setWindowBounds, (event, bounds: Bounds) => {
-    if (windows.notices && event.sender === windows.notices.webContents) {
+  on(kIpc.setWindowBounds, (_event, value: unknown) => {
+    const bounds = parseBounds(value);
+    if (bounds) {
       overlay.setNoticeBounds(bounds);
     }
-  });
-  ipcMain.on(kIpc.startWindowDrag, event => {
-    if (windows.notices && event.sender === windows.notices.webContents) {
-      overlay.startNoticeDrag(bounds => send(kWindowNames.notices, kIpc.windowDragEnd, bounds));
-    }
-  });
-  ipcMain.on(kIpc.releaseFocus, event => {
-    if (windows.notices && event.sender === windows.notices.webContents) {
-      overlay.releaseFocus();
-    }
-  });
-  ipcMain.on(kIpc.showWindows, (_event, inGame: unknown) => {
+  }, kWindowNames.notices);
+  on(kIpc.startWindowDrag, () => {
+    overlay.startNoticeDrag(bounds => send(kWindowNames.notices, kIpc.windowDragEnd, bounds));
+  }, kWindowNames.notices);
+  on(kIpc.releaseFocus, () => overlay.releaseFocus(), kWindowNames.notices);
+  on(kIpc.showWindows, (_event, inGame: unknown) => {
     if (inGame !== true) {
       revealDesktop();
     }
     overlay.setNoticesWanted(inGame === true);
   });
-  ipcMain.on(kIpc.toggleDesktop, () => toggleDesktop());
-  ipcMain.handle(kIpc.readSettings, () => settingsFile.read());
-  ipcMain.handle(kIpc.writeSettings, (_event, content: unknown) => typeof content === 'string' ? settingsFile.write(content) : false);
-  ipcMain.handle(kIpc.processState, () => processes.checkedState());
-  ipcMain.handle(kIpc.setRequiredFeatures, (_event, features: unknown) => (
+  on(kIpc.toggleDesktop, () => toggleDesktop());
+  handle(kIpc.readSettings, () => settingsFile.read());
+  handle(kIpc.writeSettings, (_event, content: unknown) => isAllowedSettings(content) ? settingsFile.write(content) : false);
+  handle(kIpc.processState, () => processes.checkedState());
+  handle(kIpc.setRequiredFeatures, (_event, features: unknown) => (
     Array.isArray(features) ? gep.setRequiredFeatures(features.filter((f): f is string => typeof f === 'string')) : { success: false, supported: [] }
-  ));
-  ipcMain.handle(kIpc.lcuRequest, (_event, method: unknown, requestPath: unknown, body: unknown) => {
-    if (!isAllowedLcuRequest(method, requestPath)) {
+  ), kWindowNames.background);
+  handle(kIpc.lcuRequest, (_event, method: unknown, requestPath: unknown, body: unknown) => {
+    if (!isAllowedLcuRequest(method, requestPath) || !isAllowedLcuBody(body)) {
       return { ok: false, data: '' };
     }
     return lcu.request(method, requestPath as string, typeof body === 'string' ? body : null);
-  });
-  ipcMain.handle(kIpc.overlayArea, () => overlay.area());
-  ipcMain.handle(kIpc.displayScale, () => {
+  }, kWindowNames.background);
+  handle(kIpc.overlayArea, () => overlay.area());
+  handle(kIpc.displayScale, () => {
     syncDesktopScale();
     return desktopScale || 1;
   });
-  ipcMain.handle(kIpc.hotkeys, () => hotkeys.snapshot());
-  ipcMain.handle(kIpc.assignHotkey, (_event, name: unknown, keys: HotkeyKeys) => (typeof name === 'string' ? hotkeys.assign(name, keys) : 'invalid'));
-  ipcMain.handle(kIpc.unassignHotkey, (_event, name: unknown) => typeof name === 'string' && hotkeys.unassign(name));
-  ipcMain.handle(kIpc.setHotkeysEnabled, (_event, enabled: unknown) => hotkeys.setEnabled(enabled === true));
-  ipcMain.handle(kIpc.resetHotkeys, () => hotkeys.reset());
+  handle(kIpc.hotkeys, () => hotkeys.snapshot());
+  handle(kIpc.assignHotkey, (_event, name: unknown, value: unknown) => {
+    const keys = parseHotkeyKeys(value);
+    return typeof name === 'string' && keys ? hotkeys.assign(name, keys) : 'invalid';
+  });
+  handle(kIpc.unassignHotkey, (_event, name: unknown) => typeof name === 'string' && hotkeys.unassign(name));
+  handle(kIpc.setHotkeysEnabled, (_event, enabled: unknown) => hotkeys.setEnabled(enabled === true));
+  handle(kIpc.resetHotkeys, () => hotkeys.reset());
 }
 
 registerSchemePrivileges();
@@ -483,6 +534,7 @@ if (!app.requestSingleInstanceLock()) {
   attachPackages();
   void app.whenReady().then(async () => {
     handleAppProtocol(kRoot);
+    denyAppPermissions();
     registerIpc();
     await hotkeys.load();
     createBackground();

@@ -341,6 +341,7 @@ export const fr: Messages = {
   'changelog.see': "Voir les nouveautés",
   'changelog.dismiss': "Fermer",
   'changelog.v1_5_0.supportPage': "Nouvelle page Soutenir Spark dans la barre latérale, sous Aide et support : faites un don sur Ko-fi ou contribuez sur GitHub, car le projet est open source.",
+  'changelog.v1_4_3.security': "Spark intègre désormais ses propres polices au lieu de les charger depuis Google, et ses fenêtres n'acceptent que les requêtes des pages de Spark et les liens vers le site et la page d'assistance de Spark.",
   'changelog.v1_4_2.midGameCatchUp': "Si tu lances Spark en cours de partie, il reprend maintenant là où elle en est : les minuteurs du Drake, du Drake ancestral et du Baron, les camps déjà pris et la réapparition du jungler ennemi suivent la partie en cours.",
   'changelog.v1_4_2.midGameQuiet': "Si tu lances Spark en cours de partie, il n’annonce plus les éliminations, tourelles et apparitions d’avant son ouverture. Les objectifs déjà sur la carte s’affichent en POP dans les minuteurs en direct.",
   'changelog.v1_4_1.baronReminderOff': "Le rappel du Baron Nashor est maintenant désactivé par défaut. Réactive-le dans Me le rappeler toutes les.",

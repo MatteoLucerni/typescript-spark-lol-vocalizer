@@ -182,6 +182,7 @@ export class OverlayService {
         webPreferences: {
           preload: this.preload,
           contextIsolation: true,
+          nodeIntegration: false,
           sandbox: true,
           backgroundThrottling: false,
         },

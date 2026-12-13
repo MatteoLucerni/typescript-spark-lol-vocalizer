@@ -341,6 +341,7 @@ export const ptBR: Messages = {
   'changelog.see': "Ver novidades",
   'changelog.dismiss': "Fechar",
   'changelog.v1_5_0.supportPage': "Nova página Apoie o Spark na barra lateral, abaixo de Ajuda e suporte: doe no Ko-fi ou contribua no GitHub, já que o projeto é de código aberto.",
+  'changelog.v1_4_3.security': "O Spark agora inclui as próprias fontes em vez de carregá-las do Google, e suas janelas só aceitam solicitações das páginas do Spark e links para o site e a página de suporte do Spark.",
   'changelog.v1_4_2.midGameCatchUp': "Ao abrir o Spark com a partida em andamento, ele agora continua de onde ela está: os timers do Drag, do Drag Ancião e do Barão, os acampamentos já pegos e o renascimento do caçador inimigo seguem a partida em andamento.",
   'changelog.v1_4_2.midGameQuiet': "Ao abrir o Spark com a partida em andamento, ele não anuncia mais abates, torres e surgimentos de antes de abrir. Objetivos que já estão no mapa aparecem como VIVO nos timers ao vivo.",
   'changelog.v1_4_1.baronReminderOff': "O lembrete do Barão Na’Shor agora fica desligado por padrão. Ligue de novo em Me lembrar a cada.",
