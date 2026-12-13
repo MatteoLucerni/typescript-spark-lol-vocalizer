@@ -4,7 +4,7 @@ export default {
   ogAlt: 'Spark: callout vocali per League of Legends',
   meta: {
     title: 'Spark: callout vocali e timer obiettivi per League of Legends',
-    description: 'Spark è un\'app desktop che ti avvisa a voce di Drago, Baron, Larve, buff, wave col cannone e del tuo turno in champ select su League of Legends.',
+    description: 'Spark è un\'app desktop che ti avvisa a voce di Drago, Baron, Voidgrubs, buff, wave col cannone e del tuo turno in champ select su League of Legends.',
   },
   nav: {
     skip: 'Vai al contenuto',
@@ -28,7 +28,7 @@ export default {
   hero: {
     eyebrow: 'App companion gratuita e open source per League of Legends',
     title: 'Callout vocali per League of Legends',
-    lead: 'Spark ti dice quando arrivano Drago, Baron, Larve, i tuoi buff e le wave col cannone, con una frase breve. Gli occhi restano sulla lane, le orecchie coprono la mappa.',
+    lead: 'Spark ti dice quando arrivano Drago, Baron, Voidgrubs, i tuoi buff e le wave col cannone, con una frase breve. Gli occhi restano sulla lane, le orecchie coprono la mappa.',
     play: 'Ascolta un callout',
     playing: 'In riproduzione',
     works: 'Windows 10 e 11 · App standalone · 6 lingue per la voce',
@@ -49,7 +49,7 @@ export default {
     noticeDragonUp: 'Drago spawnato',
     logCannon: 'Arriva la wave col cannone',
     logBlue: 'Il nostro blue è spawnato',
-    logGrubs: 'Le larve sono spawnate',
+    logGrubs: 'I Voidgrubs sono spawnati',
     hotkey: 'Mostra o nascondi questa finestra',
     game: 'Partita',
   },
@@ -63,7 +63,7 @@ export default {
     title: 'Tutta la mappa, in una frase',
     lead: 'Ogni callout è una frase breve con la parola chiave all\'inizio. Scegli un preset o attiva e disattiva ogni singolo callout.',
     steps: [
-      { key: 'objectives', title: 'Obiettivi', text: 'Drago, Elder, Larve del Vuoto, Araldo e Baron Nashor. Avviso un minuto prima di Drago e Baron, un callout allo spawn e un altro quando una squadra li prende.', callout: 'Il drago spawna tra un minuto.' },
+      { key: 'objectives', title: 'Obiettivi', text: 'Drago, Elder, Voidgrubs, Herald e Baron Nashor. Avviso un minuto prima di Drago e Baron, un callout allo spawn e un altro quando una squadra li prende.', callout: 'Il drago spawna tra un minuto.' },
       { key: 'jungle', title: 'Campi della jungla e Scuttle', text: 'Il tuo Red e il tuo Blue e i due Scuttle. Spark aspetta che il gioco segnali il campo come vivo, così il callout coincide con lo spawn reale.', callout: 'Il nostro blue è spawnato.' },
       { key: 'waves', title: 'Wave col cannone', text: 'Un avviso per ogni wave con il minion cannone, con i tempi delle regole attuali. Scegli tu il minuto in cui smettere.', callout: 'Arriva la wave col cannone.' },
       { key: 'gold', title: 'Soglia oro raggiunta', text: 'Imposta una soglia di oro e Spark ti avvisa quando la raggiungi. Disattivato di default.', callout: 'Hai oro da spendere.' },
@@ -71,7 +71,7 @@ export default {
       { key: 'notices', title: 'Avvisi a schermo', text: 'Preferisci leggere? Brevi avvisi trasparenti ai clic ripetono ogni callout, nel punto che scegli, lontano dall\'HUD. Voce, avvisi o entrambi.', callout: 'Drago tra 60' },
     ],
     visual: {
-      objectives: [['Drago', '0:58'], ['Araldo', '0:58'], ['Baron Nashor', '5:58']],
+      objectives: [['Drago', '0:58'], ['Herald', '0:58'], ['Baron Nashor', '5:58']],
       jungleRows: [['Red', 'Tuo lato'], ['Blue', 'Tuo lato'], ['Scuttle', 'River bot'], ['Scuttle', 'River top']],
       alive: 'Vivo',
       waiting: 'In respawn',
@@ -93,7 +93,7 @@ export default {
     labels: {
       dragonOneMinute: 'Drago, un minuto prima',
       baronSpawn: 'Spawn del Baron',
-      voidgrubsSpawn: 'Spawn delle Larve',
+      voidgrubsSpawn: 'Spawn dei Voidgrubs',
       cannonWave: 'Wave col cannone',
       redSpawn: 'Respawn del Red',
       pickTurn: 'Pick in champ select',

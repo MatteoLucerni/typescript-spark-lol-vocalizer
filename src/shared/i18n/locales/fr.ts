@@ -331,6 +331,8 @@ export const fr: Messages = {
   'changelog.updated': "Spark a été mis à jour vers la version {version}.",
   'changelog.see': "Voir les nouveautés",
   'changelog.dismiss': "Fermer",
+  'changelog.v1_3_1.italianVoice': "La voix italienne est plus naturelle, avec un ton plus calme et plus neutre, et Baron se prononce à l'italienne.",
+  'changelog.v1_3_1.italianTerms': "Les alertes et textes en italien disent Voidgrubs, comme dans le client anglais, au lieu de larve.",
   'changelog.v1_3_0.lanerCallouts': "Nouvelles alertes de lane : morts clés avec le temps de réapparition à l'écran, tourelles et inhibiteurs dans ta lane ou dans toutes, une alerte de fenêtre de gank, des contrôles de CS et ton ultime prête.",
   'changelog.v1_3_0.lanerPresets': "Les préréglages Voie et Jungle incluent les nouvelles alertes adaptées à chaque rôle, et le préréglage Jungle a maintenant aussi le rappel d'or.",
   'changelog.v1_3_0.hotkeysOff': "Les raccourcis sont désactivés par défaut sur les nouvelles installations, pour que Spark ne prenne jamais tes touches. Active-les dans la page Raccourcis.",

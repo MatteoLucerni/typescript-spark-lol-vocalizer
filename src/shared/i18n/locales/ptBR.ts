@@ -331,6 +331,8 @@ export const ptBR: Messages = {
   'changelog.updated': "O Spark foi atualizado para a versão {version}.",
   'changelog.see': "Ver novidades",
   'changelog.dismiss': "Fechar",
+  'changelog.v1_3_1.italianVoice': "A voz italiana soa mais natural, com uma entonação mais calma e neutra, e Baron é pronunciado à italiana.",
+  'changelog.v1_3_1.italianTerms': "Os avisos e textos em italiano dizem Voidgrubs, como no cliente em inglês, em vez de larve.",
   'changelog.v1_3_0.lanerCallouts': "Novos avisos de rota: mortes importantes com o tempo de renascimento na tela, torres e inibidores na sua rota ou em todas, um aviso de janela de gank, checagens de CS e a sua ultimate pronta.",
   'changelog.v1_3_0.lanerPresets': "Os presets Rota e Selva incluem os novos avisos certos para cada função, e o preset Selva agora também tem o aviso de ouro.",
   'changelog.v1_3_0.hotkeysOff': "Os atalhos vêm desativados por padrão em novas instalações, para o Spark nunca ocupar suas teclas. Ative-os na página Atalhos.",

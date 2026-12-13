@@ -331,6 +331,8 @@ export const ko: Messages = {
   'changelog.updated': "Spark가 {version} 버전으로 업데이트되었습니다.",
   'changelog.see': "새로운 기능 보기",
   'changelog.dismiss': "닫기",
+  'changelog.v1_3_1.italianVoice': "이탈리아어 음성이 더 차분하고 자연스러운 억양으로 바뀌었고, Baron을 이탈리아식으로 발음합니다.",
+  'changelog.v1_3_1.italianTerms': "이탈리아어 알림과 텍스트에서 larve 대신 영어 클라이언트처럼 Voidgrubs라고 말합니다.",
   'changelog.v1_3_0.lanerCallouts': "새 라인 알림: 부활 시간이 화면에 표시되는 주요 사망, 내 라인 또는 모든 라인의 포탑과 억제기, 갱킹 타이밍 알림, CS 체크, 궁극기 준비 알림.",
   'changelog.v1_3_0.lanerPresets': "라인과 정글 프리셋에 각 역할에 맞는 새 알림이 포함되며, 정글 프리셋에는 이제 골드 알림도 있습니다.",
   'changelog.v1_3_0.hotkeysOff': "새로 설치하면 단축키가 기본적으로 꺼져 있어 Spark가 키를 차지하지 않습니다. 단축키 페이지에서 켜세요.",
