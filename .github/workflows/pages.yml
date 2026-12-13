@@ -4,8 +4,6 @@ on:
   push:
     branches: [main]
     paths: ['website/**', '.github/workflows/pages.yml']
-  pull_request:
-    paths: ['website/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -30,12 +28,10 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
           SPARK_STORE_URL: ${{ vars.SPARK_STORE_URL }}
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
-        if: github.event_name != 'pull_request'
         with:
           path: website/dist
 
   deploy:
-    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:
