@@ -135,7 +135,7 @@ export default {
     eyebrow: 'Built for ranked nerves',
     title: 'Quiet when it should be, loud when it matters',
     items: [
-      { icon: 'layers', title: 'Presets', text: 'Minimal for Dragon and Baron only, Standard for most players, Everything for full awareness. Save your own mix too.' },
+      { icon: 'layers', title: 'Presets', text: 'Lane, Jungle or Everything, or save your own mix. Switch preset from Live Timers mid-match and it applies right away.' },
       { icon: 'swords', title: 'Holds calls during fights', text: 'While you trade or teamfight, minor calls like waves and buffs wait until it ends. Objective calls always play right away.' },
       { icon: 'keyboard', title: 'Hotkeys you can rebind', text: 'Mute everything with Ctrl+Shift+M, show Live Timers with Ctrl+F, toggle notices with Ctrl+Shift+N. Change or remove any of them. Off by default, turn them on in the app.' },
       { icon: 'volume', title: 'Its own volume', text: 'Callout volume is separate from game and system volume, with a preview button so you set it before queueing.' },
