@@ -105,7 +105,7 @@ export default {
     eyebrow: 'Hecho para ranked',
     title: 'Callado cuando toca, claro cuando importa',
     items: [
-      { icon: 'layers', title: 'Presets', text: 'Minimal solo para Dragón y Barón, Standard para la mayoría, Everything para tenerlo todo. También puedes guardar tu propia mezcla.' },
+      { icon: 'layers', title: 'Presets', text: 'Lane, Jungle o Everything, o guarda tu propia mezcla. Cambia de preset desde Live Timers durante la partida y se aplica al momento.' },
       { icon: 'swords', title: 'Espera a que acabe la pelea', text: 'Mientras tradeas o estás en una teamfight, los avisos menores como oleadas y buffs esperan. Los de objetivos suenan al momento.' },
       { icon: 'keyboard', title: 'Atajos configurables', text: 'Silencia todo con Ctrl+Shift+M, muestra los Live Timers con Ctrl+F y activa los avisos en pantalla con Ctrl+Shift+N. Cámbialos o quítalos. Desactivados por defecto, actívalos en la app.' },
       { icon: 'volume', title: 'Volumen propio', text: 'El volumen de los avisos es independiente del juego y del sistema, con un botón de prueba para ajustarlo antes de entrar en cola.' },

@@ -95,6 +95,11 @@
           <div id="drawer" class="drawer is-closed">
             <div class="card quick">
               <h2 class="overline quick-title hide-narrow" data-i18n="nav.callouts">Callouts</h2>
+              <div class="quick-row quick-preset">
+                <label for="livePreset" data-i18n="ingame.preset">Preset</label>
+                <select id="livePreset" class="select-input live-preset" aria-describedby="livePresetHint"></select>
+              </div>
+              <p id="livePresetHint" class="visually-hidden" data-i18n="ingame.presetHint">Applies right away to this match.</p>
               <div class="quick-row">
                 <label for="quick-objectives"><span data-i18n="group.objectives">Objectives</span> <span class="caption" data-group-count="objectives"></span></label>
                 <input id="quick-objectives" class="switch" type="checkbox" role="switch" data-group="objectives">
