@@ -5,16 +5,32 @@ import { clientCommandLine } from './ProcessMonitor';
 
 const kRequestTimeoutMs = 4000;
 const kPollMs = 1000;
+const kInGamePollMs = 5000;
+const kInGamePhases: ReadonlySet<string> = new Set(['InProgress']);
 const kLookupIntervalMs = 5000;
+const kMaxLookupIntervalMs = 30000;
+
+export function lcuPollDelay(phase: string | null): number {
+  return phase !== null && kInGamePhases.has(phase) ? kInGamePollMs : kPollMs;
+}
+
+export function lookupDelay(failures: number): number {
+  return Math.min(kMaxLookupIntervalMs, kLookupIntervalMs * 2 ** Math.max(0, failures));
+}
+
+function createAgent(): https.Agent {
+  return new https.Agent({ keepAlive: true, maxSockets: 2 });
+}
 
 interface RawResponse {
   status: number | null;
   data: string;
 }
 
-function send(credentials: LcuCredentials, method: LcuMethod, path: string, body: string | null): Promise<RawResponse> {
+function send(agent: https.Agent, credentials: LcuCredentials, method: LcuMethod, path: string, body: string | null): Promise<RawResponse> {
   return new Promise(resolve => {
     const request = https.request({
+      agent,
       host: '127.0.0.1',
       port: Number(credentials.port),
       path,
@@ -53,9 +69,11 @@ function parsePhase(data: string): string | null {
 export class LcuService {
   private credentials: LcuCredentials | null = null;
   private phase: string | null = null;
-  private timer: ReturnType<typeof setInterval> | undefined;
-  private polling = false;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private generation = 0;
   private lastLookup = 0;
+  private lookupFailures = 0;
+  private agent = createAgent();
 
   constructor(
     private readonly onPhase: (phase: string) => void,
@@ -63,13 +81,17 @@ export class LcuService {
   ) {}
 
   public setClientRunning(running: boolean): void {
-    clearInterval(this.timer);
+    clearTimeout(this.timer);
     this.timer = undefined;
     this.credentials = null;
     this.lastLookup = 0;
+    this.lookupFailures = 0;
     this.phase = null;
+    this.agent.destroy();
+    this.agent = createAgent();
+    this.generation += 1;
     if (running) {
-      this.timer = setInterval(() => void this.poll(), kPollMs);
+      void this.tick(this.generation);
     }
   }
 
@@ -86,27 +108,36 @@ export class LcuService {
     if (!credentials) {
       return { status: null, data: '' };
     }
-    const response = await send(credentials, method, path, body);
+    const response = await send(this.agent, credentials, method, path, body);
     if (response.status === null) {
       this.credentials = null;
+      this.lookupFailures += 1;
+    } else {
+      this.lookupFailures = 0;
     }
     return response;
   }
 
   private async ensureCredentials(): Promise<LcuCredentials | null> {
-    if (!this.credentials && Date.now() - this.lastLookup >= kLookupIntervalMs) {
+    if (!this.credentials && Date.now() - this.lastLookup >= lookupDelay(this.lookupFailures - 1)) {
       this.lastLookup = Date.now();
       const commandLine = await clientCommandLine();
       this.credentials = commandLine ? parseLcuCredentials(commandLine) : null;
+      if (!this.credentials) {
+        this.lookupFailures += 1;
+      }
     }
     return this.credentials;
   }
 
-  private async poll(): Promise<void> {
-    if (this.polling) {
-      return;
+  private async tick(generation: number): Promise<void> {
+    await this.poll();
+    if (generation === this.generation) {
+      this.timer = setTimeout(() => void this.tick(generation), lcuPollDelay(this.phase));
     }
-    this.polling = true;
+  }
+
+  private async poll(): Promise<void> {
     try {
       const response = await this.call('GET', '/lol-gameflow/v1/gameflow-phase', null);
       const phase = response.status === 200 ? parsePhase(response.data) : null;
@@ -120,8 +151,8 @@ export class LcuService {
           this.onSession(session.data);
         }
       }
-    } finally {
-      this.polling = false;
+    } catch (error) {
+      console.error('LCU poll failed', error);
     }
   }
 }

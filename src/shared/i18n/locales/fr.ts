@@ -333,6 +333,7 @@ export const fr: Messages = {
   'changelog.updated': "Spark a été mis à jour vers la version {version}.",
   'changelog.see': "Voir les nouveautés",
   'changelog.dismiss': "Fermer",
+  'changelog.v1_4_3.performance': "Spark sollicite moins ton PC pendant la partie : il vérifie League moins souvent, coupe l’audio entre deux annonces, garde les voix dans moins de mémoire et ne redessine les minuteurs en direct que lorsque quelque chose change. Le cadre en jeu et le site s’animent aussi plus en douceur.",
   'changelog.v1_4_2.midGameCatchUp': "Si tu lances Spark en cours de partie, il reprend maintenant là où elle en est : les minuteurs du Drake, du Drake ancestral et du Baron, les camps déjà pris et la réapparition du jungler ennemi suivent la partie en cours.",
   'changelog.v1_4_2.midGameQuiet': "Si tu lances Spark en cours de partie, il n’annonce plus les éliminations, tourelles et apparitions d’avant son ouverture. Les objectifs déjà sur la carte s’affichent en POP dans les minuteurs en direct.",
   'changelog.v1_4_1.baronReminderOff': "Le rappel du Baron Nashor est maintenant désactivé par défaut. Réactive-le dans Me le rappeler toutes les.",

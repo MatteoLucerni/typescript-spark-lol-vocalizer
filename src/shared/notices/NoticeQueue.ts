@@ -87,6 +87,14 @@ export class NoticeQueue {
     return before !== this.signature();
   }
 
+  public nextDeadline(): number | null {
+    const deadlines = [
+      ...this.visibleList.map(notice => notice.expiresAt),
+      ...this.pendingList.map(notice => notice.queuedAt + this.options.staleMs),
+    ];
+    return deadlines.length > 0 ? Math.min(...deadlines) : null;
+  }
+
   public clear(): void {
     this.visibleList = [];
     this.pendingList = [];

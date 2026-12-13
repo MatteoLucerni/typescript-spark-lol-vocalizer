@@ -333,6 +333,7 @@ export const it: Messages = {
   'changelog.updated': "Spark è stato aggiornato alla versione {version}.",
   'changelog.see': "Vedi le novità",
   'changelog.dismiss': "Chiudi",
+  'changelog.v1_4_3.performance': "Spark pesa meno sul PC durante la partita: controlla League meno spesso, spegne l'audio tra un avviso e l'altro, tiene le voci in meno memoria e ridisegna i Timer live solo quando qualcosa cambia. Anche il riquadro in gioco e il sito si animano in modo più fluido.",
   'changelog.v1_4_2.midGameCatchUp': "Se avvii Spark a partita iniziata, ora riprende dal punto in cui è: i timer di Drago, Drago Elder e Baron, i campi già presi e il respawn del jungler nemico seguono la partita in corso.",
   'changelog.v1_4_2.midGameQuiet': "Se avvii Spark a partita iniziata, non annuncia più uccisioni, torri e spawn avvenuti prima dell'apertura. Gli obiettivi già sulla mappa appaiono come UP nei Timer live.",
   'changelog.v1_4_1.baronReminderOff': "Il promemoria del Baron Nashor ora è disattivato di default. Puoi riattivarlo in Ricordamelo ogni.",

@@ -11,7 +11,8 @@ import type { AudioPlayer } from '../../common/AudioPlayer';
 import { kPreviewAlert } from '../../common/previews';
 import { CalloutLog } from './CalloutLog';
 import { RolePicker } from './RolePicker';
-import { renderTimers } from './TimersView';
+import { isWindowShown, onWindowShown } from '../../common/windowShown';
+import { renderTimers, trackEvents } from './TimersView';
 
 const kTimersPollMs = 5000;
 
@@ -30,6 +31,7 @@ function bindDisclosure(buttonId: string, labelId: string, onToggle: (open: bool
 
 export class LiveView {
   private lastSnapshot: TimersSnapshot | null = null;
+  private stale = false;
   private settings: SparkSettings | null = null;
   private readonly log = new CalloutLog(document.getElementById('calloutLog'));
   private readonly roles = new RolePicker();
@@ -49,7 +51,22 @@ export class LiveView {
     document.getElementById('muteButton')?.addEventListener('click', () => sendMessage(kWindowNames.background, 'mute_toggle', { from: kWindowNames.desktop }));
     const requestTimers = () => sendMessage(kWindowNames.background, 'timers_request', { from: kWindowNames.desktop });
     requestTimers();
-    window.setInterval(requestTimers, kTimersPollMs);
+    window.setInterval(() => {
+      if (isWindowShown() && document.body.classList.contains('is-live')) {
+        requestTimers();
+      }
+    }, kTimersPollMs);
+    onWindowShown(shown => {
+      if (shown && this.stale && this.lastSnapshot) {
+        this.renderSnapshot(this.lastSnapshot);
+      }
+    });
+  }
+
+  private renderSnapshot(snapshot: TimersSnapshot): void {
+    this.stale = false;
+    renderTimers(snapshot);
+    this.roles.update(snapshot);
   }
 
   public onMessage(message: IncomingMessage): void {
@@ -64,8 +81,12 @@ export class LiveView {
       }
     } else if (message.id === 'timers_update') {
       this.lastSnapshot = message.content;
-      renderTimers(message.content);
-      this.roles.update(message.content);
+      if (isWindowShown()) {
+        this.renderSnapshot(message.content);
+      } else {
+        this.stale = true;
+        trackEvents(message.content);
+      }
     }
   }
 

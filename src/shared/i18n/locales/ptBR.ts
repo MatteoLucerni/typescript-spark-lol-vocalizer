@@ -333,6 +333,7 @@ export const ptBR: Messages = {
   'changelog.updated': "O Spark foi atualizado para a versão {version}.",
   'changelog.see': "Ver novidades",
   'changelog.dismiss': "Fechar",
+  'changelog.v1_4_3.performance': "O Spark pesa menos no PC durante a partida: verifica o League com menos frequência, desliga o áudio entre os avisos, guarda as vozes em menos memória e só redesenha os timers ao vivo quando algo muda. A caixa no jogo e o site também ficaram mais fluidos.",
   'changelog.v1_4_2.midGameCatchUp': "Ao abrir o Spark com a partida em andamento, ele agora continua de onde ela está: os timers do Drag, do Drag Ancião e do Barão, os acampamentos já pegos e o renascimento do caçador inimigo seguem a partida em andamento.",
   'changelog.v1_4_2.midGameQuiet': "Ao abrir o Spark com a partida em andamento, ele não anuncia mais abates, torres e surgimentos de antes de abrir. Objetivos que já estão no mapa aparecem como VIVO nos timers ao vivo.",
   'changelog.v1_4_1.baronReminderOff': "O lembrete do Barão Na’Shor agora fica desligado por padrão. Ligue de novo em Me lembrar a cada.",
