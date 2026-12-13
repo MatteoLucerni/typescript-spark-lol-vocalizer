@@ -10,7 +10,7 @@ export const config = {
   overwolfUrl: 'https://www.overwolf.com/',
   themeColor: '#0e0e11',
   patch: '26.x',
-  updated: '2026-12-08',
+  updated: '2026-12-13',
 };
 
 export const languages = [
