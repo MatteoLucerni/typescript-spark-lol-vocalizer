@@ -3,7 +3,7 @@ import './desktop.css';
 
 import { kAlerts } from '../../shared/alerts';
 import { bridge } from '../../shared/bridge';
-import { kHotkeys, kSupportUrl, kWebsiteUrl, kWindowNames } from '../../shared/constants';
+import { kHotkeys, kRepoUrl, kSupportUrl, kWebsiteUrl, kWindowNames } from '../../shared/constants';
 import { t } from '../../shared/i18n';
 import { kLanguageNames, kLanguages } from '../../shared/i18n/languages';
 import type { LanguageController } from '../../shared/i18n/LanguageController';
@@ -22,8 +22,14 @@ import { FavoritesPicker } from './FavoritesPicker';
 import { LiveView } from './live/LiveView';
 import { PresetManager } from './PresetManager';
 
-type Section = 'home' | 'callouts' | 'output' | 'hotkeys' | 'general' | 'changelog' | 'help';
+type Section = 'home' | 'callouts' | 'output' | 'hotkeys' | 'general' | 'changelog' | 'help' | 'support';
 type View = 'live' | 'settings';
+
+const kExternalUrls: Readonly<Record<string, string>> = {
+  website: kWebsiteUrl,
+  support: kSupportUrl,
+  repo: kRepoUrl,
+};
 
 const kHotkeyList: readonly HotkeyDefinition[] = [
   { name: kHotkeys.mute, labelKey: 'hotkeys.mute' },
@@ -173,7 +179,7 @@ class DesktopWindow extends AppWindow {
 
   private bindHelp(): void {
     document.querySelectorAll<HTMLElement>('[data-open-url]').forEach(button => {
-      const url = button.dataset.openUrl === 'website' ? kWebsiteUrl : kSupportUrl;
+      const url = kExternalUrls[button.dataset.openUrl ?? ''] ?? kSupportUrl;
       button.addEventListener('click', () => bridge().openExternal(url));
     });
   }

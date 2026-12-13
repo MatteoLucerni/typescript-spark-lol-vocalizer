@@ -29,6 +29,7 @@ export const en = {
   'nav.output': 'Output',
   'nav.general': 'General',
   'nav.help': 'Help and support',
+  'nav.support': "Support Spark",
   'nav.version': 'Version {version}',
 
   'home.title': 'Ready when you are',
@@ -178,6 +179,10 @@ export const en = {
   'help.faq': 'FAQ and troubleshooting',
   'help.feedback': 'Send feedback or report a bug',
   'help.legal': 'Spark was created under Riot Games\' "Legal Jibber Jabber" policy using assets owned by Riot Games. Spark isn\'t endorsed by Riot Games and doesn\'t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.',
+  'support.intro': "Spark is free and open source. Here is how you can help it grow.",
+  'support.contribute': "Contribute on GitHub",
+  'support.contributeHint': "Report bugs, suggest callouts, help with translations or send code. Every contribution counts.",
+  'support.external': "Links open in your browser on websites outside Spark. Spark has no control over their content.",
 
   'view.goToSettings': 'Go to settings',
   'view.backToLive': 'Back to live',
@@ -331,6 +336,7 @@ export const en = {
   'changelog.updated': "Spark was updated to version {version}.",
   'changelog.see': "See what's new",
   'changelog.dismiss': "Dismiss",
+  'changelog.v1_5_0.supportPage': "New Support Spark page in the sidebar, under Help and support: Spark is open source, and from there you can contribute to it on GitHub.",
   'changelog.v1_4_2.midGameCatchUp': "Starting Spark during a match now picks it up where it is: Dragon, Elder and Baron timers, camps already taken and the enemy jungler respawn follow the match in progress.",
   'changelog.v1_4_2.midGameQuiet': "Starting Spark during a match no longer calls out kills, turrets and spawns from before it opened. Objectives already on the map show as UP in Live Timers.",
   'changelog.v1_4_1.baronReminderOff': "The Baron Nashor reminder is now off by default. Turn it back on under Remind me every.",

@@ -31,6 +31,7 @@ export const it: Messages = {
   'nav.output': 'Uscita',
   'nav.general': 'Generale',
   'nav.help': 'Aiuto e supporto',
+  'nav.support': "Supporta Spark",
   'nav.version': 'Versione {version}',
 
   'home.title': 'Pronto quando vuoi',
@@ -180,6 +181,10 @@ export const it: Messages = {
   'help.faq': 'FAQ e risoluzione dei problemi',
   'help.feedback': 'Invia un feedback o segnala un bug',
   'help.legal': 'Spark was created under Riot Games\' "Legal Jibber Jabber" policy using assets owned by Riot Games. Spark isn\'t endorsed by Riot Games and doesn\'t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.',
+  'support.intro': "Spark è gratuito e open source. Ecco come puoi aiutarlo a crescere.",
+  'support.contribute': "Contribuisci su GitHub",
+  'support.contributeHint': "Segnala bug, proponi avvisi, aiuta con le traduzioni o invia codice. Ogni contributo conta.",
+  'support.external': "I link si aprono nel browser su siti esterni a Spark. Spark non ha alcun controllo sul loro contenuto.",
 
   'view.goToSettings': 'Vai alle impostazioni',
   'view.backToLive': 'Torna al live',
@@ -333,6 +338,7 @@ export const it: Messages = {
   'changelog.updated': "Spark è stato aggiornato alla versione {version}.",
   'changelog.see': "Vedi le novità",
   'changelog.dismiss': "Chiudi",
+  'changelog.v1_5_0.supportPage': "Nuova pagina Supporta Spark nella barra laterale, sotto Aiuto e supporto: Spark è open source e da lì puoi contribuire su GitHub.",
   'changelog.v1_4_2.midGameCatchUp': "Se avvii Spark a partita iniziata, ora riprende dal punto in cui è: i timer di Drago, Drago Elder e Baron, i campi già presi e il respawn del jungler nemico seguono la partita in corso.",
   'changelog.v1_4_2.midGameQuiet': "Se avvii Spark a partita iniziata, non annuncia più uccisioni, torri e spawn avvenuti prima dell'apertura. Gli obiettivi già sulla mappa appaiono come UP nei Timer live.",
   'changelog.v1_4_1.baronReminderOff': "Il promemoria del Baron Nashor ora è disattivato di default. Puoi riattivarlo in Ricordamelo ogni.",
