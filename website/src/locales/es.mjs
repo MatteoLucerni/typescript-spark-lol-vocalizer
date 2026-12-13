@@ -149,6 +149,7 @@ export default {
       { q: '¿En qué idiomas habla Spark?', a: 'Los avisos de voz están en inglés, italiano, español, francés, alemán y portugués de Brasil. La interfaz también está en coreano.' },
       { q: '¿Funciona en Mac?', a: 'No. Spark solo funciona en Windows 10 y Windows 11.' },
       { q: '¿Puedo elegir qué avisos escucho?', a: 'Sí. Empieza con el preset Minimal, Standard o Everything y luego activa o desactiva cada aviso. Los cambios se aplican al momento, también en partida.' },
+      { q: '¿Puedo abrir Spark con la partida ya empezada?', a: 'Sí. Spark lee la partida en curso y retoma los temporizadores del Dragón, el Dragón Anciano y el Barón, los campamentos ya tomados y el reaparecer del jungla enemigo. No anuncia nada de lo que pasó antes de abrirlo, y los objetivos que ya están en el mapa aparecen como vivos en los temporizadores en vivo.' },
       { q: '¿Necesito micrófono o chat de voz?', a: 'No. Spark solo reproduce audio para ti. No se envía nada a tu equipo.' },
       { q: '¿Spark es gratis?', a: 'Sí. Spark es gratis para descargar y usar.' },
       { q: '¿Spark es de código abierto?', a: 'Sí. El código está en GitHub con licencia Apache 2.0. El nombre y el logo de Spark no forman parte de esa licencia.' },

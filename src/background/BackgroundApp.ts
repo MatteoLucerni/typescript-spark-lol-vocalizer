@@ -41,6 +41,7 @@ export class BackgroundApp {
       const alerts = this.match.onClock(clock);
       this.alerts.play(this.withoutQuieted(this.teamfight.release(this.match.currentClock, this.settingsStore.settings.teamfightHold)));
       this.play(alerts);
+      this.resolveGone();
       this.remind(clock);
       this.broadcastTimers();
     },
@@ -53,7 +54,10 @@ export class BackgroundApp {
       this.resolveGone();
     },
     onActivePlayer: raw => this.match.onActivePlayer(raw),
-    onAllPlayers: raw => this.play(this.match.onAllPlayers(raw)),
+    onAllPlayers: raw => {
+      this.play(this.match.onAllPlayers(raw));
+      this.resolveGone();
+    },
     onMinions: (key, raw) => this.match.onMinions(key, raw),
     onAbilityUsed: raw => this.match.onAbilityUsed(raw),
     onAbilityReady: raw => this.play(this.match.onAbilityReady(raw)),

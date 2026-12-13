@@ -149,6 +149,7 @@ export default {
       { q: 'In welchen Sprachen spricht Spark?', a: 'Sprachansagen gibt es auf Englisch, Italienisch, Spanisch, Französisch, Deutsch und brasilianischem Portugiesisch. Die Oberfläche gibt es auch auf Koreanisch.' },
       { q: 'Läuft Spark auf dem Mac?', a: 'Nein. Spark läuft nur unter Windows 10 und Windows 11.' },
       { q: 'Kann ich auswählen, welche Ansagen ich höre?', a: 'Ja. Starte mit dem Preset Minimal, Standard oder Everything und schalte dann jede Ansage einzeln ein oder aus. Änderungen gelten sofort, auch im Spiel.' },
+      { q: 'Kann ich Spark auch starten, wenn das Spiel schon läuft?', a: 'Ja. Spark liest das laufende Spiel und übernimmt die Timer für Drache, Ältesten Drachen und Baron, bereits genommene Camps und den Respawn des gegnerischen Junglers. Was vor dem Start passiert ist, sagt es nicht an, und Ziele, die schon auf der Karte sind, erscheinen in den Live-Timern als da.' },
       { q: 'Brauche ich ein Mikrofon oder Voice-Chat?', a: 'Nein. Spark spielt Audio nur für dich ab. Nichts wird an dein Team gesendet.' },
       { q: 'Ist Spark kostenlos?', a: 'Ja. Spark ist kostenlos herunterzuladen und zu nutzen.' },
       { q: 'Ist Spark Open Source?', a: 'Ja. Der Quellcode liegt auf GitHub unter der Apache-Lizenz 2.0. Name und Logo von Spark sind nicht Teil dieser Lizenz.' },

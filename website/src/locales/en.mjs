@@ -179,6 +179,7 @@ export default {
       { q: 'Which languages does Spark speak?', a: 'Voice callouts are available in English, Italian, Spanish, French, German and Brazilian Portuguese. The interface is also available in Korean.' },
       { q: 'Does Spark work on Mac?', a: 'No. Spark runs on Windows 10 and Windows 11 only.' },
       { q: 'Can I choose which callouts I hear?', a: 'Yes. Start from the Minimal, Standard or Everything preset, then switch each callout on or off. Changes apply at once, in game too.' },
+      { q: 'Can I open Spark after the match has started?', a: 'Yes. Spark reads the match in progress and picks up the Dragon, Elder and Baron timers, the camps already taken and the enemy jungler respawn. It stays quiet about anything that happened before it opened, and objectives already on the map show as up in Live Timers.' },
       { q: 'Do I need a microphone or voice chat?', a: 'No. Spark only plays audio for you. Nothing is sent to your team.' },
       { q: 'Is Spark free?', a: 'Yes. Spark is free to download and use.' },
       { q: 'Is Spark open source?', a: 'Yes. The source code is on GitHub under the Apache License 2.0. The Spark name and logo are not part of that license.' },

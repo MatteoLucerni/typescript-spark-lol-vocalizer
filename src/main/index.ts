@@ -441,7 +441,7 @@ function registerIpc(): void {
   ipcMain.on(kIpc.toggleDesktop, () => toggleDesktop());
   ipcMain.handle(kIpc.readSettings, () => settingsFile.read());
   ipcMain.handle(kIpc.writeSettings, (_event, content: unknown) => typeof content === 'string' ? settingsFile.write(content) : false);
-  ipcMain.handle(kIpc.processState, () => processes.current);
+  ipcMain.handle(kIpc.processState, () => processes.checkedState());
   ipcMain.handle(kIpc.setRequiredFeatures, (_event, features: unknown) => (
     Array.isArray(features) ? gep.setRequiredFeatures(features.filter((f): f is string => typeof f === 'string')) : { success: false, supported: [] }
   ));

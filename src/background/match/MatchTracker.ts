@@ -16,6 +16,10 @@ import { ReminderSubject, campSubject, killEventSubject, subjectCamp } from './r
 
 const kClockRewindTolerance = 5;
 const kPastEventTolerance = 10;
+export const kLateJoinSeconds = 15;
+export const kSyncGraceSeconds = 5;
+export const kCampBaselineSeconds = 3;
+const kMaxQueuedEvents = 50;
 
 interface DetailedAlert {
   alert: AlertKey;
@@ -25,6 +29,12 @@ interface DetailedAlert {
 export class MatchTracker {
   private clock = 0;
   private clockSeen = false;
+  private firstClock = 0;
+  private ready = false;
+  private lateJoin = false;
+  private campBaselineUntil = -1;
+  private queuedCamps: Record<string, unknown> = {};
+  private queuedEvents: unknown[] = [];
   private activePlayerId: string | null = null;
   private level: number | null = null;
   private players: PlayerInfo[] = [];
@@ -55,9 +65,23 @@ export class MatchTracker {
     return this.clock;
   }
 
+  public get synced(): boolean {
+    return this.ready;
+  }
+
+  public get joinedLate(): boolean {
+    return this.lateJoin;
+  }
+
   public reset(): void {
     this.clock = 0;
     this.clockSeen = false;
+    this.firstClock = 0;
+    this.ready = false;
+    this.lateJoin = false;
+    this.campBaselineUntil = -1;
+    this.queuedCamps = {};
+    this.queuedEvents = [];
     this.activePlayerId = null;
     this.level = null;
     this.players = [];
@@ -125,11 +149,15 @@ export class MatchTracker {
     if (clock < this.clock - kClockRewindTolerance) {
       this.reset();
     }
+    if (!this.clockSeen) {
+      this.firstClock = clock;
+      this.lateJoin = clock > kLateJoinSeconds;
+    }
     this.clock = clock;
     this.clockSeen = true;
 
     const settings = this.getSettings();
-    const alerts: AlertKey[] = [];
+    const alerts: AlertKey[] = [...this.catchUp()];
     if (this.cannon.tick(clock, settings.cannonStopMinute * 60) && settings.cannonWave) {
       alerts.push('cannonWave');
     }
@@ -147,6 +175,30 @@ export class MatchTracker {
     return alerts;
   }
 
+  private catchUp(): AlertKey[] {
+    if (this.ready || (this.players.length === 0 && this.clock - this.firstClock < kSyncGraceSeconds)) {
+      return [];
+    }
+    this.ready = true;
+    this.campBaselineUntil = this.lateJoin ? this.clock + kCampBaselineSeconds : -1;
+    const events = this.queuedEvents;
+    const camps = this.queuedCamps;
+    this.queuedEvents = [];
+    this.queuedCamps = {};
+    const alerts: AlertKey[] = [];
+    for (const raw of events) {
+      alerts.push(...this.onLiveEvents(raw));
+    }
+    if (Object.keys(camps).length > 0) {
+      alerts.push(...this.onJungleCamps(camps));
+    }
+    if (this.players.length > 0) {
+      const context = { me: this.activePlayerId, team: this.teamValue, role: this.role };
+      alerts.push(...this.collect(this.deaths.onPlayers(this.players, this.clock, context)));
+    }
+    return alerts;
+  }
+
   public onActivePlayer(raw: unknown): void {
     this.activePlayerId = parseActivePlayerId(raw) ?? this.activePlayerId;
     this.level = parseActivePlayerLevel(raw) ?? this.level;
@@ -160,7 +212,12 @@ export class MatchTracker {
     }
     this.players = players;
     this.refreshTeam();
-    return this.collect(this.deaths.onPlayers(players, this.clock));
+    if (!this.clockSeen) {
+      return this.collect(this.deaths.onPlayers(players, this.clock));
+    }
+    const alerts = this.catchUp();
+    const context = { me: this.activePlayerId, team: this.teamValue, role: this.role };
+    return [...alerts, ...this.collect(this.deaths.onPlayers(players, this.clock, context))];
   }
 
   public onMinions(key: string, raw: unknown): void {
@@ -213,9 +270,13 @@ export class MatchTracker {
   }
 
   public onJungleCamps(campsRaw: Record<string, unknown>): AlertKey[] {
+    if (!this.ready) {
+      Object.assign(this.queuedCamps, campsRaw);
+      return [];
+    }
     const settings = this.getSettings();
     const alerts: AlertKey[] = [];
-    for (const spawn of this.jungle.update(campsRaw, this.clock)) {
+    for (const spawn of this.jungle.update(campsRaw, this.clock, this.clock <= this.campBaselineUntil)) {
       if (spawn.name === 'Rift Herald') {
         this.markGone('voidgrubs');
       }
@@ -234,10 +295,14 @@ export class MatchTracker {
   }
 
   public onLiveEvents(raw: unknown): AlertKey[] {
+    if (!this.ready) {
+      this.queuedEvents = [...this.queuedEvents, raw].slice(-kMaxQueuedEvents);
+      return [];
+    }
     const alerts: AlertKey[] = [];
     for (const event of this.liveEvents.takeNew(parseLiveEvents(raw))) {
-      const found = this.handleLiveEvent(event);
-      const isPast = this.clock - event.EventTime > kPastEventTolerance;
+      const isPast = !Number.isFinite(event.EventTime) || this.clock - event.EventTime > kPastEventTolerance;
+      const found = this.handleLiveEvent(event, isPast);
       if (!isPast) {
         alerts.push(...this.collect(found));
       }
@@ -245,7 +310,7 @@ export class MatchTracker {
     return alerts;
   }
 
-  private handleLiveEvent(event: LiveEvent): DetailedAlert[] {
+  private handleLiveEvent(event: LiveEvent, isPast: boolean): DetailedAlert[] {
     const settings = this.getSettings();
     this.markGone(killEventSubject(event.EventName));
     switch (event.EventName) {
@@ -256,7 +321,7 @@ export class MatchTracker {
         this.baron.killedAt(event.EventTime, kBaronRespawn);
         return settings.baron ? [{ alert: 'baronSlain' }] : [];
       case 'ChampionKill':
-        return this.deaths.onKill(event.VictimName, this.clock, this.activePlayerId, this.teamValue, this.role, settings);
+        return this.deaths.onKill(event.VictimName, this.clock, this.activePlayerId, this.teamValue, this.role, settings, isPast);
       case 'TurretKilled':
         return this.structures.onDestroyed(event.TurretKilled, event.KillerName, this.structureContext());
       case 'InhibKilled':
@@ -281,6 +346,11 @@ export class MatchTracker {
     return reached && settings.gold ? ['gold'] : [];
   }
 
+  private nextSpawn(timer: RespawnTimer, camp: string): number | null {
+    const unknown = this.lateJoin && !timer.fromKill && !this.jungle.isKnown(camp) && timer.next <= this.clock;
+    return unknown ? null : timer.next;
+  }
+
   public snapshot(muted: boolean, eventsAvailable = true): TimersSnapshot {
     const settings = this.getSettings();
     const dragonAlive = this.jungle.isAlive('Dragon');
@@ -288,16 +358,16 @@ export class MatchTracker {
     return {
       clock: this.clock,
       team: this.teamValue,
-      nextDragon: dragonAlive ? null : this.dragon.timer.next,
+      nextDragon: dragonAlive ? null : this.nextSpawn(this.dragon.timer, 'Dragon'),
       nextDragonIsElder: this.dragon.nextIsElder,
       dragonAlive,
-      nextBaron: baronAlive ? null : this.baron.next,
+      nextBaron: baronAlive ? null : this.nextSpawn(this.baron, 'Baron'),
       baronAlive,
       nextCannon: settings.cannonWave ? this.cannon.next(this.clock, settings.cannonStopMinute * 60) : null,
       gold: this.goldTracker.gold,
       muted,
       eventsAvailable,
-      synced: this.clockSeen,
+      synced: this.ready,
       detectedRole: this.detectedRole,
       roleOverride: this.roleOverrideValue,
     };

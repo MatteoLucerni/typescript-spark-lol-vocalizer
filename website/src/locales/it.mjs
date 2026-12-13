@@ -149,6 +149,7 @@ export default {
       { q: 'In quali lingue parla Spark?', a: 'I callout vocali sono disponibili in inglese, italiano, spagnolo, francese, tedesco e portoghese brasiliano. L\'interfaccia è disponibile anche in coreano.' },
       { q: 'Spark funziona su Mac?', a: 'No. Spark funziona solo su Windows 10 e Windows 11.' },
       { q: 'Posso scegliere quali callout sentire?', a: 'Sì. Parti dal preset Minimal, Standard o Everything, poi attiva o disattiva ogni callout. Le modifiche si applicano subito, anche in partita.' },
+      { q: 'Posso aprire Spark a partita già iniziata?', a: 'Sì. Spark legge la partita in corso e riprende i timer di Drago, Drago Elder e Baron, i campi già presi e il respawn del jungler nemico. Non annuncia nulla di quello che è successo prima dell\'apertura, e gli obiettivi già sulla mappa appaiono come attivi nei Timer live.' },
       { q: 'Mi serve un microfono o la chat vocale?', a: 'No. Spark riproduce l\'audio solo per te. Non viene inviato nulla alla tua squadra.' },
       { q: 'Spark è gratuito?', a: 'Sì. Spark è gratuito da scaricare e da usare.' },
       { q: 'Spark è open source?', a: 'Sì. Il codice sorgente è su GitHub con licenza Apache 2.0. Il nome e il logo di Spark non sono inclusi nella licenza.' },
