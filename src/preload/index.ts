@@ -34,6 +34,7 @@ const api: SparkBridge = {
   onOverlayArea: listener => listen(kIpc.overlayAreaChanged, listener),
   displayScale: () => ipcRenderer.invoke(kIpc.displayScale),
   onDisplayScale: listener => listen(kIpc.displayScaleChanged, listener),
+  onWindowShown: listener => listen(kIpc.windowShown, listener),
   hotkeys: () => ipcRenderer.invoke(kIpc.hotkeys),
   assignHotkey: (name, keys) => ipcRenderer.invoke(kIpc.assignHotkey, name, keys),
   unassignHotkey: name => ipcRenderer.invoke(kIpc.unassignHotkey, name),

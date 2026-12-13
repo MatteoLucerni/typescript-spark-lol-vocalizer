@@ -3,9 +3,12 @@ import https from 'https';
 import type { ProcessState } from '../shared/bridge';
 import { kClientProcess, kGameProcess, parseTasklist } from './processList';
 
-const kPollMs = 2000;
+const kClientPollMs = 2000;
+const kIdlePollMs = 4000;
+const kGamePollMs = 5000;
 const kCommandTimeoutMs = 5000;
 const kLiveClientTimeoutMs = 1500;
+const kFirstPollWaitMs = 8000;
 
 function run(command: string, args: string[]): Promise<string | null> {
   return new Promise(resolve => {
@@ -46,10 +49,21 @@ export function clientCommandLine(): Promise<string | null> {
   ]).then(output => output?.trim() || null);
 }
 
+export function processPollDelay(state: ProcessState): number {
+  if (state.gameRunning) {
+    return kGamePollMs;
+  }
+  return state.clientRunning ? kClientPollMs : kIdlePollMs;
+}
+
 export class ProcessMonitor {
   private state: ProcessState = { clientRunning: false, gameRunning: false };
-  private timer: ReturnType<typeof setInterval> | undefined;
-  private polling = false;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private running = false;
+  private markChecked: () => void = () => undefined;
+  private readonly checked = new Promise<void>(resolve => {
+    this.markChecked = resolve;
+  });
 
   constructor(private readonly onChange: (state: ProcessState) => void) {}
 
@@ -57,24 +71,45 @@ export class ProcessMonitor {
     return this.state;
   }
 
+  public async checkedState(waitMs = kFirstPollWaitMs): Promise<ProcessState> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<void>(resolve => {
+      timer = setTimeout(resolve, waitMs);
+    });
+    await Promise.race([this.checked, timeout]);
+    clearTimeout(timer);
+    return this.state;
+  }
+
   public start(): void {
-    void this.poll();
-    this.timer = setInterval(() => void this.poll(), kPollMs);
+    if (this.running) {
+      return;
+    }
+    this.running = true;
+    void this.loop();
   }
 
   public stop(): void {
-    clearInterval(this.timer);
+    this.running = false;
+    clearTimeout(this.timer);
+  }
+
+  private async loop(): Promise<void> {
+    if (process.platform !== 'win32') {
+      this.markChecked();
+      return;
+    }
+    await this.poll();
+    if (this.running) {
+      this.timer = setTimeout(() => void this.loop(), processPollDelay(this.state));
+    }
   }
 
   private async poll(): Promise<void> {
-    if (this.polling || process.platform !== 'win32') {
-      return;
-    }
-    this.polling = true;
     const output = await run('tasklist.exe', ['/FO', 'CSV', '/NH']);
     const names = output === null ? null : parseTasklist(output);
-    const gameRunning = names?.has(kGameProcess) === true && await liveClientListening();
-    this.polling = false;
+    const gameProcess = names?.has(kGameProcess) === true;
+    const gameRunning = gameProcess && (this.state.gameRunning || await liveClientListening());
     if (names === null) {
       return;
     }
@@ -83,5 +118,6 @@ export class ProcessMonitor {
       this.state = next;
       this.onChange(next);
     }
+    this.markChecked();
   }
 }

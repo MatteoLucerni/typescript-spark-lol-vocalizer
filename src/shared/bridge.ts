@@ -94,6 +94,7 @@ export interface SparkBridge {
   onOverlayArea(listener: (area: OverlayArea) => void): void;
   displayScale(): Promise<number>;
   onDisplayScale(listener: (scale: number) => void): void;
+  onWindowShown(listener: (shown: boolean) => void): void;
   hotkeys(): Promise<HotkeysSnapshot>;
   assignHotkey(name: string, keys: HotkeyKeys): Promise<HotkeyResult>;
   unassignHotkey(name: string): Promise<boolean>;

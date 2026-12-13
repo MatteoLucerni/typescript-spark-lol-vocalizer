@@ -47,13 +47,16 @@ export class SettingsForm {
     sendMessage(kWindowNames.background, 'settings_request', { from: this.windowName });
   }
 
-  public update(next: SparkSettings, options: { keepUndo?: boolean } = {}): void {
+  public update(next: SparkSettings, options: { keepUndo?: boolean; preview?: boolean } = {}): void {
     if (!options.keepUndo) {
       this.previous = null;
     }
     this.settings = normalizeSettings(next);
     this.render();
     this.onChange(this.settings);
+    if (options.preview) {
+      return;
+    }
     this.flashSaved();
     sendMessage(kWindowNames.background, 'settings_update', { from: this.windowName, settings: this.settings });
   }
@@ -64,7 +67,10 @@ export class SettingsForm {
 
   private bind(): void {
     for (const input of this.all<HTMLInputElement>('input[data-setting]')) {
-      input.addEventListener(input.type === 'range' ? 'input' : 'change', () => this.fromInput(input));
+      if (input.type === 'range') {
+        input.addEventListener('input', () => this.fromInput(input, true));
+      }
+      input.addEventListener('change', () => this.fromInput(input));
     }
     for (const select of this.all<HTMLSelectElement>('select[data-setting]')) {
       select.addEventListener('change', () => {
@@ -115,7 +121,7 @@ export class SettingsForm {
     }
   }
 
-  private fromInput(input: HTMLInputElement): void {
+  private fromInput(input: HTMLInputElement, preview = false): void {
     const key = input.dataset.setting ?? '';
     if (!this.settings || !isSettingKey(key)) {
       return;
@@ -131,7 +137,7 @@ export class SettingsForm {
       }
       next[key] = clampSetting(key, parsed);
     }
-    this.update(next as unknown as SparkSettings);
+    this.update(next as unknown as SparkSettings, { preview });
   }
 
   private step(key: string, delta: number): void {

@@ -20,7 +20,8 @@ async function readText(file: string): Promise<string | null> {
 }
 
 export class SettingsFile {
-  private writing: Promise<boolean> = Promise.resolve(true);
+  private latest: string | null = null;
+  private flushing: Promise<boolean> | null = null;
 
   constructor(private readonly file: string) {}
 
@@ -34,8 +35,23 @@ export class SettingsFile {
   }
 
   public write(content: string): Promise<boolean> {
-    this.writing = this.writing.then(() => this.writeNow(content));
-    return this.writing;
+    this.latest = content;
+    if (!this.flushing) {
+      this.flushing = this.flush().finally(() => {
+        this.flushing = null;
+      });
+    }
+    return this.flushing;
+  }
+
+  private async flush(): Promise<boolean> {
+    let saved = true;
+    while (this.latest !== null) {
+      const content = this.latest;
+      this.latest = null;
+      saved = await this.writeNow(content);
+    }
+    return saved;
   }
 
   private async writeNow(content: string): Promise<boolean> {

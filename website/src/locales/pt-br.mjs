@@ -149,6 +149,7 @@ export default {
       { q: 'Em quais idiomas o Spark fala?', a: 'Os avisos de voz estão em inglês, italiano, espanhol, francês, alemão e português do Brasil. A interface também está em coreano.' },
       { q: 'O Spark funciona no Mac?', a: 'Não. O Spark roda só no Windows 10 e no Windows 11.' },
       { q: 'Posso escolher quais avisos ouvir?', a: 'Sim. Comece com o preset Minimal, Standard ou Everything e depois ligue ou desligue cada aviso. As mudanças valem na hora, inclusive durante a partida.' },
+      { q: 'Posso abrir o Spark com a partida já em andamento?', a: 'Sim. O Spark lê a partida em andamento e retoma os timers do Drag, do Drag Ancião e do Barão, os acampamentos já pegos e o renascimento do caçador inimigo. Ele não anuncia nada do que aconteceu antes de abrir, e os objetivos que já estão no mapa aparecem como vivos nos timers ao vivo.' },
       { q: 'Preciso de microfone ou chat de voz?', a: 'Não. O Spark só toca áudio para você. Nada é enviado para o seu time.' },
       { q: 'O Spark é gratuito?', a: 'Sim. O Spark é gratuito para baixar e usar.' },
       { q: 'O Spark é de código aberto?', a: 'Sim. O código está no GitHub sob a licença Apache 2.0. O nome e o logo do Spark não fazem parte dessa licença.' },

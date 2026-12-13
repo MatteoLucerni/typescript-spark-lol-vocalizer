@@ -14,6 +14,12 @@ export interface DeathCallout {
   params?: MessageParams;
 }
 
+export interface DeathContext {
+  me: string | null;
+  team: Team | null;
+  role: Role | null;
+}
+
 interface PendingDeath {
   alert: DeathAlert;
   victim: string;
@@ -68,7 +74,7 @@ export class DeathTracker {
     this.respawnWarned = false;
   }
 
-  public onKill(victimName: string | undefined, clock: number, me: string | null, team: Team | null, role: Role | null, settings: SparkSettings): DeathCallout[] {
+  public onKill(victimName: string | undefined, clock: number, me: string | null, team: Team | null, role: Role | null, settings: SparkSettings, past = false): DeathCallout[] {
     const victim = findPlayer(victimName, this.players);
     if (!victim || !victimName) {
       return [];
@@ -82,7 +88,7 @@ export class DeathTracker {
     if (!alert) {
       return [];
     }
-    const announce = settings[kDeathSettings[alert]] === true;
+    const announce = !past && settings[kDeathSettings[alert]] === true;
     const seconds = respawnSeconds(victim);
     if (seconds !== null) {
       this.trackRespawn(alert, victimName, clock, seconds);
@@ -94,7 +100,7 @@ export class DeathTracker {
     return [];
   }
 
-  public onPlayers(players: PlayerInfo[], clock: number): DeathCallout[] {
+  public onPlayers(players: PlayerInfo[], clock: number, context: DeathContext | null = null): DeathCallout[] {
     this.players = players;
     const ready: DeathCallout[] = [];
     this.pending = this.pending.filter(item => {
@@ -109,7 +115,26 @@ export class DeathTracker {
       return false;
     });
     this.refreshEnemyJunglerRespawn(players, clock);
+    if (context) {
+      this.seedEnemyJunglerRespawn(players, clock, context);
+    }
     return ready;
+  }
+
+  private seedEnemyJunglerRespawn(players: PlayerInfo[], clock: number, context: DeathContext): void {
+    if (this.enemyJunglerRespawnAt !== null) {
+      return;
+    }
+    const me = findPlayer(context.me, players);
+    const jungler = players.find(player => player.isDead && deathAlertFor(player, me, context.team, context.role) === 'enemyJunglerDead');
+    const seconds = respawnSeconds(jungler ?? null);
+    const name = jungler?.riotId ?? jungler?.summonerName ?? null;
+    if (seconds === null || !name) {
+      return;
+    }
+    this.enemyJungler = name;
+    this.enemyJunglerRespawnAt = clock + seconds;
+    this.respawnWarned = false;
   }
 
   public tick(clock: number, settings: SparkSettings): DeathCallout[] {

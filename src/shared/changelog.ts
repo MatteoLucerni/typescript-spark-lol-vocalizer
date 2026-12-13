@@ -16,6 +16,34 @@ export const kChangeKinds: readonly ChangeKind[] = ['new', 'improved', 'fixed'];
 
 export const kChangelog: readonly ChangelogRelease[] = [
   {
+    version: '1.5.0',
+    changes: [
+      { kind: 'new', text: 'changelog.v1_5_0.supportPage' },
+    ],
+  },
+  {
+    version: '1.4.3',
+    changes: [
+      { kind: 'improved', text: 'changelog.v1_4_3.performance' },
+      { kind: 'improved', text: 'changelog.v1_4_3.security' },
+    ],
+  },
+  {
+    version: '1.4.2',
+    changes: [
+      { kind: 'improved', text: 'changelog.v1_4_2.midGameCatchUp' },
+      { kind: 'fixed', text: 'changelog.v1_4_2.midGameQuiet' },
+    ],
+  },
+  {
+    version: '1.4.1',
+    changes: [
+      { kind: 'improved', text: 'changelog.v1_4_1.baronReminderOff' },
+      { kind: 'improved', text: 'changelog.v1_4_1.presetButtons' },
+      { kind: 'fixed', text: 'changelog.v1_4_1.campsGone' },
+    ],
+  },
+  {
     version: '1.4.0',
     changes: [
       { kind: 'new', text: 'changelog.v1_4_0.livePresets' },

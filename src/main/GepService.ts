@@ -1,5 +1,6 @@
 import type { FeaturesResult, GameEvent, GameInfoUpdate } from '../shared/bridge';
 import { kLeagueClassId } from '../shared/constants';
+import { infoUpdatesFrom } from './gepInfo';
 
 type GameEventsPackage = overwolf.packages.OverwolfPackageManager['gep'];
 
@@ -58,10 +59,25 @@ export class GepService {
     try {
       await this.gep.setRequiredFeatures(kLeagueClassId, features);
       const supported = await this.gep.getFeatures(kLeagueClassId).catch(() => [] as string[]);
+      void this.replayCurrentInfo();
       return { success: true, supported };
     } catch (error) {
       console.error('Could not set game event features', error);
       return { success: false, supported: [] };
+    }
+  }
+
+  private async replayCurrentInfo(): Promise<void> {
+    const gep = this.gep;
+    if (!gep) {
+      return;
+    }
+    try {
+      const updates = infoUpdatesFrom(await gep.getInfo(kLeagueClassId));
+      console.log(`Game info read on registration: ${updates.length} values`);
+      updates.forEach(update => this.onInfo(update));
+    } catch (error) {
+      console.error('Could not read the current game info', error);
     }
   }
 }

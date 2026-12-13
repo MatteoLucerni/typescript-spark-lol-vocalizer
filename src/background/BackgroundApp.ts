@@ -19,6 +19,7 @@ import { AudioPlayer } from '../windows/common/AudioPlayer';
 import type { TurnType } from './champSelect/turns';
 
 const kSettingsListeners: readonly WindowName[] = [kWindowNames.desktop, kWindowNames.notices];
+const kChampSelectSounds: readonly AlertKey[] = ['banTurn', 'pickTurn'];
 
 export class BackgroundApp {
   private readonly settingsStore = new SettingsStore();
@@ -33,7 +34,7 @@ export class BackgroundApp {
   private readonly windows = new WindowManager();
   private readonly teamfight = new TeamfightGate();
   private readonly launcher = new LauncherService();
-  private readonly champSelectPlayer = new AudioPlayer();
+  private readonly champSelectPlayer = new AudioPlayer(undefined, kChampSelectSounds);
   private inMatch = false;
   private gameRunning = false;
   private readonly gameEvents = new GameEventsService({
@@ -41,6 +42,7 @@ export class BackgroundApp {
       const alerts = this.match.onClock(clock);
       this.alerts.play(this.withoutQuieted(this.teamfight.release(this.match.currentClock, this.settingsStore.settings.teamfightHold)));
       this.play(alerts);
+      this.resolveGone();
       this.remind(clock);
       this.broadcastTimers();
     },
@@ -53,7 +55,10 @@ export class BackgroundApp {
       this.resolveGone();
     },
     onActivePlayer: raw => this.match.onActivePlayer(raw),
-    onAllPlayers: raw => this.play(this.match.onAllPlayers(raw)),
+    onAllPlayers: raw => {
+      this.play(this.match.onAllPlayers(raw));
+      this.resolveGone();
+    },
     onMinions: (key, raw) => this.match.onMinions(key, raw),
     onAbilityUsed: raw => this.match.onAbilityUsed(raw),
     onAbilityReady: raw => this.play(this.match.onAbilityReady(raw)),

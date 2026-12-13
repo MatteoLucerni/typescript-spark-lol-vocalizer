@@ -22,10 +22,11 @@ Spark is a desktop app built on [ow-electron](https://overwolf.github.io/docs/st
   - Laning: a one-time gank window warning, CS checks against your target at configurable minutes, and your own ultimate ready after a long cooldown.
 - **Hold during fights**: while you trade or teamfight, minor callouts wait until the fight is over. Objective callouts always play right away.
 - **Quiet late game**: from a configurable minute or level, only objectives, key deaths, turrets and inhibitors keep playing.
-- **Acknowledge mode**: camp and objective notices stay on screen with a repeating voice reminder until you dismiss them.
+- **Acknowledge mode**: camp and objective notices stay on screen with a repeating voice reminder until you dismiss them or the camp is taken. The Baron Nashor reminder is off by default.
 - **What's new** page: the changelog of every version, with a dot in the sidebar after an update.
+- **Support Spark** page: in the sidebar under Help and support, with links to donate on [Ko-fi](https://ko-fi.com/slivehcs) and to contribute to Spark on GitHub.
 - **Presets**: Lane, Jungle and Everything, plus your own saved presets. During a match you can switch preset from the Callouts card in Live Timers, and it applies right away.
-- **Live Timers** view: during a match the Spark window switches to Dragon, Baron and cannon wave timers with a log of recent callouts. A button in the header moves between Live Timers and Settings. While League loads match data the timers show a syncing state. The view also shows the role Spark detected, with the official role icons: pick another role if you are playing a different lane, and lane callouts (lane opponent deaths, your lane's turrets, the gank window) follow your choice until the match ends.
+- **Live Timers** view: during a match the Spark window switches to Dragon, Baron and cannon wave timers with a log of recent callouts. A button in the header moves between Live Timers and Settings. While League loads match data the timers show a syncing state. If you open Spark after the match has started, it picks up the match in progress: Dragon, Elder and Baron timers, camps already taken and the enemy jungler respawn are rebuilt from the game data, nothing that happened before it opened is called out, and objectives already on the map show as up. The view also shows the role Spark detected, with the official role icons: pick another role if you are playing a different lane, and lane callouts (lane opponent deaths, your lane's turrets, the gank window) follow your choice until the match ends.
 - **In-game box**: a small box that shows whether callouts are muted, with a click to mute or unmute. Drag it to move it; its position is remembered and kept on screen when the resolution changes. Its size follows the game resolution and Windows display scaling.
 - **On-screen notices** (optional): short text notices that mirror the callouts, shown next to the in-game box, with a configurable duration and number of visible notices, and an "objectives only" filter.
 - **Auto-accept** for the League client ready check, with a configurable delay (off by default).
@@ -103,11 +104,11 @@ src/
   background/           Background window: game events, match tracking, alerts
     match/              Pure logic for objectives, jungle camps, cannon waves, gold, players
     services/           Game events, League client (LCU), settings, windows, alert dispatch
-  main/                 ow-electron main process: windows, tray, overlay, game events, LCU, hotkeys, settings file
+  main/                 ow-electron main process: windows, tray, overlay, game events, LCU, hotkeys, settings file, IPC checks
   preload/              Bridge exposed to the windows as window.spark
   shared/               Code shared by all windows: settings, callouts, presets, messages, notices
   windows/
-    common/             Shared UI: window chrome, settings form, hotkey editor, audio, styles
+    common/             Shared UI: window chrome, settings form, hotkey editor, audio, styles, bundled fonts
     desktop/            Main window: settings and, during a match, Live Timers
     desktop/live/       Live Timers view of the main window
     notices/            Click-through on-screen notices overlay

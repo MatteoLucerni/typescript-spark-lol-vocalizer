@@ -37,10 +37,15 @@ function span(className: string, text: string): HTMLSpanElement {
   return element;
 }
 
+function rowKey(row: TimerRow): string {
+  return `${row.id}|${row.state}`;
+}
+
 function renderRow(row: TimerRow): HTMLLIElement {
   const item = document.createElement('li');
   item.className = 'timer-row';
   item.dataset.state = row.state;
+  item.dataset.key = rowKey(row);
 
   const iconBox = span('timer-icon', '');
   iconBox.append(icon(kIcons[row.id]));
@@ -58,26 +63,70 @@ function renderRow(row: TimerRow): HTMLLIElement {
   return item;
 }
 
-function setText(id: string, value: string): void {
-  const element = document.getElementById(id);
-  if (element) {
+function setContent(element: Element | null, value: string): void {
+  if (element && element.textContent !== value) {
     element.textContent = value;
+  }
+}
+
+function setText(id: string, value: string): void {
+  setContent(document.getElementById(id), value);
+}
+
+function setAttribute(element: Element | null, name: string, value: string): void {
+  if (element && element.getAttribute(name) !== value) {
+    element.setAttribute(name, value);
+  }
+}
+
+function patchRow(item: Element, row: TimerRow): void {
+  setContent(item.querySelector('.timer-label'), row.label);
+  setContent(item.querySelector('.timer-text .caption'), row.detail);
+  setContent(item.querySelector('.soon-text'), t('timer.soon'));
+  setContent(item.querySelector('.timer-value'), row.value);
+}
+
+function renderRows(list: HTMLElement, rows: readonly TimerRow[]): void {
+  const items = Array.from(list.children) as HTMLElement[];
+  if (items.length !== rows.length) {
+    list.replaceChildren(...rows.map(renderRow));
+    return;
+  }
+  rows.forEach((row, index) => {
+    if (items[index].dataset.key === rowKey(row)) {
+      patchRow(items[index], row);
+    } else {
+      items[index].replaceWith(renderRow(row));
+    }
+  });
+}
+
+export function trackEvents(snapshot: TimersSnapshot, now = Date.now()): void {
+  if (snapshot.eventsAvailable) {
+    unavailableSince = null;
+  } else if (unavailableSince === null) {
+    unavailableSince = now;
   }
 }
 
 export function renderTimers(snapshot: TimersSnapshot): void {
   setText('gameClock', snapshot.synced ? formatClock(snapshot.clock) : '--:--');
   const syncNote = document.getElementById('syncNote');
-  if (syncNote) {
+  if (syncNote && syncNote.hidden !== snapshot.synced) {
     syncNote.hidden = snapshot.synced;
   }
-  document.getElementById('timerList')?.replaceChildren(...buildTimerRows(snapshot).map(renderRow));
+  const timerList = document.getElementById('timerList');
+  if (timerList) {
+    renderRows(timerList, buildTimerRows(snapshot));
+  }
   setText('goldValue', snapshot.gold === null ? '-' : formatNumber(Math.floor(snapshot.gold)));
 
   const side = sideLabel(snapshot.team);
   const sideChip = document.getElementById('sideChip');
-  if (sideChip) {
+  if (sideChip && sideChip.hidden !== (side === null)) {
     sideChip.hidden = side === null;
+  }
+  if (sideChip) {
     sideChip.classList.toggle('chip-enemy', snapshot.team === 'CHAOS');
     sideChip.classList.toggle('chip-ally', snapshot.team !== 'CHAOS');
   }
@@ -85,22 +134,19 @@ export function renderTimers(snapshot: TimersSnapshot): void {
 
   const eventsChip = document.getElementById('eventsChip');
   const syncing = snapshot.eventsAvailable && !snapshot.synced;
-  if (eventsChip) {
-    eventsChip.dataset.state = syncing ? 'pending' : snapshot.eventsAvailable ? 'ok' : 'warning';
+  const eventsState = syncing ? 'pending' : snapshot.eventsAvailable ? 'ok' : 'warning';
+  if (eventsChip && eventsChip.dataset.state !== eventsState) {
+    eventsChip.dataset.state = eventsState;
   }
   setText('eventsText', syncing ? t('ingame.syncing') : snapshot.eventsAvailable ? t('ingame.live') : t('ingame.noEvents'));
   const banner = document.getElementById('eventsBanner');
-  if (snapshot.eventsAvailable) {
-    unavailableSince = null;
-  } else if (unavailableSince === null) {
-    unavailableSince = Date.now();
-  }
-  if (banner) {
-    banner.hidden = unavailableSince === null || Date.now() - unavailableSince < kBannerDelayMs;
+  trackEvents(snapshot);
+  const bannerHidden = unavailableSince === null || Date.now() - unavailableSince < kBannerDelayMs;
+  if (banner && banner.hidden !== bannerHidden) {
+    banner.hidden = bannerHidden;
   }
 
-  const muteButton = document.getElementById('muteButton');
-  muteButton?.setAttribute('aria-pressed', String(snapshot.muted));
+  setAttribute(document.getElementById('muteButton'), 'aria-pressed', String(snapshot.muted));
   setText('muteText', snapshot.muted ? t('ingame.muted') : t('ingame.mute'));
-  document.getElementById('muteIconPath')?.setAttribute('d', snapshot.muted ? 'M17 9l5 6M22 9l-5 6' : 'M17 8a5 5 0 0 1 0 8');
+  setAttribute(document.getElementById('muteIconPath'), 'd', snapshot.muted ? 'M17 9l5 6M22 9l-5 6' : 'M17 8a5 5 0 0 1 0 8');
 }
