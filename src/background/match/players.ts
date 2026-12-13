@@ -1,4 +1,5 @@
 import type { Team } from '../../shared/messages';
+import { parseJson } from '../../shared/json';
 import type { Role } from '../../shared/roles';
 
 export interface SummonerSpellInfo {
@@ -19,17 +20,6 @@ export interface PlayerInfo {
   team?: string;
 }
 
-export function parseJson<T>(raw: unknown): T | null {
-  if (typeof raw !== 'string') {
-    return (raw as T) ?? null;
-  }
-  try {
-    return JSON.parse(raw) as T;
-  } catch {
-    return null;
-  }
-}
-
 export function parseActivePlayerId(raw: unknown): string | null {
   const player = parseJson<PlayerInfo>(raw);
   return player?.riotId ?? player?.summonerName ?? null;
@@ -45,16 +35,8 @@ export function parsePlayers(raw: unknown): PlayerInfo[] {
   return Array.isArray(players) ? players as PlayerInfo[] : [];
 }
 
-export function matches(name: string, player: PlayerInfo): boolean {
+function matches(name: string, player: PlayerInfo): boolean {
   return player.riotId === name || player.summonerName === name || player.riotIdGameName === name;
-}
-
-export function findTeam(name: string | null | undefined, players: PlayerInfo[]): Team | null {
-  if (!name) {
-    return null;
-  }
-  const team = players.find(player => matches(name, player))?.team;
-  return team === 'ORDER' || team === 'CHAOS' ? team : null;
 }
 
 export function findPlayer(name: string | null | undefined, players: PlayerInfo[]): PlayerInfo | null {
@@ -66,11 +48,15 @@ export function teamOf(player: PlayerInfo | null | undefined): Team | null {
   return team === 'ORDER' || team === 'CHAOS' ? team : null;
 }
 
+export function findTeam(name: string | null | undefined, players: PlayerInfo[]): Team | null {
+  return teamOf(findPlayer(name, players));
+}
+
 export function opposingTeam(team: Team): Team {
   return team === 'ORDER' ? 'CHAOS' : 'ORDER';
 }
 
-export function hasSmite(player: PlayerInfo): boolean {
+function hasSmite(player: PlayerInfo): boolean {
   return Object.values(player.summonerSpells ?? {}).some(spell => (spell?.rawDisplayName ?? '').includes('SummonerSmite'));
 }
 
@@ -81,9 +67,13 @@ export function isJungler(player: PlayerInfo): boolean {
 
 export type LanePosition = 'TOP' | 'MIDDLE' | 'BOTTOM' | 'UTILITY';
 
+function isLanePosition(value: string | null): value is LanePosition {
+  return value === 'TOP' || value === 'MIDDLE' || value === 'BOTTOM' || value === 'UTILITY';
+}
+
 export function lanePositionOf(player: PlayerInfo | null | undefined): LanePosition | null {
   const position = (player?.position ?? '').toUpperCase();
-  return position === 'TOP' || position === 'MIDDLE' || position === 'BOTTOM' || position === 'UTILITY' ? position : null;
+  return isLanePosition(position) ? position : null;
 }
 
 export function roleOf(player: PlayerInfo | null | undefined): Role | null {
@@ -94,5 +84,5 @@ export function roleOf(player: PlayerInfo | null | undefined): Role | null {
 }
 
 export function laneOfRole(role: Role | null): LanePosition | null {
-  return role === 'TOP' || role === 'MIDDLE' || role === 'BOTTOM' || role === 'UTILITY' ? role : null;
+  return isLanePosition(role) ? role : null;
 }

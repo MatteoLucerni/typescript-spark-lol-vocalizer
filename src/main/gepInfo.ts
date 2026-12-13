@@ -1,10 +1,7 @@
 import type { GameInfoUpdate } from '../shared/bridge';
+import { isRecord } from '../shared/json';
 
 const kReplayedCategories: ReadonlySet<string> = new Set(['live_client_data', 'jungle_camps', 'game_info']);
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function categoriesOf(info: unknown): Record<string, unknown> | null {
   if (!isRecord(info)) {

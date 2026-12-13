@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { kAlerts } from '../src/shared/alerts';
 import { kDefaultSettings, normalizeSettings } from '../src/shared/settings';
-import { isVoiceLanguage, kDefaultVoiceLanguage, kVoiceLanguages, voiceFilePaths, voiceKeyFor } from '../src/shared/voices';
+import { isVoiceLanguage, kDefaultVoiceLanguage, kVoiceLanguages, voiceFilePaths } from '../src/shared/voices';
 
 const root = resolve(__dirname, '..');
 const phrases = JSON.parse(readFileSync(resolve(root, 'tools/voice/phrases.json'), 'utf8')) as {
@@ -33,11 +33,6 @@ describe('voice language setting', () => {
 describe('voice file paths', () => {
   it('falls back to English for other languages', () => {
     expect(voiceFilePaths('it', 'gold')).toEqual(['assets/voice/it/gold.mp3', 'assets/voice/en/gold.mp3']);
-  });
-
-  it('finds the alert key of a sound', () => {
-    expect(voiceKeyFor({ ...kAlerts.cannonWave })).toBe('cannonWave');
-    expect(voiceKeyFor({ text: 'Unknown' })).toBeUndefined();
   });
 
   it('has no fallback for the default language', () => {

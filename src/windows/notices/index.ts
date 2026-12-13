@@ -1,7 +1,7 @@
 import '../common/styles/base.css';
 import './notices.css';
 
-import { OverlayArea, bridge } from '../../shared/bridge';
+import { OverlayArea, Size, bridge } from '../../shared/bridge';
 import { CalloutCategory, CalloutNotice, kCalloutNotices } from '../../shared/callouts';
 import { kWindowNames } from '../../shared/constants';
 import { t } from '../../shared/i18n';
@@ -10,7 +10,6 @@ import { PendingNotice, onMessage, sendMessage } from '../../shared/messages';
 import { NoticeQueue } from '../../shared/notices/NoticeQueue';
 import {
   Point,
-  Size,
   anchorFromFrame,
   clampToScreen,
   fromFraction,
@@ -48,6 +47,13 @@ const kCategoryIcons: Record<CalloutCategory, string> = {
 
 function svgIcon(path: string): string {
   return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+}
+
+function createNotice(className: string, category: CalloutCategory, extra = ''): HTMLElement {
+  const element = document.createElement('div');
+  element.className = `${className} is-entering`;
+  element.innerHTML = `<span class="notice-icon">${svgIcon(kCategoryIcons[category])}</span><span class="notice-text"></span>${extra}`;
+  return element;
 }
 
 class NoticesWindow {
@@ -286,11 +292,9 @@ class NoticesWindow {
       if (this.pendingElements.has(item.id)) {
         continue;
       }
-      const spec = kCalloutNotices[item.alert];
-      const element = document.createElement('div');
-      element.className = 'notice notice-pending is-entering';
+      const category = kCalloutNotices[item.alert]?.category ?? 'objective';
+      const element = createNotice('notice notice-pending', category, `<button class="ack-button" type="button">${svgIcon(kCheckIcon)}<span class="ack-label"></span></button>`);
       element.setAttribute('role', 'listitem');
-      element.innerHTML = `<span class="notice-icon">${svgIcon(kCategoryIcons[spec?.category ?? 'objective'])}</span><span class="notice-text"></span><button class="ack-button" type="button">${svgIcon(kCheckIcon)}<span class="ack-label"></span></button>`;
       const button = element.querySelector('.ack-button') as HTMLButtonElement;
       button.addEventListener('click', () => this.acknowledge(item.id));
       this.pendingList.append(element);
@@ -355,10 +359,11 @@ class NoticesWindow {
     window.addEventListener('resize', show);
   }
 
-  private leave(element: HTMLElement): void {
+  private leave(element: HTMLElement, onRemoved: () => void = () => undefined): void {
     element.classList.add('is-leaving');
     window.setTimeout(() => {
       element.remove();
+      onRemoved();
       this.layout();
     }, kFadeMs);
   }
@@ -383,23 +388,17 @@ class NoticesWindow {
     const visibleIds = new Set(this.queue.visible.map(item => item.id));
     for (const [id, element] of this.elements) {
       if (!visibleIds.has(id) && !element.classList.contains('is-leaving')) {
-        element.classList.add('is-leaving');
-        window.setTimeout(() => {
-          element.remove();
+        this.leave(element, () => {
           this.elements.delete(id);
           this.categories.delete(id);
-          this.layout();
-        }, kFadeMs);
+        });
       }
     }
     let added = false;
     for (const item of this.queue.visible) {
       let element = this.elements.get(item.id);
       if (!element) {
-        element = document.createElement('div');
-        element.className = 'notice is-entering';
-        const category = this.categories.get(item.id) ?? 'objective';
-        element.innerHTML = `<span class="notice-icon">${svgIcon(kCategoryIcons[category])}</span><span class="notice-text"></span>`;
+        element = createNotice('notice', this.categories.get(item.id) ?? 'objective');
         this.stack.append(element);
         this.elements.set(item.id, element);
         this.reveal(element);

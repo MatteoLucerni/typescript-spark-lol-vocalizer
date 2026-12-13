@@ -1,11 +1,11 @@
 import type { AlertKey } from '../../shared/alerts';
 import type { MessageParams } from '../../shared/i18n';
 import type { SparkSettings } from '../../shared/settings';
-import { parseJson } from './players';
+import { parseJson } from '../../shared/json';
 
 const kLateWindowSeconds = 5;
 
-export interface LaningCallout {
+interface LaningCallout {
   alert: AlertKey;
   params?: MessageParams;
 }
@@ -32,7 +32,7 @@ export function csCheckMinutes(settings: SparkSettings): number[] {
   return [...new Set(minutes)].sort((a, b) => a - b);
 }
 
-export function parseCount(raw: unknown): number | null {
+function parseCount(raw: unknown): number | null {
   const parsed = typeof raw === 'number' ? raw : Number(typeof raw === 'string' ? raw.trim() : NaN);
   return Number.isFinite(parsed) && parsed >= 0 ? Math.floor(parsed) : null;
 }
@@ -91,7 +91,7 @@ export function parseAbilitySlot(raw: unknown): number | null {
   return null;
 }
 
-export const kUltimateSlot = 4;
+const kUltimateSlot = 4;
 
 export class UltimateTracker {
   private castAt: number | null = null;

@@ -1,5 +1,4 @@
-import { AlertKey, kAlerts } from '../shared/alerts';
-import { kCalloutNotices, localizeNotice } from '../shared/callouts';
+import type { AlertKey } from '../shared/alerts';
 import { ProcessState, bridge } from '../shared/bridge';
 import { kHotkeys, kWindowNames, WindowName } from '../shared/constants';
 import { IncomingMessage, onMessage, sendMessage } from '../shared/messages';
@@ -167,7 +166,7 @@ export class BackgroundApp {
       return;
     }
     console.log(`Champ select turn: ${turn}`);
-    this.champSelectPlayer.enqueue(kAlerts[turn === 'ban' ? 'banTurn' : 'pickTurn']);
+    this.champSelectPlayer.enqueue(turn === 'ban' ? 'banTurn' : 'pickTurn');
   }
 
   private saveSettings(raw: unknown, source: WindowName | null): void {
@@ -227,11 +226,6 @@ export class BackgroundApp {
         sendMessage(message.content.from, 'client_status', { leagueClient: this.launcher.isClientRunning });
         sendMessage(message.content.from, 'match_state', { inMatch: this.inMatch });
         break;
-      case 'notice_preview':
-        if (kCalloutNotices.dragonOneMinute) {
-          sendMessage(kWindowNames.notices, 'show_notice', localizeNotice(kCalloutNotices.dragonOneMinute));
-        }
-        break;
     }
   }
 
@@ -262,7 +256,7 @@ export class BackgroundApp {
       this.clearPending();
       this.gameEvents.markGameEnded();
     } else {
-      this.gameEvents.registerFeatures();
+      void this.gameEvents.registerFeatures();
     }
     this.windows.show(state.gameRunning);
     this.setInMatch(state.gameRunning);

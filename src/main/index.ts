@@ -1,7 +1,7 @@
 import { BrowserWindow, IpcMainEvent, IpcMainInvokeEvent, Menu, Tray, WebContents, app, ipcMain, screen, session, shell } from 'electron';
 import { promises as fs, readFileSync } from 'fs';
 import path from 'path';
-import type { ProcessState } from '../shared/bridge';
+import type { Bounds, ProcessState } from '../shared/bridge';
 import { WindowName, kWindowNames } from '../shared/constants';
 import { kIpc } from '../shared/ipc';
 import { GepService } from './GepService';
@@ -13,7 +13,7 @@ import { OverlayService } from './OverlayService';
 import { ProcessMonitor } from './ProcessMonitor';
 import { appUrl, handleAppProtocol, isAppUrl, registerSchemePrivileges } from './protocol';
 import { SettingsFile } from './settingsFile';
-import { Rect, WindowState, fitSize, initialBounds, keepOnScreen, parseWindowState } from './windowFit';
+import { WindowState, fitSize, initialBounds, keepOnScreen, parseWindowState } from './windowFit';
 import { ScaledRect, isWsl, readWestonScales, scaleForBounds } from './wslDisplays';
 
 const kRoot = __dirname;
@@ -43,11 +43,13 @@ let wslScalesReadAt = 0;
 let scaleTimer: NodeJS.Timeout | undefined;
 let windowStateTimer: NodeJS.Timeout | undefined;
 
+function liveWindow(name: WindowName): BrowserWindow | null {
+  const window = windows[name];
+  return window && !window.isDestroyed() ? window : null;
+}
+
 function send(target: WindowName, channel: string, ...args: unknown[]): void {
-  const window = windows[target];
-  if (window && !window.isDestroyed()) {
-    window.webContents.send(channel, ...args);
-  }
+  liveWindow(target)?.webContents.send(channel, ...args);
 }
 
 function sendAll(channel: string, ...args: unknown[]): void {
@@ -126,8 +128,8 @@ function createBackground(): void {
 }
 
 function desktopDisplay(): Electron.Display {
-  const window = windows.desktop;
-  return window && !window.isDestroyed() ? screen.getDisplayMatching(window.getBounds()) : screen.getPrimaryDisplay();
+  const window = liveWindow(kWindowNames.desktop);
+  return window ? screen.getDisplayMatching(window.getBounds()) : screen.getPrimaryDisplay();
 }
 
 // Electron reports the right scale on Windows. Under WSL every display reports 1, so the real
@@ -155,19 +157,19 @@ function logDisplays(): void {
 }
 
 async function logDesktopDisplay(display: Electron.Display): Promise<void> {
-  const window = windows.desktop;
-  if (!window || window.isDestroyed()) {
+  const window = liveWindow(kWindowNames.desktop);
+  if (!window) {
     return;
   }
   const pixelRatio: unknown = await window.webContents.executeJavaScript('window.devicePixelRatio').catch(() => 'unknown');
   console.log(`Desktop window on ${describeDisplay(display)}, bounds ${JSON.stringify(window.getBounds())}, page renders at ${String(pixelRatio)}`);
 }
 
-function workAreas(): Rect[] {
+function workAreas(): Bounds[] {
   return screen.getAllDisplays().map(display => display.workArea);
 }
 
-function setBoundsExactly(window: BrowserWindow, bounds: Rect): void {
+function setBoundsExactly(window: BrowserWindow, bounds: Bounds): void {
   window.setBounds(bounds);
   const applied = window.getBounds();
   if (applied.width !== bounds.width || applied.height !== bounds.height) {
@@ -187,8 +189,8 @@ function applyMinimumSize(window: BrowserWindow, display: Electron.Display): voi
 }
 
 function ensureDesktopOnScreen(): void {
-  const window = windows.desktop;
-  if (!window || window.isDestroyed() || window.isMinimized() || window.isMaximized() || window.isFullScreen()) {
+  const window = liveWindow(kWindowNames.desktop);
+  if (!window || window.isMinimized() || window.isMaximized() || window.isFullScreen()) {
     return;
   }
   const bounds = window.getBounds();
@@ -209,8 +211,8 @@ function readWindowState(): WindowState | null {
 
 function saveWindowState(): void {
   clearTimeout(windowStateTimer);
-  const window = windows.desktop;
-  if (!window || window.isDestroyed() || window.isMinimized() || window.isFullScreen()) {
+  const window = liveWindow(kWindowNames.desktop);
+  if (!window || window.isMinimized() || window.isFullScreen()) {
     return;
   }
   const bounds = window.getNormalBounds();
@@ -251,8 +253,8 @@ function fitDesktopToScale(window: BrowserWindow, display: Electron.Display, sca
 // Chromium does not render at that scale itself. Resizing the window is left for when it has
 // stopped moving, so it never fights a drag in progress.
 function syncDesktopScale(resize = true): void {
-  const window = windows.desktop;
-  if (!window || window.isDestroyed()) {
+  const window = liveWindow(kWindowNames.desktop);
+  if (!window) {
     return;
   }
   const display = desktopDisplay();
@@ -308,14 +310,12 @@ function createDesktop(): void {
     }
     window.show();
   });
-  window.on('move', () => {
+  const onBoundsChanged = (): void => {
     scheduleScaleSync();
     scheduleWindowStateSave();
-  });
-  window.on('resize', () => {
-    scheduleScaleSync();
-    scheduleWindowStateSave();
-  });
+  };
+  window.on('move', onBoundsChanged);
+  window.on('resize', onBoundsChanged);
   const sendShown = (shown: boolean) => send(kWindowNames.desktop, kIpc.windowShown, shown);
   window.on('show', () => sendShown(!window.isMinimized()));
   window.on('restore', () => sendShown(window.isVisible()));
@@ -338,8 +338,8 @@ function createDesktop(): void {
 }
 
 function showDesktop(): void {
-  const window = windows.desktop;
-  if (!window || window.isDestroyed()) {
+  const window = liveWindow(kWindowNames.desktop);
+  if (!window) {
     return;
   }
   if (window.isMinimized()) {
@@ -351,8 +351,8 @@ function showDesktop(): void {
 }
 
 function revealDesktop(): void {
-  const window = windows.desktop;
-  if (!window || window.isDestroyed()) {
+  const window = liveWindow(kWindowNames.desktop);
+  if (!window) {
     return;
   }
   if (window.isMinimized()) {
@@ -364,8 +364,8 @@ function revealDesktop(): void {
 }
 
 function toggleDesktop(): void {
-  const window = windows.desktop;
-  if (!window || window.isDestroyed()) {
+  const window = liveWindow(kWindowNames.desktop);
+  if (!window) {
     return;
   }
   if (window.isVisible() && !window.isMinimized()) {
@@ -422,8 +422,7 @@ function isWindowName(value: unknown): value is WindowName {
 function isOwnWindow(contents: WebContents, only?: WindowName): boolean {
   const names = only ? [only] : Object.values(kWindowNames);
   return names.some(name => {
-    const window = windows[name];
-    return window !== null && !window.isDestroyed() && window.webContents === contents;
+    return liveWindow(name)?.webContents === contents;
   });
 }
 

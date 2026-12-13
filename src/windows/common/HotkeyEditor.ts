@@ -1,4 +1,5 @@
 import { HotkeysSnapshot, bridge } from '../../shared/bridge';
+import { joinBinding } from '../../shared/hotkeys';
 import { MessageKey, t } from '../../shared/i18n';
 
 export interface HotkeyDefinition {
@@ -9,18 +10,8 @@ export interface HotkeyDefinition {
 const kModifierKeys = new Set(['Control', 'Shift', 'Alt', 'Meta']);
 
 export function formatBinding(event: Pick<KeyboardEvent, 'ctrlKey' | 'shiftKey' | 'altKey' | 'key'>): string {
-  const parts: string[] = [];
-  if (event.ctrlKey) {
-    parts.push('Ctrl');
-  }
-  if (event.altKey) {
-    parts.push('Alt');
-  }
-  if (event.shiftKey) {
-    parts.push('Shift');
-  }
-  parts.push(event.key.length === 1 ? event.key.toUpperCase() : event.key);
-  return parts.join('+');
+  const key = event.key.length === 1 ? event.key.toUpperCase() : event.key;
+  return joinBinding({ ctrl: event.ctrlKey, alt: event.altKey, shift: event.shiftKey }, key);
 }
 
 const kText = {
@@ -45,22 +36,16 @@ function bindingMap(snapshot: HotkeysSnapshot): Record<string, string | null> {
   return Object.fromEntries(snapshot.hotkeys.map(hotkey => [hotkey.name, hotkey.binding]));
 }
 
-export async function readBindings(): Promise<Record<string, string>> {
-  const bindings = bindingMap(await bridge().hotkeys());
-  return Object.fromEntries(Object.entries(bindings).map(([name, binding]) => [name, binding ?? kText.notSet]));
-}
-
-export function renderBindings(bindings: Record<string, string>): void {
+function renderBindings(bindings: Record<string, string | null>): void {
   document.querySelectorAll<HTMLElement>('[data-hotkey-binding]').forEach(element => {
     const binding = bindings[element.dataset.hotkeyBinding ?? ''];
-    if (binding) {
-      element.textContent = binding;
+    if (binding !== undefined) {
+      element.textContent = binding ?? kText.notSet;
     }
   });
 }
 
-export function renderBindingHints(snapshot: HotkeysSnapshot): void {
-  const bindings = bindingMap(snapshot);
+function renderBindingHints(snapshot: HotkeysSnapshot, bindings: Record<string, string | null>): void {
   const containers = new Set<HTMLElement>();
   document.querySelectorAll<HTMLElement>('[data-hotkey-hint]').forEach(hint => {
     const binding = hint.querySelector<HTMLElement>('[data-hotkey-binding]')?.dataset.hotkeyBinding ?? '';
@@ -113,8 +98,9 @@ export class HotkeyEditor {
 
   private apply(snapshot: HotkeysSnapshot): void {
     this.snapshot = snapshot;
-    renderBindings(Object.fromEntries(Object.entries(bindingMap(snapshot)).map(([name, binding]) => [name, binding ?? kText.notSet])));
-    renderBindingHints(snapshot);
+    const bindings = bindingMap(snapshot);
+    renderBindings(bindings);
+    renderBindingHints(snapshot, bindings);
     this.render();
   }
 
@@ -124,19 +110,16 @@ export class HotkeyEditor {
   }
 
   private async setEnabled(enabled: boolean): Promise<void> {
-    if (this.busy || enabled === this.enabled) {
-      return;
+    if (enabled !== this.enabled) {
+      await this.whileBusy(() => bridge().setHotkeysEnabled(enabled));
     }
-    this.busy = true;
-    this.recording = null;
-    this.showError(null);
-    this.render();
-    const snapshot = await bridge().setHotkeysEnabled(enabled);
-    this.busy = false;
-    this.apply(snapshot);
   }
 
   private async reset(): Promise<void> {
+    await this.whileBusy(() => bridge().resetHotkeys());
+  }
+
+  private async whileBusy(action: () => Promise<HotkeysSnapshot>): Promise<void> {
     if (this.busy) {
       return;
     }
@@ -144,7 +127,7 @@ export class HotkeyEditor {
     this.recording = null;
     this.showError(null);
     this.render();
-    const snapshot = await bridge().resetHotkeys();
+    const snapshot = await action();
     this.busy = false;
     this.apply(snapshot);
   }

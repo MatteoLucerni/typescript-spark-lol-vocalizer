@@ -1,6 +1,6 @@
 import https from 'https';
 import type { LcuMethod, LcuResponse } from '../shared/bridge';
-import { LcuCredentials, lcuAuthHeader, parseLcuCredentials } from '../background/services/lcu';
+import { LcuCredentials, lcuAuthHeader, parseLcuCredentials } from './lcuCredentials';
 import { clientCommandLine } from './ProcessMonitor';
 
 const kRequestTimeoutMs = 4000;

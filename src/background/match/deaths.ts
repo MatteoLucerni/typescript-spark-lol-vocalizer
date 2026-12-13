@@ -5,11 +5,11 @@ import type { SparkSettings } from '../../shared/settings';
 import type { Role } from '../../shared/roles';
 import { PlayerInfo, findPlayer, isJungler, lanePositionOf, laneOfRole, roleOf, teamOf } from './players';
 
-export const kDeathDetailWaitSeconds = 2;
+const kDeathDetailWaitSeconds = 2;
 
 export type DeathAlert = 'enemyJunglerDead' | 'laneOpponentDead' | 'allyJunglerDead';
 
-export interface DeathCallout {
+interface DeathCallout {
   alert: AlertKey;
   params?: MessageParams;
 }

@@ -1,12 +1,8 @@
 import { bridge } from '../../shared/bridge';
 
 export class WindowManager {
-  public async isLeagueRunning(): Promise<boolean> {
-    return (await bridge().processState()).gameRunning;
-  }
-
   public async showForCurrentState(): Promise<boolean> {
-    const running = await this.isLeagueRunning();
+    const running = (await bridge().processState()).gameRunning;
     this.show(running);
     return running;
   }

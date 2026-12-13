@@ -1,6 +1,7 @@
 import type { AlertKey } from '../../shared/alerts';
 import type { PendingNotice, Team } from '../../shared/messages';
 import type { SettingKey, SparkSettings } from '../../shared/settings';
+import { isAllySide, isBuffCamp } from './jungle';
 
 export type ReminderSubject =
   | 'allyRed'
@@ -50,13 +51,11 @@ const kKillEventSubjects: Readonly<Record<string, ReminderSubject>> = {
 };
 
 export function campSubject(name: string, team: Team | null): ReminderSubject | null {
-  const isRed = name.startsWith('Red ');
-  if (isRed || name.startsWith('Blue ')) {
-    const ally = (team === 'ORDER' && name.includes('West')) || (team === 'CHAOS' && name.includes('East'));
-    if (!ally) {
+  if (isBuffCamp(name)) {
+    if (!isAllySide(name, team)) {
       return null;
     }
-    return isRed ? 'allyRed' : 'allyBlue';
+    return name.startsWith('Red ') ? 'allyRed' : 'allyBlue';
   }
   return kNeutralCampSubjects[name] ?? null;
 }

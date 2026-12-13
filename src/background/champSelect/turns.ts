@@ -1,4 +1,4 @@
-import { parseJson } from '../match/players';
+import { parseJson } from '../../shared/json';
 
 export type TurnType = 'ban' | 'pick';
 
@@ -88,20 +88,17 @@ function localPickIntent(session: ChampSelectSession): number {
   return isChampionId(local?.championPickIntent) ? local.championPickIntent : 0;
 }
 
-export function parseLocalTurn(raw: unknown): ChampSelectTurn | null {
+function parseLocalSession(raw: unknown): ChampSelectSession | null {
   const session = parseJson<ChampSelectSession>(raw);
-  if (!session || typeof session.localPlayerCellId !== 'number') {
+  return session && typeof session.localPlayerCellId === 'number' ? session : null;
+}
+
+export function parseLocalTurn(raw: unknown): ChampSelectTurn | null {
+  const session = parseLocalSession(raw);
+  if (!session || !isTurnPhase(session)) {
     return null;
   }
-  if (!isTurnPhase(session)) {
-    return null;
-  }
-  const action = flatActions(session).find(candidate =>
-    candidate.actorCellId === session.localPlayerCellId
-    && candidate.isInProgress === true
-    && candidate.completed !== true
-    && isTurnType(candidate.type)
-    && typeof candidate.id === 'number');
+  const action = localOpenActions(session).find(candidate => candidate.isInProgress === true);
   if (!action || !isTurnType(action.type) || typeof action.id !== 'number') {
     return null;
   }
@@ -130,8 +127,8 @@ function localOpenActions(session: ChampSelectSession): ChampSelectAction[] {
 }
 
 export function hoverTarget(raw: unknown, done: ReadonlySet<string>): HoverTarget | null {
-  const session = parseJson<ChampSelectSession>(raw);
-  if (!session || typeof session.localPlayerCellId !== 'number') {
+  const session = parseLocalSession(raw);
+  if (!session) {
     return null;
   }
   const open = localOpenActions(session);

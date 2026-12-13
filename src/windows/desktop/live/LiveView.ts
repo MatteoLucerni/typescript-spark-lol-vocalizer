@@ -1,6 +1,5 @@
 import './live.css';
 
-import { kAlerts } from '../../../shared/alerts';
 import { kCalloutNotices } from '../../../shared/callouts';
 import { kWindowNames } from '../../../shared/constants';
 import { t } from '../../../shared/i18n';
@@ -16,15 +15,21 @@ import { renderTimers, trackEvents } from './TimersView';
 
 const kTimersPollMs = 5000;
 
+const kDisclosures: ReadonlyArray<[string, string]> = [['drawerToggle', 'drawerToggleText'], ['eachToggle', 'eachToggleText']];
+
+function renderDisclosureLabel(buttonId: string, labelId: string): void {
+  const label = document.getElementById(labelId);
+  if (label) {
+    label.textContent = document.getElementById(buttonId)?.getAttribute('aria-expanded') === 'true' ? t('common.hide') : t('common.show');
+  }
+}
+
 function bindDisclosure(buttonId: string, labelId: string, onToggle: (open: boolean) => void): void {
   const button = document.getElementById(buttonId);
-  const label = document.getElementById(labelId);
   button?.addEventListener('click', () => {
     const open = button.getAttribute('aria-expanded') !== 'true';
     button.setAttribute('aria-expanded', String(open));
-    if (label) {
-      label.textContent = open ? t('common.hide') : t('common.show');
-    }
+    renderDisclosureLabel(buttonId, labelId);
     onToggle(open);
   });
 }
@@ -47,7 +52,7 @@ export class LiveView {
       }
     });
     this.roles.start();
-    document.getElementById('livePreviewButton')?.addEventListener('click', () => this.player.enqueue(kAlerts[kPreviewAlert]));
+    document.getElementById('livePreviewButton')?.addEventListener('click', () => this.player.enqueue(kPreviewAlert));
     document.getElementById('muteButton')?.addEventListener('click', () => sendMessage(kWindowNames.background, 'mute_toggle', { from: kWindowNames.desktop }));
     const requestTimers = () => sendMessage(kWindowNames.background, 'timers_request', { from: kWindowNames.desktop });
     requestTimers();
@@ -71,13 +76,13 @@ export class LiveView {
 
   public onMessage(message: IncomingMessage): void {
     if (message.id === 'callout') {
-      const { sound, voice, clock, key } = message.content;
+      const { voice, clock, key } = message.content;
       const textKey = kCalloutNotices[key]?.textKey;
       if (textKey) {
         this.log.add({ clock, textKey });
       }
       if (voice) {
-        this.player.enqueue(sound);
+        this.player.enqueue(key);
       }
     } else if (message.id === 'timers_update') {
       this.lastSnapshot = message.content;
@@ -96,11 +101,8 @@ export class LiveView {
   }
 
   public relocalize(): void {
-    for (const [buttonId, labelId] of [['drawerToggle', 'drawerToggleText'], ['eachToggle', 'eachToggleText']]) {
-      const label = document.getElementById(labelId);
-      if (label) {
-        label.textContent = document.getElementById(buttonId)?.getAttribute('aria-expanded') === 'true' ? t('common.hide') : t('common.show');
-      }
+    for (const [buttonId, labelId] of kDisclosures) {
+      renderDisclosureLabel(buttonId, labelId);
     }
     this.log.render();
     this.roles.render();

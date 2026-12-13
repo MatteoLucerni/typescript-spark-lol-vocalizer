@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyPreset, kCalloutKeys, kLegacyPresets } from '../src/shared/callouts';
+import { applyPreset, enabledCalloutKeys, kCalloutKeys, kLegacyPresets, withCalloutKeys } from '../src/shared/callouts';
 import { kDefaultSettings, SparkSettings } from '../src/shared/settings';
 import {
   UserPreset,
@@ -7,7 +7,6 @@ import {
   canAddPreset,
   copyName,
   createPresetId,
-  enabledCalloutKeys,
   kCustomPresetId,
   kMaxUserPresets,
   migrateLegacyPreset,
@@ -15,7 +14,6 @@ import {
   parseUserPresets,
   presetName,
   validatePresetName,
-  withCalloutKeys,
 } from '../src/shared/userPresets';
 
 const defaults = (): SparkSettings => ({ ...kDefaultSettings });

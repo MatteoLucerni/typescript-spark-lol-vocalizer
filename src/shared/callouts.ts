@@ -12,7 +12,7 @@ export interface CalloutNotice {
   mergedText?: string;
 }
 
-export interface CalloutNoticeSpec {
+interface CalloutNoticeSpec {
   textKey: MessageKey;
   priority: number;
   category: CalloutCategory;
@@ -94,7 +94,7 @@ export const kCalloutNotices: Readonly<Record<AlertKey, CalloutNoticeSpec | null
   unmuted: { textKey: 'notice.unmuted', priority: 4, category: 'system' },
 };
 
-export function localizeNotice(spec: CalloutNoticeSpec, params?: MessageParams): CalloutNotice {
+function localizeNotice(spec: CalloutNoticeSpec, params?: MessageParams): CalloutNotice {
   const text = params && spec.detailTextKey ? t(spec.detailTextKey, params) : t(spec.textKey);
   const notice: CalloutNotice = { text, priority: spec.priority, category: spec.category };
   if (spec.mergeKey) {
@@ -136,7 +136,7 @@ export const kCalloutGroups: readonly CalloutGroup[] = [
 
 export const kCalloutKeys: readonly SettingKey[] = kCalloutGroups.flatMap(group => group.keys);
 
-export const kCalloutOptionKeys: readonly SettingKey[] = [
+const kCalloutOptionKeys: readonly SettingKey[] = [
   'cannonStopMinute',
   'goldThreshold',
   'respawnWarnSeconds',
@@ -170,21 +170,28 @@ export function isPresetId(value: string): value is PresetId {
   return Object.prototype.hasOwnProperty.call(kPresets, value);
 }
 
-export function applyPreset(settings: SparkSettings, preset: PresetId): SparkSettings {
+function withValues(settings: SparkSettings, keys: readonly SettingKey[], valueOf: (key: SettingKey) => unknown): SparkSettings {
   const next = { ...settings } as Record<SettingKey, unknown>;
-  for (const key of kCalloutKeys) {
-    next[key] = kPresets[preset].includes(key);
+  for (const key of keys) {
+    next[key] = valueOf(key);
   }
   return next as unknown as SparkSettings;
 }
 
-export function detectPreset(settings: SparkSettings): PresetId | 'custom' {
-  const enabled = kCalloutKeys.filter(key => settings[key] === true);
-  const match = (Object.keys(kPresets) as PresetId[]).find(id => {
-    const keys = kPresets[id];
-    return keys.length === enabled.length && keys.every(key => settings[key] === true);
-  });
-  return match ?? 'custom';
+export function enabledCalloutKeys(settings: SparkSettings): SettingKey[] {
+  return kCalloutKeys.filter(key => settings[key] === true);
+}
+
+export function hasExactCallouts(settings: SparkSettings, keys: readonly SettingKey[]): boolean {
+  return keys.length === countEnabled(settings) && keys.every(key => settings[key] === true);
+}
+
+export function withCalloutKeys(settings: SparkSettings, keys: readonly SettingKey[]): SparkSettings {
+  return withValues(settings, kCalloutKeys, key => keys.includes(key));
+}
+
+export function applyPreset(settings: SparkSettings, preset: PresetId): SparkSettings {
+  return withCalloutKeys(settings, kPresets[preset]);
 }
 
 export function countEnabled(settings: SparkSettings, keys: readonly SettingKey[] = kCalloutKeys): number {
@@ -193,17 +200,10 @@ export function countEnabled(settings: SparkSettings, keys: readonly SettingKey[
 
 export function toggleGroup(settings: SparkSettings, group: CalloutGroup): SparkSettings {
   const value = countEnabled(settings, group.keys) === 0;
-  const next = { ...settings } as Record<SettingKey, unknown>;
-  for (const key of group.keys) {
-    next[key] = value;
-  }
-  return next as unknown as SparkSettings;
+  return withValues(settings, group.keys, () => value);
 }
 
 export function resetCallouts(settings: SparkSettings, defaults: SparkSettings): SparkSettings {
-  const next = { ...settings } as Record<SettingKey, unknown>;
-  for (const key of [...kCalloutKeys, ...kCalloutOptionKeys, 'lateGameQuiet', 'lateGameMinute', 'lateGameLevel'] as SettingKey[]) {
-    next[key] = defaults[key];
-  }
-  return next as unknown as SparkSettings;
+  const keys: readonly SettingKey[] = [...kCalloutKeys, ...kCalloutOptionKeys, 'lateGameQuiet', 'lateGameMinute', 'lateGameLevel'];
+  return withValues(settings, keys, key => defaults[key]);
 }
