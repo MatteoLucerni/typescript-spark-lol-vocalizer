@@ -22,7 +22,7 @@ Spark is a desktop app built on [ow-electron](https://overwolf.github.io/docs/st
   - Laning: a one-time gank window warning, CS checks against your target at configurable minutes, and your own ultimate ready after a long cooldown.
 - **Hold during fights**: while you trade or teamfight, minor callouts wait until the fight is over. Objective callouts always play right away.
 - **Quiet late game**: from a configurable minute or level, only objectives, key deaths, turrets and inhibitors keep playing.
-- **Acknowledge mode**: camp and objective notices stay on screen with a repeating voice reminder until you dismiss them.
+- **Acknowledge mode**: camp and objective notices stay on screen with a repeating voice reminder until you dismiss them or the camp is taken. The Baron Nashor reminder is off by default.
 - **What's new** page: the changelog of every version, with a dot in the sidebar after an update.
 - **Presets**: Lane, Jungle and Everything, plus your own saved presets. During a match you can switch preset from the Callouts card in Live Timers, and it applies right away.
 - **Live Timers** view: during a match the Spark window switches to Dragon, Baron and cannon wave timers with a log of recent callouts. A button in the header moves between Live Timers and Settings. While League loads match data the timers show a syncing state. The view also shows the role Spark detected, with the official role icons: pick another role if you are playing a different lane, and lane callouts (lane opponent deaths, your lane's turrets, the gank window) follow your choice until the match ends.

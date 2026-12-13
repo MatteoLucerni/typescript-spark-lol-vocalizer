@@ -333,6 +333,8 @@ export const fr: Messages = {
   'changelog.updated': "Spark a été mis à jour vers la version {version}.",
   'changelog.see': "Voir les nouveautés",
   'changelog.dismiss': "Fermer",
+  'changelog.v1_4_1.baronReminderOff': "Le rappel du Baron Nashor est maintenant désactivé par défaut. Réactive-le dans Me le rappeler toutes les.",
+  'changelog.v1_4_1.campsGone': "Les rappels de camps disparaissent de nouveau dès que le camp est pris, même sans vision. Les crabes et les buffs ne sont plus annoncés une fois partis.",
   'changelog.v1_4_0.livePresets': "Vue Live : change de profil d'alertes depuis la carte Alertes pendant la partie. Il s'applique tout de suite, et tes profils y sont aussi.",
   'changelog.v1_3_1.italianVoice': "La voix italienne est plus naturelle, avec un ton plus calme et plus neutre, et Baron se prononce à l'italienne.",
   'changelog.v1_3_1.italianTerms': "Les alertes et textes en italien disent Voidgrubs, comme dans le client anglais, au lieu de larve.",

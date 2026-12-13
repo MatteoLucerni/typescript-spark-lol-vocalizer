@@ -333,6 +333,8 @@ export const de: Messages = {
   'changelog.updated': "Spark wurde auf Version {version} aktualisiert.",
   'changelog.see': "Neuigkeiten ansehen",
   'changelog.dismiss': "Schließen",
+  'changelog.v1_4_1.baronReminderOff': "Die Erinnerung für Baron Nashor ist jetzt standardmäßig aus. Schalte sie unter Erinnere mich alle wieder ein.",
+  'changelog.v1_4_1.campsGone': "Camp-Erinnerungen verschwinden wieder, sobald das Camp genommen wurde, auch ohne Sicht. Scuttles und Buffs werden nicht mehr angesagt, wenn sie weg sind.",
   'changelog.v1_4_0.livePresets': "Live-Ansicht: Wechsle das Ansagen-Profil während des Spiels direkt in der Karte Ansagen. Es gilt sofort, und deine eigenen Profile sind auch dabei.",
   'changelog.v1_3_1.italianVoice': "Die italienische Stimme klingt natürlicher, mit ruhigerer und flacherer Betonung, und Baron wird italienisch ausgesprochen.",
   'changelog.v1_3_1.italianTerms': "Italienische Callouts und Texte sagen Voidgrubs wie im englischen Client statt larve.",

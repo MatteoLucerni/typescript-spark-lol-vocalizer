@@ -333,6 +333,8 @@ export const it: Messages = {
   'changelog.updated': "Spark è stato aggiornato alla versione {version}.",
   'changelog.see': "Vedi le novità",
   'changelog.dismiss': "Chiudi",
+  'changelog.v1_4_1.baronReminderOff': "Il promemoria del Baron Nashor ora è disattivato di default. Puoi riattivarlo in Ricordamelo ogni.",
+  'changelog.v1_4_1.campsGone': "I promemoria dei campi si chiudono di nuovo appena il campo viene preso, anche senza visione, quindi granchi e buff non vengono più annunciati quando non ci sono più.",
   'changelog.v1_4_0.livePresets': "Vista Live: cambia il preset degli avvisi dalla scheda Avvisi durante la partita. Si applica subito, e ci sono anche i tuoi preset.",
   'changelog.v1_3_1.italianVoice': "La voce italiana è più naturale, con un tono più calmo e meno enfatico, e Baron si pronuncia all'italiana.",
   'changelog.v1_3_1.italianTerms': "Callout e testi in italiano dicono Voidgrubs, come nel client inglese, al posto di larve.",
