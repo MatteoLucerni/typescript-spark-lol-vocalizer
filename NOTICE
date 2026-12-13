@@ -13,3 +13,7 @@ of Riot Games, Inc. Spark isn't endorsed by Riot Games.
 The role icons in public/assets/roles are assets owned by Riot Games and are
 used under Riot Games' "Legal Jibber Jabber" policy. They are not licensed
 under the Apache License.
+
+The Inter and Space Grotesk fonts bundled in src/windows/common/styles/fonts
+and website/src/assets/fonts are licensed under the SIL Open Font License,
+Version 1.1. Their license texts are included next to the font files.

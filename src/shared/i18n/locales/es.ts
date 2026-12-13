@@ -334,6 +334,7 @@ export const es: Messages = {
   'changelog.see': "Ver novedades",
   'changelog.dismiss': "Cerrar",
   'changelog.v1_4_3.performance': "Spark consume menos recursos durante la partida: comprueba League con menos frecuencia, apaga el audio entre avisos, guarda las voces en menos memoria y solo vuelve a dibujar los temporizadores en vivo cuando algo cambia. El recuadro en el juego y la web también se animan con más fluidez.",
+  'changelog.v1_4_3.security': "Spark ahora incluye sus propias fuentes en lugar de cargarlas desde Google, y sus ventanas solo aceptan peticiones de las páginas de Spark y enlaces al sitio web y a la página de soporte de Spark.",
   'changelog.v1_4_2.midGameCatchUp': "Si abres Spark con la partida empezada, ahora la retoma donde está: los temporizadores del Dragón, el Dragón Anciano y el Barón, los campamentos ya tomados y el reaparecer del jungla enemigo siguen la partida en curso.",
   'changelog.v1_4_2.midGameQuiet': "Si abres Spark con la partida empezada, ya no anuncia asesinatos, torretas ni apariciones de antes de abrirlo. Los objetivos que ya están en el mapa aparecen como VIVO en los temporizadores en vivo.",
   'changelog.v1_4_1.baronReminderOff': "El recordatorio del Barón Nashor ahora está desactivado por defecto. Vuelve a activarlo en Recordarme cada.",

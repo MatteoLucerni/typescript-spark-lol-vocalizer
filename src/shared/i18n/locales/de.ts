@@ -334,6 +334,7 @@ export const de: Messages = {
   'changelog.see': "Neuigkeiten ansehen",
   'changelog.dismiss': "Schließen",
   'changelog.v1_4_3.performance': "Spark belastet deinen PC während eines Spiels weniger: Es prüft League seltener, schaltet den Ton zwischen Ansagen ab, hält Sprachclips mit weniger Speicher vor und zeichnet die Live-Timer nur neu, wenn sich etwas ändert. Die Box im Spiel und die Website laufen außerdem flüssiger.",
+  'changelog.v1_4_3.security': "Spark bringt jetzt eigene Schriften mit, statt sie von Google zu laden, und seine Fenster akzeptieren nur noch Anfragen von Sparks eigenen Seiten und Links zu Sparks Website und Supportseite.",
   'changelog.v1_4_2.midGameCatchUp': "Wenn du Spark während eines Spiels startest, steigt es jetzt dort ein, wo das Spiel steht: Timer für Drache, Ältesten Drachen und Baron, bereits genommene Camps und der Respawn des gegnerischen Junglers folgen dem laufenden Spiel.",
   'changelog.v1_4_2.midGameQuiet': "Wenn du Spark während eines Spiels startest, sagt es keine Kills, Türme und Spawns mehr an, die vor dem Start passiert sind. Ziele, die schon auf der Karte sind, stehen in den Live-Timern auf DA.",
   'changelog.v1_4_1.baronReminderOff': "Die Erinnerung für Baron Nashor ist jetzt standardmäßig aus. Schalte sie unter Erinnere mich alle wieder ein.",
