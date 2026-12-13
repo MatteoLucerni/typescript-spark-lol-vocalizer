@@ -333,6 +333,8 @@ export const ptBR: Messages = {
   'changelog.updated': "O Spark foi atualizado para a versão {version}.",
   'changelog.see': "Ver novidades",
   'changelog.dismiss': "Fechar",
+  'changelog.v1_4_1.baronReminderOff': "O lembrete do Barão Na’Shor agora fica desligado por padrão. Ligue de novo em Me lembrar a cada.",
+  'changelog.v1_4_1.campsGone': "Os lembretes de acampamentos voltam a sumir assim que o acampamento é pego, mesmo sem visão. Arongas e buffs não são mais anunciados depois que somem.",
   'changelog.v1_4_0.livePresets': "Tela Live: troque o perfil de alertas no cartão Alertas durante a partida. Vale na hora, e seus perfis também aparecem.",
   'changelog.v1_3_1.italianVoice': "A voz italiana soa mais natural, com uma entonação mais calma e neutra, e Baron é pronunciado à italiana.",
   'changelog.v1_3_1.italianTerms': "Os avisos e textos em italiano dizem Voidgrubs, como no cliente em inglês, em vez de larve.",

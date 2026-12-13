@@ -333,6 +333,8 @@ export const ko: Messages = {
   'changelog.updated': "Spark가 {version} 버전으로 업데이트되었습니다.",
   'changelog.see': "새로운 기능 보기",
   'changelog.dismiss': "닫기",
+  'changelog.v1_4_1.baronReminderOff': "내셔 남작 리마인더는 이제 기본적으로 꺼져 있습니다. 다시 알림 간격에서 다시 켤 수 있습니다.",
+  'changelog.v1_4_1.campsGone': "캠프가 처치되면 시야가 없어도 캠프 리마인더가 바로 사라집니다. 바위게와 버프가 사라진 뒤에는 더 이상 알리지 않습니다.",
   'changelog.v1_4_0.livePresets': "라이브 화면: 경기 중에 알림 카드에서 알림 프리셋을 바꿀 수 있습니다. 바로 적용되며 내 프리셋도 선택할 수 있습니다.",
   'changelog.v1_3_1.italianVoice': "이탈리아어 음성이 더 차분하고 자연스러운 억양으로 바뀌었고, Baron을 이탈리아식으로 발음합니다.",
   'changelog.v1_3_1.italianTerms': "이탈리아어 알림과 텍스트에서 larve 대신 영어 클라이언트처럼 Voidgrubs라고 말합니다.",

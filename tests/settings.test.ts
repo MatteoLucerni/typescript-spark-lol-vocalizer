@@ -30,6 +30,10 @@ describe('normalizeSettings', () => {
     expect(settings.volume).toBe(43);
   });
 
+  it('keeps the Baron reminder off by default', () => {
+    expect(kDefaultSettings.remindBaron).toBe(0);
+  });
+
   it('drops unknown keys', () => {
     expect(normalizeSettings({ unknown: true })).not.toHaveProperty('unknown');
   });
