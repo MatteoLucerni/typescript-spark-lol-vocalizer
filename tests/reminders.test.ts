@@ -115,7 +115,7 @@ describe('ReminderTracker', () => {
 
   it('caps pending cards and drops the least important first', () => {
     const tracker = new ReminderTracker();
-    const settings = ackOn();
+    const settings = ackOn({ remindBaron: 45 });
     tracker.add('dragonSpawn', 3, 300, settings);
     tracker.add('scuttleBotSpawn', 2, 310, settings);
     tracker.add('redSpawn', 2, 320, settings);
@@ -157,6 +157,14 @@ describe('gone signals from game data', () => {
     expect(match.takeGone()).toEqual([]);
     expect(match.isGone('allyBlue')).toBe(true);
     expect(match.isGone('dragon')).toBe(false);
+  });
+
+  it('reports camps taken without vision so their reminders clear', () => {
+    const match = tracker();
+    match.onJungleCamps({ a: campPayload('Red West', true), b: campPayload('Scuttle Crab River Top side', true), c: campPayload('Scuttle Crab River Bot side', true) });
+    match.onJungleCamps({ a: campPayload('Red West', false, '0', false), b: campPayload('Scuttle Crab River Top side', false, '0', false), c: campPayload('Scuttle Crab River Bot side', false, '0', false) });
+    expect(match.takeGone()).toEqual(['allyRed', 'scuttleTop', 'scuttleBot']);
+    expect(match.isGone('scuttleBot')).toBe(true);
   });
 
   it('reports kills from live events and grubs gone when Herald spawns', () => {

@@ -5,9 +5,8 @@ import { campPayload } from './fixtures/gep';
 
 describe('parseCamp', () => {
   it('parses the GEP payload', () => {
-    expect(parseCamp(campPayload('Krug West', true))).toEqual({ name: 'Krug West', alive: true, known: true });
-    expect(parseCamp(campPayload('Krug West', false, '0', false))).toEqual({ name: 'Krug West', alive: false, known: false });
-    expect(parseCamp(campPayload('Krug West', false, '1', false))).toEqual({ name: 'Krug West', alive: false, known: true });
+    expect(parseCamp(campPayload('Krug West', true))).toEqual({ name: 'Krug West', alive: true });
+    expect(parseCamp(campPayload('Krug West', false, '0', false))).toEqual({ name: 'Krug West', alive: false });
     expect(parseCamp('not json')).toBeNull();
   });
 });
@@ -31,22 +30,21 @@ describe('JungleTracker', () => {
     expect(tracker.update({ a: campPayload('Red West', true) }, 600)).toEqual([]);
   });
 
-  it('ignores deaths the player could not see', () => {
-    const tracker = new JungleTracker();
-    tracker.update({ a: campPayload('Red East', true) }, 100);
-    expect(tracker.update({ a: campPayload('Red East', false, '0', false) }, 400)).toEqual([]);
-    expect(tracker.isKnownDead('Red East')).toBe(false);
-    expect(tracker.takeDeaths()).toEqual([]);
-    expect(tracker.update({ a: campPayload('Red East', true, '0', false) }, 700)).toEqual([]);
+  it('tracks deaths of every camp type even without vision', () => {
+    const names = ['Red East', 'Blue West', 'Scuttle Crab River Bot side', 'Scuttle Crab River Top side', 'Krug West', 'Gromp East', 'Dragon', 'Baron', 'Rift Herald', 'VoidGrubs'];
+    for (const name of names) {
+      const tracker = new JungleTracker();
+      tracker.update({ a: campPayload(name, true) }, 100);
+      tracker.update({ a: campPayload(name, false, '0', false) }, 400);
+      expect(tracker.isKnownDead(name)).toBe(true);
+      expect(tracker.takeDeaths()).toEqual([name]);
+    }
   });
 
-  it('tracks a hidden death once the minimap shows the camp timer', () => {
+  it('reports the respawn of a camp that died without vision', () => {
     const tracker = new JungleTracker();
     tracker.update({ a: campPayload('Red East', true) }, 100);
     tracker.update({ a: campPayload('Red East', false, '0', false) }, 400);
-    tracker.update({ a: campPayload('Red East', false, '1', false) }, 450);
-    expect(tracker.isKnownDead('Red East')).toBe(true);
-    expect(tracker.takeDeaths()).toEqual(['Red East']);
     expect(tracker.update({ a: campPayload('Red East', true, '0', false) }, 700)).toEqual([{ name: 'Red East' }]);
   });
 
@@ -54,19 +52,6 @@ describe('JungleTracker', () => {
     const tracker = new JungleTracker();
     tracker.update({ a: campPayload('Scuttle Crab River Bot side', false, '0', false) }, 5);
     expect(tracker.update({ a: campPayload('Scuttle Crab River Bot side', true, '0', false) }, 210)).toEqual([{ name: 'Scuttle Crab River Bot side' }]);
-  });
-
-  it('ignores unseen dead camps when joining mid game', () => {
-    const tracker = new JungleTracker();
-    tracker.update({ a: campPayload('Blue East', false, '0', false) }, 600);
-    expect(tracker.update({ a: campPayload('Blue East', true, '0', false) }, 900)).toEqual([]);
-  });
-
-  it('tracks epic monster deaths without vision', () => {
-    const tracker = new JungleTracker();
-    tracker.update({ a: campPayload('Dragon', true) }, 300);
-    tracker.update({ a: campPayload('Dragon', false, '0', false) }, 400);
-    expect(tracker.isKnownDead('Dragon')).toBe(true);
   });
 
   it('always reports single spawn objectives', () => {
