@@ -83,7 +83,7 @@ def kokoro_audio(kokoro, config, text, lexicon):
             chunks.append(" ")
     phonemes = re.sub(r" ([.,!?])", r"\1", re.sub(r"\s+", " ", "".join(chunks)).strip())
     phonemes = "".join(symbol for symbol in phonemes if symbol in kokoro.tokenizer.vocab)
-    samples, rate = kokoro.create(phonemes, voice=config["voice"], speed=1.0, is_phonemes=True)
+    samples, rate = kokoro.create(phonemes, voice=config["voice"], speed=config.get("speed", 1.0), is_phonemes=True)
     return samples, rate
 
 

@@ -8,7 +8,8 @@
     "it": {
       "engine": "kokoro",
       "voice": "if_sara",
-      "espeak": "it"
+      "espeak": "it",
+      "speed": 1.25
     },
     "es": {
       "engine": "kokoro",
@@ -116,7 +117,7 @@
       "baronSpawn": "Il Baron è spawnato.",
       "baronSlain": "Il Baron è stato preso.",
       "baronOneMinute": "Il Baron spawna tra un minuto.",
-      "voidgrubsSpawn": "Le larve sono spawnate.",
+      "voidgrubsSpawn": "I Voidgrubs sono spawnati.",
       "riftHeraldSpawn": "È spawnato l'Herald.",
       "gold": "Hai oro da spendere.",
       "banTurn": "Tocca a te bannare.",
@@ -132,7 +133,7 @@
       "dragonStillUp": "Promemoria: il drago è ancora su.",
       "baronStillUp": "Promemoria: il Baron è ancora su.",
       "riftHeraldStillUp": "Promemoria: l'Herald è ancora su.",
-      "voidgrubsStillUp": "Promemoria: le larve sono ancora su.",
+      "voidgrubsStillUp": "Promemoria: i Voidgrubs sono ancora su.",
       "goldStillUp": "Promemoria: hai ancora oro da spendere.",
       "enemyJunglerDead": "Il jungler nemico è morto.",
       "laneOpponentDead": "Il tuo avversario di lane è morto.",
@@ -504,7 +505,7 @@
       "spawnato": "spaʊnˈato",
       "spawnate": "spaʊnˈate",
       "spawna": "spˈaʊna",
-      "Baron": "bˈɛron",
+      "Baron": "bˈaron",
       "Spark": "spˈark",
       "l'Herald": "lˈɛrald",
       "pickare": "pikkˈare",
@@ -514,7 +515,8 @@
       "gank": "ɡˈɛnk",
       "mid": "mˈid",
       "CS": "tʃiˈɛsse",
-      "Ultimate": "ˈaltimeit"
+      "Ultimate": "ˈaltimeit",
+      "Voidgrubs": "vˈɔjdɡrabs"
     },
     "en": {},
     "es": {
