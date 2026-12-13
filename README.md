@@ -103,11 +103,11 @@ src/
   background/           Background window: game events, match tracking, alerts
     match/              Pure logic for objectives, jungle camps, cannon waves, gold, players
     services/           Game events, League client (LCU), settings, windows, alert dispatch
-  main/                 ow-electron main process: windows, tray, overlay, game events, LCU, hotkeys, settings file
+  main/                 ow-electron main process: windows, tray, overlay, game events, LCU, hotkeys, settings file, IPC checks
   preload/              Bridge exposed to the windows as window.spark
   shared/               Code shared by all windows: settings, callouts, presets, messages, notices
   windows/
-    common/             Shared UI: window chrome, settings form, hotkey editor, audio, styles
+    common/             Shared UI: window chrome, settings form, hotkey editor, audio, styles, bundled fonts
     desktop/            Main window: settings and, during a match, Live Timers
     desktop/live/       Live Timers view of the main window
     notices/            Click-through on-screen notices overlay

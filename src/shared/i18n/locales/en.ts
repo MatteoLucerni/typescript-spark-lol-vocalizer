@@ -331,6 +331,7 @@ export const en = {
   'changelog.updated': "Spark was updated to version {version}.",
   'changelog.see': "See what's new",
   'changelog.dismiss': "Dismiss",
+  'changelog.v1_4_3.security': "Spark now ships its own fonts instead of loading them from Google, and its windows only accept requests from Spark's own pages and links to Spark's website and support page.",
   'changelog.v1_4_2.midGameCatchUp': "Starting Spark during a match now picks it up where it is: Dragon, Elder and Baron timers, camps already taken and the enemy jungler respawn follow the match in progress.",
   'changelog.v1_4_2.midGameQuiet': "Starting Spark during a match no longer calls out kills, turrets and spawns from before it opened. Objectives already on the map show as UP in Live Timers.",
   'changelog.v1_4_1.baronReminderOff': "The Baron Nashor reminder is now off by default. Turn it back on under Remind me every.",
