@@ -204,6 +204,11 @@
       return;
     }
     const ticker = toggle.closest('.ticker');
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(entries => {
+        entries.forEach(entry => ticker.classList.toggle('is-offscreen', !entry.isIntersecting));
+      }).observe(ticker);
+    }
     toggle.addEventListener('click', () => {
       const paused = ticker.classList.toggle('is-paused');
       toggle.setAttribute('aria-label', paused ? toggle.dataset.labelPlay : toggle.dataset.labelPause);
