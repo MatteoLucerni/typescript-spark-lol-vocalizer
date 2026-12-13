@@ -120,7 +120,7 @@ export const kDefaultSettings: Readonly<SparkSettings> = {
   remindBuffs: 60,
   remindScuttle: 90,
   remindDragon: 45,
-  remindBaron: 45,
+  remindBaron: 0,
   remindHerald: 60,
   remindVoidgrubs: 60,
   remindGold: 60,
