@@ -218,6 +218,10 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>
         <span class="nav-label" data-i18n="nav.help">Help and support</span>
       </button>
+      <button class="nav-item" type="button" data-section="support" aria-label="Support Spark" data-i18n-label="nav.support">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>
+        <span class="nav-label" data-i18n="nav.support">Support Spark</span>
+      </button>
       <button class="nav-label version" type="button" data-go="changelog" data-i18n="nav.version" data-i18n-title="changelog.see" title="See what's new">Version <span id="appVersion" data-i18n-slot="version">1.2.0</span></button>
     </nav>
     <main class="content">
@@ -588,6 +592,18 @@
           <button class="link-row" type="button" data-open-url="support"><span data-i18n="help.feedback">Send feedback or report a bug</span><span data-i18n="common.open">Open</span></button>
         </section>
         <p class="caption legal-note" data-i18n="help.legal">Spark was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Spark isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+      </section>
+
+      <section class="page" data-page="support" aria-labelledby="support-title" hidden>
+        <div class="page-intro">
+          <h1 id="support-title" data-i18n="nav.support">Support Spark</h1>
+          <p data-i18n="support.intro">Spark is free and open source. Here is how you can help it grow.</p>
+        </div>
+        <section class="card link-list">
+          <button class="link-row" type="button" data-open-url="donate"><span class="link-text"><span data-i18n="support.donate">Donate on Ko-fi</span><small class="caption" data-i18n="support.donateHint">Spark is free. A small donation helps keep it growing.</small></span><span data-i18n="common.open">Open</span></button>
+          <button class="link-row" type="button" data-open-url="repo"><span class="link-text"><span data-i18n="support.contribute">Contribute on GitHub</span><small class="caption" data-i18n="support.contributeHint">Report bugs, suggest callouts, help with translations or send code. Every contribution counts.</small></span><span data-i18n="common.open">Open</span></button>
+        </section>
+        <p class="caption legal-note" data-i18n="support.external">Links open in your browser on websites outside Spark. Spark has no control over their content.</p>
       </section>
     </main>
   </div>

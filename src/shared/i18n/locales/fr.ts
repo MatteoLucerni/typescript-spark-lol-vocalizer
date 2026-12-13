@@ -31,6 +31,7 @@ export const fr: Messages = {
   'nav.output': 'Sortie',
   'nav.general': 'Général',
   'nav.help': 'Aide et support',
+  'nav.support': "Soutenir Spark",
   'nav.version': 'Version {version}',
 
   'home.title': 'Prêt quand tu l’es',
@@ -180,6 +181,12 @@ export const fr: Messages = {
   'help.faq': 'FAQ et dépannage',
   'help.feedback': 'Envoyer un avis ou signaler un bug',
   'help.legal': 'Spark was created under Riot Games\' "Legal Jibber Jabber" policy using assets owned by Riot Games. Spark isn\'t endorsed by Riot Games and doesn\'t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.',
+  'support.intro': "Spark est gratuit et open source. Voici comment l'aider à grandir.",
+  'support.donate': "Faire un don sur Ko-fi",
+  'support.donateHint': "Spark est gratuit. Un petit don l'aide à continuer de grandir.",
+  'support.contribute': "Contribuer sur GitHub",
+  'support.contributeHint': "Signalez des bugs, proposez des alertes, aidez aux traductions ou envoyez du code. Chaque contribution compte.",
+  'support.external': "Les liens s'ouvrent dans votre navigateur, sur des sites extérieurs à Spark. Spark n'a aucun contrôle sur leur contenu.",
 
   'view.goToSettings': 'Aller aux réglages',
   'view.backToLive': 'Retour au direct',
@@ -333,6 +340,7 @@ export const fr: Messages = {
   'changelog.updated': "Spark a été mis à jour vers la version {version}.",
   'changelog.see': "Voir les nouveautés",
   'changelog.dismiss': "Fermer",
+  'changelog.v1_5_0.supportPage': "Nouvelle page Soutenir Spark dans la barre latérale, sous Aide et support : faites un don sur Ko-fi ou contribuez sur GitHub, car le projet est open source.",
   'changelog.v1_4_3.security': "Spark intègre désormais ses propres polices au lieu de les charger depuis Google, et ses fenêtres n'acceptent que les requêtes des pages de Spark et les liens vers le site et la page d'assistance de Spark.",
   'changelog.v1_4_2.midGameCatchUp': "Si tu lances Spark en cours de partie, il reprend maintenant là où elle en est : les minuteurs du Drake, du Drake ancestral et du Baron, les camps déjà pris et la réapparition du jungler ennemi suivent la partie en cours.",
   'changelog.v1_4_2.midGameQuiet': "Si tu lances Spark en cours de partie, il n’annonce plus les éliminations, tourelles et apparitions d’avant son ouverture. Les objectifs déjà sur la carte s’affichent en POP dans les minuteurs en direct.",

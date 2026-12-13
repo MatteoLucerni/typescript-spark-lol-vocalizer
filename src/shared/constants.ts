@@ -17,4 +17,8 @@ export const kHotkeys = {
 
 export const kWebsiteUrl = 'https://sparklol.com/';
 
-export const kSupportUrl = 'https://github.com/MatteoLucerni/typescript-spark-lol-vocalizer/issues';
+export const kRepoUrl = 'https://github.com/MatteoLucerni/typescript-spark-lol-vocalizer';
+
+export const kSupportUrl = `${kRepoUrl}/issues`;
+
+export const kDonateUrl = 'https://ko-fi.com/slivehcs';

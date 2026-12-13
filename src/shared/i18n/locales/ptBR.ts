@@ -31,6 +31,7 @@ export const ptBR: Messages = {
   'nav.output': 'Saída',
   'nav.general': 'Geral',
   'nav.help': 'Ajuda e suporte',
+  'nav.support': "Apoie o Spark",
   'nav.version': 'Versão {version}',
 
   'home.title': 'Pronto quando você estiver',
@@ -180,6 +181,12 @@ export const ptBR: Messages = {
   'help.faq': 'Perguntas frequentes e solução de problemas',
   'help.feedback': 'Enviar feedback ou relatar um bug',
   'help.legal': 'Spark was created under Riot Games\' "Legal Jibber Jabber" policy using assets owned by Riot Games. Spark isn\'t endorsed by Riot Games and doesn\'t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.',
+  'support.intro': "O Spark é gratuito e de código aberto. Veja como você pode ajudá-lo a crescer.",
+  'support.donate': "Doe no Ko-fi",
+  'support.donateHint': "O Spark é gratuito. Uma pequena doação ajuda ele a continuar crescendo.",
+  'support.contribute': "Contribua no GitHub",
+  'support.contributeHint': "Relate bugs, sugira alertas, ajude com traduções ou envie código. Toda contribuição conta.",
+  'support.external': "Os links abrem no seu navegador, em sites fora do Spark. O Spark não tem controle sobre o conteúdo deles.",
 
   'view.goToSettings': 'Ir para configurações',
   'view.backToLive': 'Voltar para o ao vivo',
@@ -333,6 +340,7 @@ export const ptBR: Messages = {
   'changelog.updated': "O Spark foi atualizado para a versão {version}.",
   'changelog.see': "Ver novidades",
   'changelog.dismiss': "Fechar",
+  'changelog.v1_5_0.supportPage': "Nova página Apoie o Spark na barra lateral, abaixo de Ajuda e suporte: doe no Ko-fi ou contribua no GitHub, já que o projeto é de código aberto.",
   'changelog.v1_4_3.security': "O Spark agora inclui as próprias fontes em vez de carregá-las do Google, e suas janelas só aceitam solicitações das páginas do Spark e links para o site e a página de suporte do Spark.",
   'changelog.v1_4_2.midGameCatchUp': "Ao abrir o Spark com a partida em andamento, ele agora continua de onde ela está: os timers do Drag, do Drag Ancião e do Barão, os acampamentos já pegos e o renascimento do caçador inimigo seguem a partida em andamento.",
   'changelog.v1_4_2.midGameQuiet': "Ao abrir o Spark com a partida em andamento, ele não anuncia mais abates, torres e surgimentos de antes de abrir. Objetivos que já estão no mapa aparecem como VIVO nos timers ao vivo.",

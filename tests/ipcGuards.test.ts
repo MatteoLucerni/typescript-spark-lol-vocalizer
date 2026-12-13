@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { isAllowedExternalUrl, isAllowedLcuBody, isAllowedSettings, kMaxSettingsLength, parseBounds, parseHotkeyKeys } from '../src/main/ipcGuards';
 
 describe('isAllowedExternalUrl', () => {
-  it('allows the Spark website and the GitHub support page', () => {
+  it('allows the Spark website, the GitHub repository and the Ko-fi page', () => {
     expect(isAllowedExternalUrl('https://sparklol.com/')).toBe(true);
     expect(isAllowedExternalUrl('https://sparklol.com/guides/')).toBe(true);
     expect(isAllowedExternalUrl('https://github.com/MatteoLucerni/typescript-spark-lol-vocalizer/issues')).toBe(true);
+    expect(isAllowedExternalUrl('https://github.com/MatteoLucerni/typescript-spark-lol-vocalizer')).toBe(true);
+    expect(isAllowedExternalUrl('https://ko-fi.com/slivehcs')).toBe(true);
   });
 
   it('rejects other hosts, schemes and credentials', () => {
