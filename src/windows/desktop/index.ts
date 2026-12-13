@@ -3,7 +3,7 @@ import './desktop.css';
 
 import { kAlerts } from '../../shared/alerts';
 import { bridge } from '../../shared/bridge';
-import { kHotkeys, kRepoUrl, kSupportUrl, kWebsiteUrl, kWindowNames } from '../../shared/constants';
+import { kDonateUrl, kHotkeys, kRepoUrl, kSupportUrl, kWebsiteUrl, kWindowNames } from '../../shared/constants';
 import { t } from '../../shared/i18n';
 import { kLanguageNames, kLanguages } from '../../shared/i18n/languages';
 import type { LanguageController } from '../../shared/i18n/LanguageController';
@@ -29,6 +29,7 @@ const kExternalUrls: Readonly<Record<string, string>> = {
   website: kWebsiteUrl,
   support: kSupportUrl,
   repo: kRepoUrl,
+  donate: kDonateUrl,
 };
 
 const kHotkeyList: readonly HotkeyDefinition[] = [
