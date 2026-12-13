@@ -396,6 +396,24 @@ body.is-live .layout {
   cursor: pointer;
 }
 
+.quick-preset {
+  margin-bottom: var(--space-1);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.quick-preset label {
+  flex: none;
+}
+
+.live-preset {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 200px;
+  margin-left: auto;
+  text-overflow: ellipsis;
+}
+
 .quick-row-sub {
   min-height: 36px;
   padding-left: 28px;

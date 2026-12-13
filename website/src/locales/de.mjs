@@ -105,7 +105,7 @@ export default {
     eyebrow: 'Gemacht für Ranked',
     title: 'Leise, wenn es sein soll, klar, wenn es zählt',
     items: [
-      { icon: 'layers', title: 'Presets', text: 'Minimal nur für Drache und Baron, Standard für die meisten, Everything für alles. Du kannst auch deinen eigenen Mix speichern.' },
+      { icon: 'layers', title: 'Presets', text: 'Lane, Jungle oder Everything, oder speichere deinen eigenen Mix. Wechsle das Preset mitten im Spiel in Live Timers, es gilt sofort.' },
       { icon: 'swords', title: 'Wartet, bis der Kampf vorbei ist', text: 'Während du tradest oder im Teamfight bist, warten kleine Ansagen wie Wellen und Buffs. Objective-Ansagen kommen sofort.' },
       { icon: 'keyboard', title: 'Frei belegbare Hotkeys', text: 'Alles stumm mit Strg+Umschalt+M, Live Timers mit Strg+F, Bildschirmhinweise mit Strg+Umschalt+N. Ändere oder entferne jeden davon. Standardmäßig aus, schalte sie in der App ein.' },
       { icon: 'volume', title: 'Eigene Lautstärke', text: 'Die Ansagen haben eine eigene Lautstärke, getrennt von Spiel und System, mit Vorschau-Button zum Einstellen vor der Queue.' },

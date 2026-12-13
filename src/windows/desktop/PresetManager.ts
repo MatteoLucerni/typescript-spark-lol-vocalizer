@@ -1,4 +1,4 @@
-import { applyPreset, kCalloutKeys } from '../../shared/callouts';
+import { applyPreset, isPresetId, kCalloutKeys } from '../../shared/callouts';
 import { t } from '../../shared/i18n';
 import type { SettingKey, SparkSettings } from '../../shared/settings';
 import {
@@ -23,6 +23,14 @@ import {
 type Naming = { mode: 'new' } | { mode: 'rename'; id: string };
 
 const kToastVisibleMs = 8000;
+
+function optionGroup(label: string, options: HTMLOptionElement[]): HTMLOptGroupElement {
+  const group = document.createElement('optgroup');
+  group.label = label;
+  group.append(...options);
+  return group;
+}
+
 function nameHint(): string {
   return t('presets.nameHint', { count: kCalloutKeys.length });
 }
@@ -37,6 +45,7 @@ export class PresetManager {
   private naming: Naming | null = null;
   private undoStore: PresetStore | null = null;
   private toastTimer: number | undefined;
+  private liveSignature = '';
 
   constructor(private readonly apply: (settings: SparkSettings) => void) {}
 
@@ -60,6 +69,7 @@ export class PresetManager {
         this.closeNaming();
       }
     });
+    this.el<HTMLSelectElement>('livePreset')?.addEventListener('change', event => this.pickById((event.target as HTMLSelectElement).value));
     window.addEventListener('storage', event => {
       if (event.key === kPresetStorageKey) {
         this.store = parsePresetStore(event.newValue);
@@ -147,16 +157,9 @@ export class PresetManager {
       for (const preset of this.store.presets) {
         pills.insertBefore(this.pill(preset.name, preset.id === current, () => this.pickKeys(preset.keys)), newButton);
       }
-      const slot = this.store.customSlot;
-      const slotIsOwnMix = slot !== null && this.settings !== null
-        && activePresetId(withCalloutKeys(this.settings, slot), this.store.presets) === kCustomPresetId;
-      if (current === kCustomPresetId || slotIsOwnMix) {
-        const label = current === kCustomPresetId ? t('presets.customUnsaved') : t('presets.custom');
-        pills.insertBefore(this.pill(label, current === kCustomPresetId, () => {
-          if (current !== kCustomPresetId && slot) {
-            this.pickKeys(slot);
-          }
-        }, true), newButton);
+      const custom = this.customLabel(current);
+      if (custom) {
+        pills.insertBefore(this.pill(custom, current === kCustomPresetId, () => this.pickById(kCustomPresetId), true), newButton);
       }
       newButton.disabled = !canAddPreset(this.store.presets);
       newButton.title = newButton.disabled ? fullHint() : '';
@@ -166,6 +169,62 @@ export class PresetManager {
       element.textContent = name;
     });
     this.renderFooter(current);
+    this.renderLiveSelect(current);
+  }
+
+  private customLabel(current: string): string | null {
+    if (current === kCustomPresetId) {
+      return t('presets.customUnsaved');
+    }
+    const slot = this.store.customSlot;
+    const slotIsOwnMix = slot !== null && this.settings !== null
+      && activePresetId(withCalloutKeys(this.settings, slot), this.store.presets) === kCustomPresetId;
+    return slotIsOwnMix ? t('presets.custom') : null;
+  }
+
+  private renderLiveSelect(current: string): void {
+    const select = this.el<HTMLSelectElement>('livePreset');
+    if (!select) {
+      return;
+    }
+    const builtIn = kBuiltInPresets.map(preset => new Option(t(preset.nameKey), preset.id));
+    const yours = this.store.presets.map(preset => new Option(preset.name, preset.id));
+    const custom = this.customLabel(current);
+    if (custom) {
+      yours.push(new Option(custom, kCustomPresetId));
+    }
+    const signature = JSON.stringify([t('presets.builtIn'), t('presets.yours'), ...[...builtIn, ...yours].map(option => [option.value, option.text])]);
+    if (signature !== this.liveSignature) {
+      this.liveSignature = signature;
+      const groups = [optionGroup(t('presets.builtIn'), builtIn)];
+      if (yours.length > 0) {
+        groups.push(optionGroup(t('presets.yours'), yours));
+      }
+      select.replaceChildren(...groups);
+    }
+    select.value = current;
+    select.disabled = this.settings === null;
+  }
+
+  private pickById(id: string): void {
+    if (!this.settings) {
+      return;
+    }
+    if (isPresetId(id)) {
+      this.apply(applyPreset(this.settings, id));
+      return;
+    }
+    if (id === kCustomPresetId) {
+      const slot = this.store.customSlot;
+      if (slot && this.current() !== kCustomPresetId) {
+        this.pickKeys(slot);
+      }
+      return;
+    }
+    const preset = this.store.presets.find(item => item.id === id);
+    if (preset) {
+      this.pickKeys(preset.keys);
+    }
   }
 
   private renderFooter(current: string): void {
