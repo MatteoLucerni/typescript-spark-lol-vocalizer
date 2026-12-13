@@ -1,11 +1,11 @@
 import type { Bounds, HotkeyKeys } from '../shared/bridge';
-import { kSupportUrl, kWebsiteUrl } from '../shared/constants';
+import { kDonateUrl, kRepoUrl, kSupportUrl, kWebsiteUrl } from '../shared/constants';
 
 export const kMaxSettingsLength = 1024 * 1024;
 const kMaxLcuBodyLength = 16 * 1024;
 const kMaxWindowEdge = 16384;
 const kMaxWindowOffset = 65536;
-const kExternalHosts: ReadonlySet<string> = new Set([kWebsiteUrl, kSupportUrl].map(url => new URL(url).host));
+const kExternalHosts: ReadonlySet<string> = new Set([kWebsiteUrl, kSupportUrl, kRepoUrl, kDonateUrl].map(url => new URL(url).host));
 
 export function isAllowedExternalUrl(value: unknown): value is string {
   if (typeof value !== 'string') {

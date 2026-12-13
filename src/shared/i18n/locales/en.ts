@@ -29,6 +29,7 @@ export const en = {
   'nav.output': 'Output',
   'nav.general': 'General',
   'nav.help': 'Help and support',
+  'nav.support': "Support Spark",
   'nav.version': 'Version {version}',
 
   'home.title': 'Ready when you are',
@@ -178,6 +179,12 @@ export const en = {
   'help.faq': 'FAQ and troubleshooting',
   'help.feedback': 'Send feedback or report a bug',
   'help.legal': 'Spark was created under Riot Games\' "Legal Jibber Jabber" policy using assets owned by Riot Games. Spark isn\'t endorsed by Riot Games and doesn\'t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.',
+  'support.intro': "Spark is free and open source. Here is how you can help it grow.",
+  'support.donate': "Donate on Ko-fi",
+  'support.donateHint': "Spark is free. A small donation helps keep it growing.",
+  'support.contribute': "Contribute on GitHub",
+  'support.contributeHint': "Report bugs, suggest callouts, help with translations or send code. Every contribution counts.",
+  'support.external': "Links open in your browser on websites outside Spark. Spark has no control over their content.",
 
   'view.goToSettings': 'Go to settings',
   'view.backToLive': 'Back to live',
@@ -331,6 +338,7 @@ export const en = {
   'changelog.updated': "Spark was updated to version {version}.",
   'changelog.see': "See what's new",
   'changelog.dismiss': "Dismiss",
+  'changelog.v1_5_0.supportPage': "New Support Spark page in the sidebar, under Help and support: donate on Ko-fi, or contribute to Spark on GitHub, since the project is open source.",
   'changelog.v1_4_3.performance': "Spark is lighter on your PC during a match: it checks for League less often, turns its audio off between callouts, keeps voice clips in less memory and only redraws Live Timers when something changes. The overlay box and the website animate more smoothly too.",
   'changelog.v1_4_3.security': "Spark now ships its own fonts instead of loading them from Google, and its windows only accept requests from Spark's own pages and links to Spark's website and support page.",
   'changelog.v1_4_2.midGameCatchUp': "Starting Spark during a match now picks it up where it is: Dragon, Elder and Baron timers, camps already taken and the enemy jungler respawn follow the match in progress.",

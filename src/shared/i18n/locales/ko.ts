@@ -31,6 +31,7 @@ export const ko: Messages = {
   'nav.output': '출력',
   'nav.general': '일반',
   'nav.help': '도움말 및 지원',
+  'nav.support': "Spark 후원하기",
   'nav.version': '버전 {version}',
 
   'home.title': '준비 완료',
@@ -180,6 +181,12 @@ export const ko: Messages = {
   'help.faq': '자주 묻는 질문 및 문제 해결',
   'help.feedback': '피드백 보내기 또는 버그 신고',
   'help.legal': 'Spark was created under Riot Games\' "Legal Jibber Jabber" policy using assets owned by Riot Games. Spark isn\'t endorsed by Riot Games and doesn\'t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.',
+  'support.intro': "Spark는 무료 오픈 소스입니다. Spark의 성장을 돕는 방법은 다음과 같습니다.",
+  'support.donate': "Ko-fi에서 후원하기",
+  'support.donateHint': "Spark는 무료입니다. 작은 후원이 Spark의 성장에 힘이 됩니다.",
+  'support.contribute': "GitHub에서 기여하기",
+  'support.contributeHint': "버그를 신고하고, 알림을 제안하고, 번역을 돕거나 코드를 보내 주세요. 모든 기여가 소중합니다.",
+  'support.external': "링크는 브라우저에서 Spark 외부 웹사이트로 열립니다. Spark는 해당 콘텐츠를 관리하지 않습니다.",
 
   'view.goToSettings': '설정으로 이동',
   'view.backToLive': '실시간으로 돌아가기',
@@ -333,6 +340,7 @@ export const ko: Messages = {
   'changelog.updated': "Spark가 {version} 버전으로 업데이트되었습니다.",
   'changelog.see': "새로운 기능 보기",
   'changelog.dismiss': "닫기",
+  'changelog.v1_5_0.supportPage': "사이드바의 도움말 및 지원 아래에 Spark 후원하기 페이지가 추가되었습니다. Ko-fi에서 후원하거나, 오픈 소스 프로젝트인 Spark에 GitHub로 기여할 수 있습니다.",
   'changelog.v1_4_3.performance': "게임 중 Spark가 PC에 주는 부담이 줄었습니다. League 확인 빈도를 줄이고, 알림 사이에는 오디오를 끄고, 음성 클립이 쓰는 메모리를 줄였으며, 실시간 타이머는 바뀐 내용이 있을 때만 다시 그립니다. 게임 속 상자와 웹사이트의 애니메이션도 더 부드러워졌습니다.",
   'changelog.v1_4_3.security': "Spark는 이제 Google에서 글꼴을 불러오지 않고 자체 글꼴을 사용하며, 창은 Spark 자체 페이지의 요청과 Spark 웹사이트 및 지원 페이지 링크만 허용합니다.",
   'changelog.v1_4_2.midGameCatchUp': "게임 도중에 Spark를 실행하면 이제 현재 진행 상황부터 이어서 따라갑니다. 용, 장로 드래곤, 내셔 남작 타이머와 이미 처치된 캠프, 적 정글러 부활 시간이 진행 중인 게임에 맞춰집니다.",

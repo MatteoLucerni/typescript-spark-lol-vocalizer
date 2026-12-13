@@ -31,6 +31,7 @@ export const de: Messages = {
   'nav.output': 'Ausgabe',
   'nav.general': 'Allgemein',
   'nav.help': 'Hilfe und Support',
+  'nav.support': "Spark unterstützen",
   'nav.version': 'Version {version}',
 
   'home.title': 'Bereit, wenn du es bist',
@@ -180,6 +181,12 @@ export const de: Messages = {
   'help.faq': 'FAQ und Fehlerbehebung',
   'help.feedback': 'Feedback senden oder Fehler melden',
   'help.legal': 'Spark was created under Riot Games\' "Legal Jibber Jabber" policy using assets owned by Riot Games. Spark isn\'t endorsed by Riot Games and doesn\'t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.',
+  'support.intro': "Spark ist kostenlos und Open Source. So kannst du helfen, es weiterzuentwickeln.",
+  'support.donate': "Auf Ko-fi spenden",
+  'support.donateHint': "Spark ist kostenlos. Eine kleine Spende hilft, es weiterzuentwickeln.",
+  'support.contribute': "Auf GitHub mitwirken",
+  'support.contributeHint': "Melde Fehler, schlage Ansagen vor, hilf bei Übersetzungen oder schicke Code. Jeder Beitrag zählt.",
+  'support.external': "Links öffnen sich in deinem Browser auf Websites außerhalb von Spark. Spark hat keinen Einfluss auf deren Inhalte.",
 
   'view.goToSettings': 'Zu den Einstellungen',
   'view.backToLive': 'Zurück zu Live',
@@ -333,6 +340,7 @@ export const de: Messages = {
   'changelog.updated': "Spark wurde auf Version {version} aktualisiert.",
   'changelog.see': "Neuigkeiten ansehen",
   'changelog.dismiss': "Schließen",
+  'changelog.v1_5_0.supportPage': "Neue Seite Spark unterstützen in der Seitenleiste, unter Hilfe und Support: Spende auf Ko-fi oder wirke auf GitHub mit, denn das Projekt ist Open Source.",
   'changelog.v1_4_3.performance': "Spark belastet deinen PC während eines Spiels weniger: Es prüft League seltener, schaltet den Ton zwischen Ansagen ab, hält Sprachclips mit weniger Speicher vor und zeichnet die Live-Timer nur neu, wenn sich etwas ändert. Die Box im Spiel und die Website laufen außerdem flüssiger.",
   'changelog.v1_4_3.security': "Spark bringt jetzt eigene Schriften mit, statt sie von Google zu laden, und seine Fenster akzeptieren nur noch Anfragen von Sparks eigenen Seiten und Links zu Sparks Website und Supportseite.",
   'changelog.v1_4_2.midGameCatchUp': "Wenn du Spark während eines Spiels startest, steigt es jetzt dort ein, wo das Spiel steht: Timer für Drache, Ältesten Drachen und Baron, bereits genommene Camps und der Respawn des gegnerischen Junglers folgen dem laufenden Spiel.",

@@ -31,6 +31,7 @@ export const es: Messages = {
   'nav.output': 'Salida',
   'nav.general': 'General',
   'nav.help': 'Ayuda y soporte',
+  'nav.support': "Apoya Spark",
   'nav.version': 'Versión {version}',
 
   'home.title': 'Listo cuando tú lo estés',
@@ -180,6 +181,12 @@ export const es: Messages = {
   'help.faq': 'Preguntas frecuentes y solución de problemas',
   'help.feedback': 'Enviar comentarios o informar de un error',
   'help.legal': 'Spark was created under Riot Games\' "Legal Jibber Jabber" policy using assets owned by Riot Games. Spark isn\'t endorsed by Riot Games and doesn\'t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.',
+  'support.intro': "Spark es gratuito y de código abierto. Así puedes ayudarlo a crecer.",
+  'support.donate': "Dona en Ko-fi",
+  'support.donateHint': "Spark es gratuito. Una pequeña donación lo ayuda a seguir creciendo.",
+  'support.contribute': "Contribuye en GitHub",
+  'support.contributeHint': "Informa de errores, sugiere avisos, ayuda con las traducciones o envía código. Cada contribución cuenta.",
+  'support.external': "Los enlaces se abren en tu navegador en sitios web ajenos a Spark. Spark no controla su contenido.",
 
   'view.goToSettings': 'Ir a ajustes',
   'view.backToLive': 'Volver a en vivo',
@@ -333,6 +340,7 @@ export const es: Messages = {
   'changelog.updated': "Spark se actualizó a la versión {version}.",
   'changelog.see': "Ver novedades",
   'changelog.dismiss': "Cerrar",
+  'changelog.v1_5_0.supportPage': "Nueva página Apoya Spark en la barra lateral, bajo Ayuda y soporte: puedes donar en Ko-fi o contribuir en GitHub, ya que el proyecto es de código abierto.",
   'changelog.v1_4_3.performance': "Spark consume menos recursos durante la partida: comprueba League con menos frecuencia, apaga el audio entre avisos, guarda las voces en menos memoria y solo vuelve a dibujar los temporizadores en vivo cuando algo cambia. El recuadro en el juego y la web también se animan con más fluidez.",
   'changelog.v1_4_3.security': "Spark ahora incluye sus propias fuentes en lugar de cargarlas desde Google, y sus ventanas solo aceptan peticiones de las páginas de Spark y enlaces al sitio web y a la página de soporte de Spark.",
   'changelog.v1_4_2.midGameCatchUp': "Si abres Spark con la partida empezada, ahora la retoma donde está: los temporizadores del Dragón, el Dragón Anciano y el Barón, los campamentos ya tomados y el reaparecer del jungla enemigo siguen la partida en curso.",
