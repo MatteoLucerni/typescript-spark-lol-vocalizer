@@ -152,7 +152,7 @@ ${table(['Phase', 'Game time', 'Cannon minion', 'Cannon waves'], cannonByPhase.m
 <h2>A voice alert for your turn</h2>
 <p>When your ban or pick phase starts in champ select, Spark says <strong>"Your turn to ban"</strong> or <strong>"Your turn to pick"</strong>. Each action is announced once, and it works while the League client is in the background. The alert is on by default and uses the same volume and mute settings as every other callout.</p>
 <h2>Hover your favorite champion</h2>
-<p>You can set up to five favorite picks and five favorite bans, in order. When your turn starts, Spark hovers the first favorite that is still available: not banned, not picked by someone else, and one you own. It never locks in for you, and it does nothing if you are already hovering a champion. This option is off by default.</p>
+<p>You can set up to five favorite picks and five favorite bans, in order. To change the order, drag a champion to a new spot or use its up and down arrows. When your turn starts, Spark hovers the first favorite that is still available: not banned, not picked by someone else, and one you own. It never locks in for you, and it does nothing if you are already hovering a champion. This option is off by default.</p>
 <div class="callout-box"><p>${icon('shield', 18)} The final decision is always yours. Spark highlights a choice, it does not make it.</p></div>
 <h2>Plus auto-accept</h2>
 <p>Pair it with <a href="${url('lol-auto-accept/')}">auto-accept</a> and you can leave your desk while in queue: Spark accepts the match and tells you when it is your turn.</p>`,

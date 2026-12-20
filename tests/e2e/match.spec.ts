@@ -107,6 +107,25 @@ test.describe('acknowledge mode', () => {
     await pending.locator('.ack-button').click();
     await expect(pending).toHaveCount(0);
   });
+
+  test('keeps the overlay text unselectable on drag, repeated clicks and Ctrl+A', async ({ app }) => {
+    const notices = app.notices!;
+    await app.players();
+    await app.play(1, 300, { 300: () => app.camp(0, 'Dragon', true) });
+    const text = notices.locator('#pending .notice-pending .notice-text');
+    await expect(text).toHaveCount(1);
+    const selection = () => notices.evaluate(() => window.getSelection()?.toString() ?? '');
+    await text.click({ clickCount: 3 });
+    expect(await selection()).toBe('');
+    const box = (await notices.locator('#overlay').boundingBox())!;
+    await notices.mouse.move(box.x + 2, box.y + box.height - 2);
+    await notices.mouse.down();
+    await notices.mouse.move(box.x + box.width - 2, box.y + 2, { steps: 5 });
+    await notices.mouse.up();
+    expect(await selection()).toBe('');
+    await notices.keyboard.press('Control+A');
+    expect(await selection()).toBe('');
+  });
 });
 
 test.describe('outside a match', () => {

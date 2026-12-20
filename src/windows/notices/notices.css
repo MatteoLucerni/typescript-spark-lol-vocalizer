@@ -1,7 +1,16 @@
 html,
 body.notices {
   overflow: hidden;
+  cursor: default;
   background: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+body.notices * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .overlay {

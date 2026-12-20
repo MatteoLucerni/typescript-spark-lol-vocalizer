@@ -30,6 +30,7 @@ Spark is a desktop app built on [ow-electron](https://overwolf.github.io/docs/st
 - **In-game box**: a small box that shows whether callouts are muted, with a click to mute or unmute. Drag it to move it; its position is remembered and kept on screen when the resolution changes. Its size follows the game resolution and Windows display scaling.
 - **On-screen notices** (optional): short text notices that mirror the callouts, shown next to the in-game box, with a configurable duration and number of visible notices, and an "objectives only" filter.
 - **Auto-accept** for the League client ready check, with a configurable delay (off by default).
+- **Champ select**: a callout when your ban or pick turn starts, and an optional hover of your first available favorite (off by default). You set up to five favorite picks and five favorite bans in order, and you can reorder them by dragging a champion or with its up and down arrows. Spark never locks in for you.
 - **Hotkeys** (off by default: turn them on in the Hotkeys page), all rebindable from the app, also while the game has focus, with a button to restore the default combinations:
 
   | Action | Default |
