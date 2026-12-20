@@ -15,6 +15,15 @@ for (const width of [720, 1100]) {
   });
 }
 
+test.describe('favorite champions', () => {
+  test.use({ appOptions: { settings: { champSelectHover: true, pickFavorites: [1, 2, 3], banFavorites: [4] } } });
+
+  test('meets WCAG 2.2 AA with reorderable favorites', async ({ app }) => {
+    await expect(app.desktop.locator('[data-favorite-list="pickFavorites"] li')).toHaveCount(3);
+    await expectAccessible(app.desktop);
+  });
+});
+
 test.describe('Live Timers', () => {
   test.use({ appOptions: { gameRunning: true } });
 
