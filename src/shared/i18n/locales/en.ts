@@ -338,6 +338,7 @@ export const en = {
   'changelog.updated': "Spark was updated to version {version}.",
   'changelog.see': "See what's new",
   'changelog.dismiss': "Dismiss",
+  'changelog.v1_5_1.overlayTextSelection': "The in-game overlay text can no longer be selected or highlighted by dragging, clicking repeatedly or pressing Ctrl+A during a match.",
   'changelog.v1_5_0.supportPage': "New Support Spark page in the sidebar, under Help and support: donate on Ko-fi, or contribute to Spark on GitHub, since the project is open source.",
   'changelog.v1_4_3.performance': "Spark is lighter on your PC during a match: it checks for League less often, turns its audio off between callouts, keeps voice clips in less memory and only redraws Live Timers when something changes. The overlay box and the website animate more smoothly too.",
   'changelog.v1_4_3.security': "Spark now ships its own fonts instead of loading them from Google, and its windows only accept requests from Spark's own pages and links to Spark's website and support page.",

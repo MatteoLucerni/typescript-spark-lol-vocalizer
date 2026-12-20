@@ -340,6 +340,7 @@ export const ptBR: Messages = {
   'changelog.updated': "O Spark foi atualizado para a versão {version}.",
   'changelog.see': "Ver novidades",
   'changelog.dismiss': "Fechar",
+  'changelog.v1_5_1.overlayTextSelection': "O texto do overlay na partida não pode mais ser selecionado ou destacado ao arrastar, clicar várias vezes ou apertar Ctrl+A durante a partida.",
   'changelog.v1_5_0.supportPage': "Nova página Apoie o Spark na barra lateral, abaixo de Ajuda e suporte: doe no Ko-fi ou contribua no GitHub, já que o projeto é de código aberto.",
   'changelog.v1_4_3.performance': "O Spark pesa menos no PC durante a partida: verifica o League com menos frequência, desliga o áudio entre os avisos, guarda as vozes em menos memória e só redesenha os timers ao vivo quando algo muda. A caixa no jogo e o site também ficaram mais fluidos.",
   'changelog.v1_4_3.security': "O Spark agora inclui as próprias fontes em vez de carregá-las do Google, e suas janelas só aceitam solicitações das páginas do Spark e links para o site e a página de suporte do Spark.",
