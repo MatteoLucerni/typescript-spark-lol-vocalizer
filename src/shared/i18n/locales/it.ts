@@ -344,6 +344,7 @@ export const it: Messages = {
   'changelog.see': "Vedi le novità",
   'changelog.dismiss': "Chiudi",
   'changelog.v1_5_1.reorderFavorites': "Ora puoi riordinare pick e ban preferiti: trascina un campione in un'altra posizione o usa le sue frecce su e giù, senza toglierlo e aggiungerlo di nuovo.",
+  'changelog.v1_5_1.overlayTextSelection': "Il testo dell'overlay in partita non si può più selezionare o evidenziare trascinando, cliccando più volte o premendo Ctrl+A durante la partita.",
   'changelog.v1_5_0.supportPage': "Nuova pagina Supporta Spark nella barra laterale, sotto Aiuto e supporto: puoi donare su Ko-fi o contribuire su GitHub, dato che il progetto è open source.",
   'changelog.v1_4_3.performance': "Spark pesa meno sul PC durante la partita: controlla League meno spesso, spegne l'audio tra un avviso e l'altro, tiene le voci in meno memoria e ridisegna i Timer live solo quando qualcosa cambia. Anche il riquadro in gioco e il sito si animano in modo più fluido.",
   'changelog.v1_4_3.security': "Spark ora include i propri font invece di scaricarli da Google, e le sue finestre accettano solo richieste dalle pagine di Spark e link al sito e alla pagina di supporto di Spark.",

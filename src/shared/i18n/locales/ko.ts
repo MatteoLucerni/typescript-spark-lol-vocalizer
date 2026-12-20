@@ -344,6 +344,7 @@ export const ko: Messages = {
   'changelog.see': "새로운 기능 보기",
   'changelog.dismiss': "닫기",
   'changelog.v1_5_1.reorderFavorites': "이제 선호 픽과 밴의 순서를 바꿀 수 있습니다. 챔피언을 원하는 위치로 드래그하거나 위아래 화살표를 누르면 되며, 뺐다가 다시 추가할 필요가 없습니다.",
+  'changelog.v1_5_1.overlayTextSelection': "경기 중에 드래그하거나 여러 번 클릭하거나 Ctrl+A를 눌러도 인게임 오버레이 텍스트가 더 이상 선택되거나 강조 표시되지 않습니다.",
   'changelog.v1_5_0.supportPage': "사이드바의 도움말 및 지원 아래에 Spark 후원하기 페이지가 추가되었습니다. Ko-fi에서 후원하거나, 오픈 소스 프로젝트인 Spark에 GitHub로 기여할 수 있습니다.",
   'changelog.v1_4_3.performance': "게임 중 Spark가 PC에 주는 부담이 줄었습니다. League 확인 빈도를 줄이고, 알림 사이에는 오디오를 끄고, 음성 클립이 쓰는 메모리를 줄였으며, 실시간 타이머는 바뀐 내용이 있을 때만 다시 그립니다. 게임 속 상자와 웹사이트의 애니메이션도 더 부드러워졌습니다.",
   'changelog.v1_4_3.security': "Spark는 이제 Google에서 글꼴을 불러오지 않고 자체 글꼴을 사용하며, 창은 Spark 자체 페이지의 요청과 Spark 웹사이트 및 지원 페이지 링크만 허용합니다.",
