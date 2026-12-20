@@ -3,7 +3,7 @@ import { test as base, expect, type BrowserContext, type Page } from '@playwrigh
 import { kDefaultSettings, type SparkSettings } from '../../../src/shared/settings';
 import { installFakeBridge, type HarnessConfig } from './fakeBridge';
 
-export const kTestVersion = '1.5.0';
+export const kTestVersion = '1.5.1';
 
 export interface LaunchOptions {
   gameRunning?: boolean;

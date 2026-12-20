@@ -100,3 +100,50 @@ test('shows the waiting state while the League client is closed', async ({ app }
   await app.emit('processState', { clientRunning: false, gameRunning: false });
   await expect(app.desktop.locator('#clientStatus')).toHaveAttribute('data-state', 'warning');
 });
+
+test.describe('favorite champions', () => {
+  test.use({ appOptions: { settings: { champSelectHover: true, pickFavorites: [1, 2, 3] } } });
+
+  test('reorders with the arrow buttons and keeps focus on the moved champion', async ({ app }) => {
+    const list = app.desktop.locator('[data-favorite-list="pickFavorites"]');
+    await expect(list.locator('.favorite-chip-name')).toHaveText(['Champion 1', 'Champion 2', 'Champion 3']);
+    await expect(list.locator('li').first().locator('[data-move="up"]')).toBeDisabled();
+    await expect(list.locator('li').last().locator('[data-move="down"]')).toBeDisabled();
+    await list.locator('[data-favorite-id="1"] [data-move="down"]').click();
+    await expect.poll(async () => (await app.storedSettings()).pickFavorites).toEqual([2, 1, 3]);
+    await expect(list.locator('.favorite-chip-name')).toHaveText(['Champion 2', 'Champion 1', 'Champion 3']);
+    await expect(list.locator('[data-favorite-id="1"] [data-move="down"]')).toBeFocused();
+    await app.desktop.keyboard.press('Enter');
+    await expect.poll(async () => (await app.storedSettings()).pickFavorites).toEqual([2, 3, 1]);
+    await expect(list.locator('[data-favorite-id="1"] [data-move="up"]')).toBeFocused();
+    await expect(app.desktop.locator('[data-favorites-status]')).toHaveText('Champion 1 moved to position 3 of 3 in pick favorites.');
+  });
+
+  test('reorders by dragging a champion', async ({ app }) => {
+    const list = app.desktop.locator('[data-favorite-list="pickFavorites"]');
+    const first = await list.locator('[data-favorite-id="1"] .favorite-chip-name').boundingBox();
+    const last = await list.locator('[data-favorite-id="3"] .favorite-chip-name').boundingBox();
+    const mouse = app.desktop.mouse;
+    await mouse.move(first!.x + 10, first!.y + first!.height / 2);
+    await mouse.down();
+    await mouse.move(first!.x + 10, first!.y + first!.height / 2 + 10, { steps: 2 });
+    await mouse.move(last!.x + 10, last!.y + last!.height / 2, { steps: 8 });
+    await mouse.up();
+    await expect.poll(async () => (await app.storedSettings()).pickFavorites).toEqual([2, 3, 1]);
+    await expect(list.locator('.favorite-chip-name')).toHaveText(['Champion 2', 'Champion 3', 'Champion 1']);
+  });
+
+  test('cancels a drag with Escape', async ({ app }) => {
+    const list = app.desktop.locator('[data-favorite-list="pickFavorites"]');
+    const first = await list.locator('[data-favorite-id="1"] .favorite-chip-name').boundingBox();
+    const last = await list.locator('[data-favorite-id="3"] .favorite-chip-name').boundingBox();
+    const mouse = app.desktop.mouse;
+    await mouse.move(first!.x + 10, first!.y + first!.height / 2);
+    await mouse.down();
+    await mouse.move(last!.x + 10, last!.y + last!.height / 2, { steps: 8 });
+    await app.desktop.keyboard.press('Escape');
+    await mouse.up();
+    await expect(list.locator('.favorite-chip-name')).toHaveText(['Champion 1', 'Champion 2', 'Champion 3']);
+    expect((await app.storedSettings()).pickFavorites).toEqual([1, 2, 3]);
+  });
+});
